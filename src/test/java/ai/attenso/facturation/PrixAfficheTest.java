@@ -6,9 +6,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import ai.attenso.tenant.Metier;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
@@ -33,8 +35,17 @@ import org.junit.jupiter.api.Test;
  */
 class PrixAfficheTest {
 
-	private static final Path VITRINE =
-			Path.of("src/main/resources/static/app/vitrine.html");
+	/**
+	 * Les deux vitrines, chacune avec le métier dont elle porte les noms.
+	 *
+	 * <p>Les DEUX, parce qu'un garagiste ne doit pas lire un tarif
+	 * « Clinique ». Ce test n'en lisait qu'une, et une seconde page non gardée
+	 * aurait été exactement le trou qu'il a déjà laissé passer une fois — avec
+	 * « Cabinet » et 400 visites au lieu de 300.
+	 */
+	private static final Map<Metier, Path> VITRINES = Map.of(
+			Metier.VETERINAIRE, Path.of("src/main/resources/static/app/vitrine.html"),
+			Metier.GARAGE, Path.of("src/main/resources/static/app/garage.html"));
 
 	/**
 	 * Les espaces de groupement des milliers sont insécables ou fines selon qui
@@ -45,25 +56,35 @@ class PrixAfficheTest {
 		return texte.replaceAll("[\\s\\u00a0\\u202f]", "");
 	}
 
-	private String vitrine() throws IOException {
-		return Files.readString(VITRINE, StandardCharsets.UTF_8);
+	private String vitrine(Metier metier) throws IOException {
+		return Files.readString(VITRINES.get(metier), StandardCharsets.UTF_8);
 	}
 
-	/** « COMPTOIR » → « Comptoir », le nom tel que le §13 l'écrit. */
-	private static String nomAffiche(Palier palier) {
-		String nom = palier.name();
-		return nom.charAt(0) + nom.substring(1).toLowerCase();
+	/**
+	 * Le nom attendu vient de {@link Palier#nomAffiche(Metier)} et non d'une
+	 * table recopiée ici : une table à part se périmerait au premier palier
+	 * ajouté, sans que rien ne rougisse.
+	 */
+	private static String nomAffiche(Palier palier, Metier metier) {
+		return palier.nomAffiche(metier);
 	}
 
 	@Test
-	@DisplayName("la vitrine annonce le nom, le prix et le volume de chaque palier")
+	@DisplayName("chaque vitrine annonce le nom, le prix et le volume de chaque palier")
 	void laVitrineAnnonceChaquePalier() throws IOException {
-		String page = vitrine();
+		for (Metier metier : Metier.values()) {
+			laVitrineAnnonceChaquePalier(metier);
+		}
+	}
+
+	private void laVitrineAnnonceChaquePalier(Metier metier) throws IOException {
+		String page = vitrine(metier);
 		String compacte = sansEspaces(page);
 		for (Palier palier : Palier.values()) {
 			assertThat(page)
-					.as("la vitrine n'annonce pas le palier %s sous son nom", palier)
-					.contains(">" + nomAffiche(palier) + "<");
+					.as("la vitrine %s n'annonce pas le palier %s sous son nom",
+							metier, palier)
+					.contains(">" + nomAffiche(palier, metier) + "<");
 
 			// Les trois prix sont des euros ronds et le resteront : le §13 n'en
 			// fixe aucun au centime. Si cela changeait, échouer ici valait mieux
@@ -85,20 +106,33 @@ class PrixAfficheTest {
 	@Test
 	@DisplayName("elle annonce le tarif du dépassement, qui s'applique aux trois")
 	void elleAnnonceLeDepassement() throws IOException {
+		for (Metier metier : Metier.values()) {
+			elleAnnonceLeDepassement(metier);
+		}
+	}
+
+	private void elleAnnonceLeDepassement(Metier metier) throws IOException {
 		// Il ne dépend d'aucun palier mais c'est un PRIX affiché : une clinique
 		// qui déborde le paie, et le découvrir sur la facture serait le pire
 		// moment. Écrit « 0,15 € » à la française, donc on compare sur la
 		// virgule plutôt que sur un point.
 		String attendu = String.format("%d,%02d €", Palier.DEPASSEMENT_CENTIMES / 100,
 				Palier.DEPASSEMENT_CENTIMES % 100);
-		assertThat(sansEspaces(vitrine()))
-				.as("la vitrine n'annonce pas le tarif de dépassement")
+		assertThat(sansEspaces(vitrine(metier)))
+				.as("la vitrine %s n'annonce pas le tarif de dépassement", metier)
 				.contains(sansEspaces(attendu));
 	}
 
 	@Test
 	@DisplayName("elle n'annonce ni prix ni volume qui ne corresponde à un palier")
 	void elleNAnnonceRienQuiNeCorrespondeAUnPalier() throws IOException {
+		for (Metier metier : Metier.values()) {
+			elleNAnnonceRienQuiNeCorrespondeAUnPalier(metier);
+		}
+	}
+
+	private void elleNAnnonceRienQuiNeCorrespondeAUnPalier(Metier metier)
+			throws IOException {
 		// Le pendant du test précédent : sans lui, une ancienne valeur laissée
 		// sur la page passerait inaperçue tant que la nouvelle y figure aussi.
 		// Le <small> peut porter des attributs — la vitrine est rendue par
@@ -106,8 +140,8 @@ class PrixAfficheTest {
 		// prix affichés sont EXACTEMENT ceux des paliers, pas la forme du
 		// balisage ; coupler le garde à un attribut près le rendrait fragile
 		// sans rien protéger de plus.
-		assertThat(nombresDe("(\\d+) €<small[^>]*> / mois</small>"))
-				.as("les prix d'abonnement affichés sur la vitrine")
+		assertThat(nombresDe(metier, "(\\d+) €<small[^>]*> / mois</small>"))
+				.as("les prix d'abonnement affichés sur la vitrine %s", metier)
 				.isNotEmpty()
 				.containsExactlyInAnyOrder(Arrays.stream(Palier.values())
 						.map(p -> p.prixCentimes() / 100).toArray(Integer[]::new));
@@ -116,16 +150,16 @@ class PrixAfficheTest {
 		// qui écrit « &#x27; » là où la page écrite à la main écrivait « \' ».
 		// C'est le MÊME caractère une fois affiché ; anchorer le garde sur son
 		// encodage le ferait échouer sur une page pourtant juste.
-		assertThat(nombresDe("Jusqu(?:'|\u2019|&#x27;|&#39;)"
+		assertThat(nombresDe(metier, "Jusqu(?:'|\u2019|&#x27;|&#39;)"
 				+ "à ([\\d\\s\\u00a0\\u202f]+) visites par mois"))
-				.as("les volumes inclus affichés sur la vitrine")
+				.as("les volumes inclus affichés sur la vitrine %s", metier)
 				.isNotEmpty()
 				.containsExactlyInAnyOrder(Arrays.stream(Palier.values())
 						.map(Palier::visitesIncluses).toArray(Integer[]::new));
 	}
 
-	private List<Integer> nombresDe(String motif) throws IOException {
-		Matcher trouve = Pattern.compile(motif).matcher(vitrine());
+	private List<Integer> nombresDe(Metier metier, String motif) throws IOException {
+		Matcher trouve = Pattern.compile(motif).matcher(vitrine(metier));
 		List<Integer> valeurs = new ArrayList<>();
 		while (trouve.find()) {
 			valeurs.add(Integer.parseInt(sansEspaces(trouve.group(1))));
