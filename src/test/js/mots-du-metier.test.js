@@ -113,6 +113,62 @@ describe("les pages d'entrée ne nomment pas de métier", () => {
   });
 });
 
+/**
+ * La prose légale, servie aux DEUX métiers.
+ *
+ * <p>`front/contenu/*.html` est du HTML brut importé par `?raw` : ni JSX, ni
+ * Java, ni page d'entrée — une troisième porte qu'aucune garde ne gardait.
+ * Et c'est la page que lit un client qui veut savoir ce qu'on fait de son
+ * numéro.
+ *
+ * <p>Les phrases admises sont nommées une par une, pas exemptées par fichier :
+ * le paragraphe du carnet de santé décrit un traitement qui n'existe que chez
+ * un vétérinaire, et la politique DOIT le décrire pour les cliniques qui
+ * l'utilisent. Il est explicitement conditionnel — « si l'établissement active
+ * le carnet » — donc il ne ment à personne. Tout le reste de la prose doit
+ * valoir pour les deux.
+ */
+const PROSE_ADMISE = [
+  "l'établissement active le carnet de santé animal, le nom de l'animal, son",
+  'espèce, ses vaccinations et le mobile de son propriétaire sont conservés',
+  // « intervention » au sens ordinaire du français, et non la prise en charge
+  // d'un garage : le motif tombe ici sur un mot qui ne nomme aucun métier.
+  // Nommé plutôt que retiré de la liste des mots — le retirer aveuglerait la
+  // garde sur le badge et la consigne, où il nomme bel et bien un métier.
+  'une intervention technique est nécessaire',
+];
+
+describe('la prose légale vaut pour les deux métiers', () => {
+  it('aucune phrase non admise ne nomme un métier', () => {
+    const fautes = [];
+    for (const nom of readdirSync(resolve(RACINE, 'front/contenu'))
+      .filter((f) => f.endsWith('.html'))) {
+      const chemin = `front/contenu/${nom}`;
+      readFileSync(resolve(RACINE, chemin), 'utf8').split('\n')
+        .forEach((ligne, i) => {
+          const trouve = ligne.match(UN_MOT_DU_METIER);
+          if (!trouve) return;
+          if (PROSE_ADMISE.some((admise) => ligne.includes(admise))) return;
+          fautes.push(`${chemin}:${i + 1} « ${trouve[0]} » — ${ligne.trim()}`);
+        });
+    }
+    assert.deepEqual(fautes, [],
+      `${fautes.length} phrase(s) de la prose légale nomment un métier`);
+  });
+
+  it('chaque phrase admise existe encore telle quelle', () => {
+    const prose = readdirSync(resolve(RACINE, 'front/contenu'))
+      .filter((f) => f.endsWith('.html'))
+      .map((f) => readFileSync(resolve(RACINE, `front/contenu/${f}`), 'utf8'))
+      .join('\n');
+    for (const admise of PROSE_ADMISE) {
+      assert.ok(prose.includes(admise),
+        `la phrase admise « ${admise} » n'existe plus : retirer son entrée, `
+        + 'sinon elle exemptera une phrase qu\'elle ne devait pas couvrir');
+    }
+  });
+});
+
 describe('les mots du métier ne sont pas écrits en dur', () => {
   it('aucun écran non exempté ne nomme un métier', () => {
     const fautes = [];
