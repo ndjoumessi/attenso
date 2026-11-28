@@ -30,7 +30,10 @@ describe("le héros de la page d'accueil", () => {
     const debut = source.indexOf('function Heros(');
     const fin = source.indexOf('function Cout(');
     assert.ok(debut > 0 && fin > debut, 'le héros est introuvable');
-    assert.match(source.slice(debut, fin), /<ApercuFile\s*\/>/,
+    // `<ApercuFile …/>` et non la balise nue : la figure prend désormais la
+    // sienne en propriété, une par métier. La propriété gardée est « le héros
+    // montre le produit », pas la liste des attributs.
+    assert.match(source.slice(debut, fin), /<ApercuFile\b[^>]*\/>/,
       "le héros ne rend pas l'aperçu de la file");
   });
 

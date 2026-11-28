@@ -9,8 +9,15 @@ const RACINE = resolve(import.meta.dirname, '../../../..');
  * <p>Pourquoi un fichier à part : deux gardes en ont besoin, et une copie
  * divergerait — comme `aide/balises.js`.
  */
-export const MOTS_DU_METIER =
-  /cliniqu[a-zé]*|animal|animaux|esp[èe]ces?|v[ée]t[ée]rinaires?|consultations?/gi;
+export const MOTS_DU_METIER = new RegExp([
+  // Le monde du vétérinaire…
+  'cliniqu[a-zé]*', 'animal', 'animaux', 'esp[èe]ces?', 'v[ée]t[ée]rinaires?',
+  'consultations?',
+  // …et celui du garage, par symétrie. Un mot de garage écrit en dur dans un
+  // écran partagé est exactement le même défaut, vu de l'autre côté : il
+  // dirait « véhicule » à quelqu'un qui amène son chat.
+  'garages?', 'garagistes?', 'v[ée]hicules?', 'interventions?', 'ateliers?',
+].join('|'), 'gi');
 
 /**
  * Le source d'un fichier, commentaires et lignes d'`import` retirés.
@@ -90,6 +97,16 @@ function estUnIdentifiant(source, debut, mot) {
   while (f < source.length && /[\w]/.test(source[f])) f += 1;
   const jeton = source.slice(d, f);
   if (jeton === jeton.toUpperCase() && /[A-Z]/.test(jeton)) {
+    return true;
+  }
+  // La VALEUR d'un métier, comparée dans du code : `metier !== 'garage'`. Le
+  // littéral entier est le mot, en minuscules, et c'est ce que le serveur
+  // rend — pas une phrase. Les deux seules valeurs de l'énuméré sont nommées
+  // ici, pas devinées par une forme : un libellé visible qui serait
+  // exactement « garage » en minuscules passerait, et aucun n'existe.
+  const guillemets = /['"`]/;
+  if (guillemets.test(avant) && guillemets.test(source[debut + mot.length] ?? '')
+      && (mot === 'garage' || mot === 'veterinaire')) {
     return true;
   }
   // Un segment de chemin : `/api/animaux`, `/t/${slug}/clinique`. Le jeton

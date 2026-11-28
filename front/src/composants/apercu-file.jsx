@@ -22,17 +22,44 @@
  * héros retombe sur le défaut qu'elle corrige.
  */
 
-const TUILES = [
-  ['En salle', '4'],
-  ['Partis sans être vus', '0'],
-  ['Consultation médiane', '17 min'],
-];
+/**
+ * La figure du vétérinaire. Les onze valeurs sont celles de la clinique de
+ * démonstration, et un test les tient : un dessin peut mentir là où une
+ * capture ne le peut pas.
+ */
+export const FIGURE_VETERINAIRE = {
+  tuiles: [
+    ['En salle', '4'],
+    ['Partis sans être vus', '0'],
+    ['Consultation médiane', '17 min'],
+  ],
+  lignes: [
+    { numero: '7', etat: 'appelé', ton: 'accent', motif: 'Chat stressé en caisse', attente: '13 min' },
+    { numero: '8', etat: 'prévenu', ton: 'attention', motif: 'Personne âgée', attente: '11 min' },
+    { numero: '9', etat: 'en attente', ton: 'doux', attente: '6 min' },
+  ],
+};
 
-const LIGNES = [
-  { numero: '7', etat: 'appelé', ton: 'accent', motif: 'Chat stressé en caisse', attente: '13 min' },
-  { numero: '8', etat: 'prévenu', ton: 'attention', motif: 'Personne âgée', attente: '11 min' },
-  { numero: '9', etat: 'en attente', ton: 'doux', attente: '6 min' },
-];
+/**
+ * La figure du garage.
+ *
+ * <p>Mêmes chiffres de file — la démonstration est la même journée — mais les
+ * motifs sont ceux d'un atelier : ce qui fait attendre chez un garagiste,
+ * c'est un diagnostic à rendre ou un véhicule à restituer, pas un chat en
+ * caisse. Transposer mot à mot aurait donné une page qui ne nomme personne.
+ */
+export const FIGURE_GARAGE = {
+  tuiles: [
+    ['Au comptoir', '4'],
+    ['Partis sans être vus', '0'],
+    ['Intervention médiane', '17 min'],
+  ],
+  lignes: [
+    { numero: '7', etat: 'appelé', ton: 'accent', motif: 'Diagnostic à rendre', attente: '13 min' },
+    { numero: '8', etat: 'prévenu', ton: 'attention', motif: 'Restitution', attente: '11 min' },
+    { numero: '9', etat: 'en attente', ton: 'doux', attente: '6 min' },
+  ],
+};
 
 /** Mêmes tons que `ETIQUETTES` de `accueil/File.jsx`. */
 const TONS = {
@@ -49,14 +76,20 @@ function Etiquette({ ton, children }) {
   );
 }
 
-export function ApercuFile() {
+/**
+ * @param figure `FIGURE_VETERINAIRE` ou `FIGURE_GARAGE` — la figure est
+ *        choisie par la PAGE, parce que chaque vitrine est pré-rendue pour un
+ *        métier et n'a aucune donnée à lire.
+ */
+export function ApercuFile({ figure = FIGURE_VETERINAIRE }) {
+  const { tuiles, lignes } = figure;
   return (
     <figure className="m-0">
       <div aria-hidden="true"
            className="rounded-[var(--rayon-lg)] border border-bordure-douce bg-surface
                       p-4 shadow-2 sm:p-5">
         <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
-          {TUILES.map(([libelle, valeur]) => (
+          {tuiles.map(([libelle, valeur]) => (
             <div key={libelle}
                  className="rounded-[var(--rayon)] border border-bordure-douce
                             bg-surface-douce px-3 py-2">
@@ -71,7 +104,7 @@ export function ApercuFile() {
         </div>
 
         <ul className="space-y-2">
-          {LIGNES.map((ligne) => (
+          {lignes.map((ligne) => (
             <li key={ligne.numero}
                 className={`flex flex-wrap items-center gap-2 rounded-[var(--rayon)] border
                             px-3 py-2 ${ligne.ton === 'accent'

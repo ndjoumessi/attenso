@@ -41,8 +41,14 @@ const EXEMPTES = {
     'la vitrine vétérinaire NOMME son monde — une vitrine qui ne nomme '
     + "personne ne convainc aucun des deux métiers, c'est un anti-but de la "
     + 'conception',
+  'front/src/garage.jsx':
+    'la vitrine garage NOMME son monde, pour la même raison que la '
+    + 'vétérinaire : une vitrine qui ne nomme personne ne convainc aucun des '
+    + 'deux métiers',
   'front/src/composants/apercu-file.jsx':
-    "n'est importé que par la vitrine vétérinaire",
+    'porte les deux figures dessinées, une par métier, et leurs motifs sont '
+    + "ce qui fait attendre dans chaque monde — `vitrine-garage.test.js` "
+    + 'vérifie que la figure du garage ne parle pas de vétérinaire',
   'front/src/carnet.jsx':
     'le carnet de santé reste vétérinaire (non-but assumé) : il DOIT dire '
     + '« animal »',

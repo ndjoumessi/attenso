@@ -106,6 +106,18 @@ public class ControleurPages {
 	}
 
 	/**
+	 * La seconde entrée, pour les garages.
+	 *
+	 * <p>Une vitrine par métier et non une vitrine neutre : un produit
+	 * générique ne convainc aucun des deux. La racine reste vétérinaire —
+	 * c'est l'audience existante — et celle-ci nomme son monde.
+	 */
+	@GetMapping("/garage")
+	String garage() {
+		return "forward:/app/garage.html";
+	}
+
+	/**
 	 * Le tableau de l'accueil, déplacé de la racine pour laisser la place à la
 	 * vitrine. L'ASV le met en favori une fois ; le client, lui, n'arrive
 	 * jamais par là.

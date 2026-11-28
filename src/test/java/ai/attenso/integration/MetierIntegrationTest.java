@@ -134,4 +134,28 @@ class MetierIntegrationTest extends SocleIntegration {
 		proprietaire.update("UPDATE tenant SET metier = 'garage' WHERE id = ?", id);
 		assertThat(cliniques.parId(id).metier()).isEqualTo(Metier.GARAGE);
 	}
+
+	/**
+	 * La seconde vitrine est servie, sans authentification, et elle nomme son
+	 * monde.
+	 *
+	 * <p>Le HTML lu ici est le PRÉ-RENDU, pas le composant : une coquille
+	 * React vide répondrait 200 et passerait un test qui ne regarde que le
+	 * code HTTP — un prospect sur un réseau lent, lui, n'y lirait rien.
+	 */
+	@Test
+	@DisplayName("la vitrine garage est servie et nomme le garage")
+	void laVitrineGarageEstServie() throws Exception {
+		http.perform(get("/garage")).andExpect(status().isOk());
+		String page = java.nio.file.Files.readString(
+				java.nio.file.Path.of("src/main/resources/static/app/garage.html"),
+				java.nio.charset.StandardCharsets.UTF_8);
+		assertThat(page).contains("garage");
+		assertThat(page).doesNotContain("vétérinaire");
+		assertThat(page).doesNotContain("clinique");
+		assertThat(page).doesNotContain("animal");
+		// Le pré-rendu a bien eu lieu : sans lui, le corps ne porte que le
+		// conteneur vide et aucun titre.
+		assertThat(page).contains("<h1");
+	}
 }
