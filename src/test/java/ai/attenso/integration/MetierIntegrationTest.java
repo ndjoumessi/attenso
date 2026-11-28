@@ -2,14 +2,22 @@ package ai.attenso.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ai.attenso.tenant.Metier;
 import ai.attenso.tenant.ServiceTenant;
+import ai.attenso.utilisateur.Role;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Le métier du locataire : la donnée qui décide des mots de l'interface.
@@ -18,10 +26,29 @@ import org.springframework.dao.DataIntegrityViolationException;
  * locataires installés avant cette colonne n'auraient plus de métier, et
  * l'interface ne saurait plus quoi leur dire.
  */
+@AutoConfigureMockMvc
 class MetierIntegrationTest extends SocleIntegration {
+
+	private static final String MDP = "un-mot-de-passe-assez-long";
 
 	@Autowired
 	ServiceTenant cliniques;
+
+	@Autowired
+	MockMvc http;
+
+	@Autowired
+	ObjectMapper json;
+
+	private String corpsConnexion(String slug, String email) throws Exception {
+		return http.perform(post("/api/connexion")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"slug":"%s","email":"%s","motDePasse":"%s"}
+								""".formatted(slug, email, MDP)))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+	}
 
 	@Test
 	@DisplayName("un locataire existant est vétérinaire après la migration")
@@ -37,5 +64,44 @@ class MetierIntegrationTest extends SocleIntegration {
 		assertThatThrownBy(() -> proprietaire.update(
 				"UPDATE tenant SET metier = 'boulangerie' WHERE id = ?", id))
 			.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	@DisplayName("la page du comptoir reçoit le métier sans jeton")
+	void laPageDuComptoirRecoitLeMetier() throws Exception {
+		creerClinique("metier-comptoir", "Clinique", 2, 180);
+		String corps = http.perform(get("/t/metier-comptoir/clinique"))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		assertThat(json.readTree(corps).get("metier").asText()).isEqualTo("veterinaire");
+	}
+
+	@Test
+	@DisplayName("le compte connecté reçoit le métier")
+	void leCompteConnecteRecoitLeMetier() throws Exception {
+		UUID id = creerClinique("metier-compte", "Clinique", 2, 180);
+		creerUtilisateur(id, "gerant@metier-compte.fr", MDP, Role.GERANT);
+		String jeton = json.readTree(corpsConnexion("metier-compte", "gerant@metier-compte.fr"))
+				.get("jeton").asText();
+		String corps = http.perform(get("/api/compte")
+						.header("Authorization", "Bearer " + jeton))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		assertThat(json.readTree(corps).get("metier").asText()).isEqualTo("veterinaire");
+	}
+
+	/**
+	 * Le tableau de bord s'affiche AVANT d'avoir réussi un appel : il doit donc
+	 * connaître le métier dès la connexion, comme il connaît déjà le nom de
+	 * l'établissement. Sans ce champ, un garagiste hors réseau lirait les mots
+	 * du vétérinaire.
+	 */
+	@Test
+	@DisplayName("la réponse de connexion porte le métier, pour le hors-réseau")
+	void laReponseDeConnexionPorteLeMetier() throws Exception {
+		UUID id = creerClinique("metier-connexion", "Clinique", 2, 180);
+		creerUtilisateur(id, "gerant@metier-connexion.fr", MDP, Role.GERANT);
+		String corps = corpsConnexion("metier-connexion", "gerant@metier-connexion.fr");
+		assertThat(json.readTree(corps).get("metier").asText()).isEqualTo("veterinaire");
 	}
 }

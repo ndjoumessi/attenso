@@ -84,7 +84,8 @@ public class ControleurPublic {
 	 */
 	@GetMapping("/t/{slug}/clinique")
 	public VueClinique clinique(@PathVariable String slug) {
-		return new VueClinique(cliniques.parSlug(slug).nom());
+		Tenant clinique = cliniques.parSlug(slug);
+		return new VueClinique(clinique.nom(), clinique.metier().valeurBase());
 	}
 
 	@PostMapping("/t/{slug}/tickets")

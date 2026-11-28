@@ -9,8 +9,18 @@ package ai.attenso.web;
  * doit donc venir du serveur et non d'une constante — une mention
  * d'information qui nomme la mauvaise entité ne vaut rien.
  *
+ * <p>Le métier voyage avec le nom, et pour la même raison : cette page est
+ * PRÉ-RENDUE, son premier rendu ne lit aucune donnée, et c'est cette réponse
+ * qui lui apprend à la fois comment nommer l'établissement et quels mots
+ * employer. Un appel de plus pour un seul champ ferait une requête de plus sur
+ * le réseau médiocre d'une salle d'attente.
+ *
  * <p>Aucune autre donnée n'est exposée ici. Le nom d'une clinique est déjà
- * public : il est imprimé sur l'affiche qui porte le QR code.
+ * public : il est imprimé sur l'affiche qui porte le QR code. Le métier ne
+ * l'est pas moins — l'enseigne le dit sur sa façade.
+ *
+ * @param metier la valeur de base du métier, telle que
+ *        {@link ai.attenso.tenant.Metier#valeurBase()} l'écrit
  */
-public record VueClinique(String nom) {
+public record VueClinique(String nom, String metier) {
 }
