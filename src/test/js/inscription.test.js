@@ -50,7 +50,10 @@ describe("la page d'inscription", () => {
   it("offre une sortie vers le site et vers la connexion", () => {
     const source = sansCommentaires(lire(INSCRIPTION));
     // Le retour vient de la coquille partagée, qui porte la cible tactile.
-    assert.match(source, /<Retour\s*\/>/, 'pas de retour au site');
+    // `<Retour …/>` et non la balise nue : la sortie porte désormais une
+    // destination, qui suit le métier d'où l'on vient. La propriété gardée
+    // est « la page a une sortie », pas la liste de ses attributs.
+    assert.match(source, /<Retour\b[^>]*\/>/, 'pas de retour au site');
     assert.ok(source.includes('href="/connexion"'), 'pas de lien « déjà un compte »');
   });
 
@@ -151,5 +154,38 @@ describe("la page d'inscription", () => {
     const vitrine = sansCommentaires(lire('front/src/garage.jsx'));
     assert.match(vitrine, /\/inscription\?metier=garage/,
       "la vitrine garage ne transmet pas son métier à l'inscription");
+  });
+
+  /**
+   * Le retour ramène à la vitrine d'où l'on vient, pas à la page d'accueil.
+   *
+   * <p>Depuis que `/` est un hub, un garagiste qui fait `/garage` →
+   * `/inscription?metier=garage` → « ← Attenso » atterrissait sur du
+   * générique et **perdait son métier**. S'il revenait s'inscrire, il créait
+   * un locataire vétérinaire sans le savoir. Ce n'est pas une gêne de
+   * navigation, c'est un mauvais compte en base.
+   */
+  it('ramène à la vitrine du métier, pas au hub', () => {
+    const source = sansCommentaires(lire(INSCRIPTION));
+    assert.match(source, /<Retour href=\{retourVitrine\}/,
+      'le retour de l\'inscription est figé : il ramène au hub');
+    assert.match(source, /const \[retourVitrine, setRetourVitrine\] = useState\('\/'\)/,
+      'le retour ne part pas du hub avant de connaître le métier — la page '
+      + 'est pré-rendue, elle ne peut rien lire au premier rendu');
+  });
+
+  /**
+   * Et il ne peut mener qu'à une vitrine CONNUE.
+   *
+   * <p>`href={`/${metier}`}` construit sans contrôle, un
+   * `?metier=//ailleurs.example` donne `href="///ailleurs.example"`, que les
+   * navigateurs lisent comme une adresse absolue : une redirection ouverte
+   * sur notre propre page d'inscription, offerte à qui sait écrire une URL.
+   */
+  it("ne construit pas son retour avec n'importe quelle valeur d'URL", () => {
+    const source = sansCommentaires(lire(INSCRIPTION));
+    assert.match(source, /METIERS\.includes\(/,
+      'le métier lu dans l\'URL sert à bâtir un lien sans être vérifié '
+      + 'contre la liste des métiers connus : redirection ouverte');
   });
 });

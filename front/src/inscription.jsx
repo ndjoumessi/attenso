@@ -6,6 +6,7 @@ import {
   ANNEAU, PRESSE,
 } from './composants/formulaire.jsx';
 import { Adresse } from './composants/adresse.jsx';
+import { METIERS } from './composants/lexique.js';
 
 /**
  * Cette page est NEUTRE, et c'est une décision.
@@ -62,6 +63,15 @@ export function Inscription() {
   const [choisi, setChoisi] = useState(null);
   const [retour, setRetour] = useState(null);
   const [erreur, setErreur] = useState(null);
+  // La vitrine d'où l'on vient, pour que « ← Attenso » n'y perde pas le
+  // métier. Part du hub : la page est PRÉ-RENDUE et ne peut rien lire au
+  // premier rendu ; l'effet ci-dessous la corrige après l'hydratation.
+  //
+  // `retourVitrine` et non `retour` : ce dernier existe déjà deux lignes
+  // plus haut et porte le bandeau de paiement. Nommer les deux pareil
+  // écrivait un chemin dans le bandeau — attrapé par la construction, pas
+  // par une relecture.
+  const [retourVitrine, setRetourVitrine] = useState('/');
   const [envoi, setEnvoi] = useState(false);
   const [resultat, setResultat] = useState(null);
 
@@ -77,6 +87,11 @@ export function Inscription() {
     // être ceux que la vitrine vient d'annoncer. Dans un effet, donc après
     // l'hydratation — lire `location` pendant le rendu la ferait diverger.
     const metier = metierDeLaVitrine();
+    // Vérifié contre la LISTE BLANCHE avant de bâtir un lien : sans elle,
+    // `?metier=//ailleurs.example` donnerait `href="///ailleurs.example"`,
+    // que les navigateurs lisent comme une adresse absolue — une redirection
+    // ouverte sur notre propre page d'inscription.
+    if (METIERS.includes(metier)) setRetourVitrine(`/${metier}`);
     appel(`/api/inscription/paliers${metier ? `?metier=${encodeURIComponent(metier)}` : ''}`)
       .then((reponse) => {
         const liste = reponse.paliers ?? [];
@@ -127,7 +142,7 @@ export function Inscription() {
     <main className="mx-auto w-full max-w-lg px-5 py-10">
       {/* La sortie. On arrive ici depuis la vitrine et rien n'en ressortait —
           le même cul-de-sac que la page de connexion avait. */}
-      <Retour />
+      <Retour href={retourVitrine} />
       <h1 className="text-3xl font-bold tracking-tight">Inscrire mon
         établissement</h1>
 

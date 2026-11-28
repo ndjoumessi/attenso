@@ -90,8 +90,17 @@ export const MOTS_NEUTRES = {
   etablissement: mot('établissement', 'm'),
 };
 
-/** Les métiers que le serveur peut rendre. Miroir de l'énuméré `Metier`. */
-const CONNUS = Object.keys(MOTS);
+/**
+ * Les métiers que le serveur peut rendre. Miroir de l'énuméré `Metier`, et
+ * `lexique.test.js` le vérifie contre `Metier.java`.
+ *
+ * <p>Exporté parce qu'il sert aussi de LISTE BLANCHE : l'inscription bâtit
+ * un lien de retour à partir du métier lu dans l'URL, et une valeur non
+ * vérifiée y ferait une redirection ouverte.
+ */
+export const METIERS = Object.keys(MOTS);
+
+const CONNUS = METIERS;
 
 /**
  * Les mots et les phrases d'un métier.
