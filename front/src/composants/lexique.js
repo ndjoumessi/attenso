@@ -58,11 +58,18 @@ const PHRASES = {
     suiviEnCours: 'Vous êtes en consultation.',
     ecranEnCours: 'consultation en cours',
     fileEnCours: 'en consultation',
+    compteurPresents: 'En salle',
   },
   garage: {
     suiviEnCours: 'Votre véhicule est en intervention.',
     ecranEnCours: 'intervention en cours',
     fileEnCours: 'en intervention',
+    // « En salle » chez un garagiste ne veut rien dire : ses clients
+    // attendent au comptoir ou dehors, pas dans une salle. Trouvé en ouvrant
+    // le tableau d'un garage pour de vrai — aucune garde ne lisait ce
+    // libellé, et notre propre vitrine garage promettait déjà « Au comptoir »
+    // dans sa figure.
+    compteurPresents: 'Au comptoir',
   },
 };
 
