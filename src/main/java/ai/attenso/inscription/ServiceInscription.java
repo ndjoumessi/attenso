@@ -3,6 +3,7 @@ package ai.attenso.inscription;
 import ai.attenso.facturation.FacturationDao;
 import ai.attenso.paiement.PasserellePaiement;
 import ai.attenso.facturation.Palier;
+import ai.attenso.tenant.Metier;
 import ai.attenso.priorite.MotifDao;
 import ai.attenso.securite.GenerateurReference;
 import ai.attenso.tenant.ContexteTenant;
@@ -91,6 +92,7 @@ public class ServiceInscription {
 	 */
 	public ReponseInscription inscrire(DemandeInscription demande) {
 		Palier palier = lirePalier(demande.palier());
+		Metier metier = lireMetier(demande.metier());
 		String email = demande.email().trim().toLowerCase();
 		String slug = slugLibre(Slug.depuis(demande.nom()));
 		UUID tenantId = UUID.randomUUID();
@@ -100,7 +102,7 @@ public class ServiceInscription {
 				paiement.ouvrir(tenantId, palier, email, demande.nom().trim());
 
 		transaction.executeWithoutResult(etat ->
-				ecrire(tenantId, slug, demande, palier, email, jetonEcran));
+				ecrire(tenantId, slug, demande, palier, email, jetonEcran, metier));
 
 		JOURNAL.info("inscription autonome : « {} » → /t/{}, palier {}, en attente de "
 				+ "paiement", demande.nom(), slug, palier);
@@ -110,14 +112,14 @@ public class ServiceInscription {
 	}
 
 	private void ecrire(UUID tenantId, String slug, DemandeInscription demande,
-			Palier palier, String email, String jetonEcran) {
+			Palier palier, String email, String jetonEcran, Metier metier) {
 		jdbc.update("""
 				INSERT INTO tenant (id, slug, nom, fuseau, delai_grace_secondes,
 				                    seuil_prevenir, actif, expediteur_sms, jeton_ecran,
-				                    cgv_acceptees_le)
-				VALUES (?, ?, ?, 'Europe/Paris', 180, 2, false, NULL, ?, ?)
+				                    cgv_acceptees_le, metier)
+				VALUES (?, ?, ?, 'Europe/Paris', 180, 2, false, NULL, ?, ?, ?)
 				""", tenantId, slug, demande.nom().trim(), jetonEcran,
-				java.sql.Timestamp.from(horloge.instant()));
+				java.sql.Timestamp.from(horloge.instant()), metier.valeurBase());
 
 		// La table « utilisateur » est soumise au RLS : sans tenant lié, la
 		// politique refuse l'insertion. C'est la preuve que la seconde
@@ -140,6 +142,25 @@ public class ServiceInscription {
 			motifs.poserLesDefauts(tenantId);
 			facturation.souscrire(tenantId, palier, LocalDate.now(horloge), "EN_ATTENTE");
 		});
+	}
+
+	/**
+	 * Le métier demandé, ou le vétérinaire quand rien n'est dit.
+	 *
+	 * <p>Le refus est ICI et non laissé à la contrainte de la base : celle-ci
+	 * rendrait une erreur serveur pour une demande fautive, et le client n'en
+	 * saurait rien d'exploitable.
+	 */
+	private static Metier lireMetier(String demande) {
+		if (demande == null || demande.isBlank()) {
+			return Metier.VETERINAIRE;
+		}
+		try {
+			return Metier.depuisBase(demande.trim());
+		}
+		catch (IllegalArgumentException inconnu) {
+			throw new MetierInconnu(demande);
+		}
 	}
 
 	private static Palier lirePalier(String demande) {

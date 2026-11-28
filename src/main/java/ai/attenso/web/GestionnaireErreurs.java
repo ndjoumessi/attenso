@@ -105,6 +105,12 @@ public class GestionnaireErreurs {
 				"Choisissez l'une des formules proposées.");
 	}
 
+	@ExceptionHandler(ai.attenso.inscription.MetierInconnu.class)
+	ProblemDetail metierInconnu(ai.attenso.inscription.MetierInconnu erreur) {
+		return probleme(HttpStatus.BAD_REQUEST, "Métier inconnu",
+				"Repartez de la page d'accueil et reprenez l'inscription.");
+	}
+
 	@ExceptionHandler(TenantInconnu.class)
 	ProblemDetail cliniqueInconnue(TenantInconnu erreur) {
 		return probleme(HttpStatus.NOT_FOUND, "Clinique introuvable",

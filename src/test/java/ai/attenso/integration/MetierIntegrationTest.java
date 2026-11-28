@@ -158,4 +158,67 @@ class MetierIntegrationTest extends SocleIntegration {
 		// conteneur vide et aucun titre.
 		assertThat(page).contains("<h1");
 	}
+
+	private String demandeInscription(String nom, String email, String metier) {
+		String champMetier = metier == null ? "" : ",\"metier\":\"" + metier + "\"";
+		return """
+				{"nom":"%s","email":"%s",
+				 "motDePasse":"un-mot-de-passe-assez-long",
+				 "palier":"COMPTOIR","avecEcran":false,
+				 "cgvAcceptees":true%s}
+				""".formatted(nom, email, champMetier);
+	}
+
+	private String metierEnBase(String nom) {
+		return proprietaire.queryForObject(
+				"SELECT metier FROM tenant WHERE nom = ?", String.class, nom);
+	}
+
+	/**
+	 * Le métier vient de la VITRINE d'où l'on arrive, porté par le formulaire.
+	 * Un garagiste qui vient de `/garage` s'inscrit en garage sans y penser —
+	 * c'est le seul moyen de ne pas ajouter un choix de plus à un formulaire
+	 * dont chaque champ fait abandonner une part des inscrits.
+	 */
+	@Test
+	@DisplayName("une inscription venue de la vitrine garage crée un locataire garage")
+	void uneInscriptionGarageCreeUnGarage() throws Exception {
+		http.perform(post("/api/inscription").contentType(MediaType.APPLICATION_JSON)
+						.content(demandeInscription("Garage des Tilleuls",
+								"a@garage-tilleuls.fr", "garage")))
+				.andExpect(status().isCreated());
+		assertThat(metierEnBase("Garage des Tilleuls")).isEqualTo("garage");
+	}
+
+	/**
+	 * Sans métier, vétérinaire : c'est l'audience installée, et la racine de
+	 * la vitrine est la sienne. Un champ absent ne doit pas faire échouer une
+	 * inscription — un client de la version précédente poste encore sans.
+	 */
+	@Test
+	@DisplayName("une inscription sans métier crée un vétérinaire")
+	void uneInscriptionSansMetierCreeUnVeterinaire() throws Exception {
+		http.perform(post("/api/inscription").contentType(MediaType.APPLICATION_JSON)
+						.content(demandeInscription("Clinique des Lilas",
+								"a@lilas.fr", null)))
+				.andExpect(status().isCreated());
+		assertThat(metierEnBase("Clinique des Lilas")).isEqualTo("veterinaire");
+	}
+
+	/**
+	 * Un métier hors énuméré est refusé AVANT l'écriture : un locataire dont
+	 * le métier ne se relit pas est inutilisable, et la contrainte en base ne
+	 * dirait rien d'exploitable au client.
+	 */
+	@Test
+	@DisplayName("un métier inconnu posté à l'inscription est refusé, et rien n'est créé")
+	void unMetierInconnuEstRefuse() throws Exception {
+		http.perform(post("/api/inscription").contentType(MediaType.APPLICATION_JSON)
+						.content(demandeInscription("Boulangerie Dupont",
+								"a@boulangerie.fr", "boulangerie")))
+				.andExpect(status().isBadRequest());
+		assertThat(proprietaire.queryForObject(
+				"SELECT count(*) FROM tenant WHERE nom = ?", Integer.class,
+				"Boulangerie Dupont")).isZero();
+	}
 }

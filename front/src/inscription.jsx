@@ -24,6 +24,25 @@ const RETOURS = {
     + 'quand vous voulez, rien n\'est perdu.',
 };
 
+/**
+ * Le métier de la vitrine d'où l'on arrive.
+ *
+ * <p>Lu dans l'URL et AU MOMENT DE L'ENVOI, jamais au rendu : cette page est
+ * pré-rendue, et son premier rendu ne doit dépendre d'aucune donnée — pas
+ * même de `location`. C'est aussi pourquoi la page reste neutre dans ses
+ * mots : le métier ne sert qu'à créer le bon locataire, pas à l'habiller.
+ *
+ * <p>`null` quand rien n'est dit, ce que le serveur lit comme « vétérinaire ».
+ * Une valeur fantaisiste n'est pas filtrée ici : c'est le serveur qui refuse,
+ * sinon le filtre ne serait qu'un décor.
+ */
+function metierDeLaVitrine() {
+  if (typeof location === 'undefined') {
+    return null;
+  }
+  return new URLSearchParams(location.search).get('metier');
+}
+
 const champ = 'mt-2 w-full rounded-[var(--rayon)] border border-bordure-controle '
   + `bg-surface px-4 py-3 cible ${ANNEAU}`;
 const etiquette = 'block font-semibold';
@@ -84,6 +103,7 @@ export function Inscription() {
           palier: choisi,
           avecEcran: formulaire.avecEcran.checked,
           cgvAcceptees: formulaire.cgvAcceptees.checked,
+          metier: metierDeLaVitrine(),
         }),
       });
       // Le mot de passe quitte la mémoire de la page dès qu'il est parti.

@@ -53,7 +53,7 @@ class PaiementIntegrationTest extends SocleIntegration {
 	private ReponseInscription inscrire(String nom) {
 		return inscriptions.inscrire(new DemandeInscription(nom,
 				"vet@" + nom.toLowerCase().replaceAll("[^a-z]", "") + ".fr",
-				"un-mot-de-passe-assez-long", Palier.COMPTOIR.name(), false, true));
+				"un-mot-de-passe-assez-long", Palier.COMPTOIR.name(), false, true, null));
 	}
 
 	private UUID tenantDe(String slug) {
@@ -203,7 +203,7 @@ class PaiementIntegrationTest extends SocleIntegration {
 	void lEspaceClientSOuvre() throws Exception {
 		ReponseInscription reponse = inscriptions.inscrire(new DemandeInscription(
 				"Clinique Gerante", "gerante@c.fr", "un-mot-de-passe-assez-long",
-				Palier.COMPTOIR.name(), false, true));
+				Palier.COMPTOIR.name(), false, true, null));
 		UUID tenantId = tenantDe(reponse.slug());
 		envoyer(evenement("evt_g1", "checkout.session.completed",
 				session(tenantId, "sub_gerante")));

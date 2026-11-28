@@ -97,4 +97,51 @@ describe("la page d'inscription", () => {
     assert.ok(source.includes(`«&nbsp;${libelle}&nbsp;»`),
       `l'inscription ne cite pas le libellé « ${libelle} » du champ de connexion`);
   });
+
+  /**
+   * Le métier vient de la VITRINE d'où l'on arrive, et non d'un choix de plus
+   * dans le formulaire : chaque champ demandé fait abandonner une part des
+   * inscrits, et un garagiste qui vient de `/garage` ne doit pas avoir à le
+   * déclarer.
+   *
+   * <p>Lu au moment de l'ENVOI et non au rendu : la page est pré-rendue, et
+   * lire `location` pendant le rendu ferait diverger l'hydratation.
+   */
+  it("porte le métier de la vitrine jusqu'au serveur", () => {
+    const source = sansCommentaires(lire(INSCRIPTION));
+    assert.match(source, /metier: metierDeLaVitrine\(\)/,
+      "le corps envoyé au serveur ne porte pas le métier");
+    assert.match(source, /new URLSearchParams\(location\.search\)\.get\('metier'\)/,
+      "le métier n'est pas lu dans l'URL de la vitrine");
+    // Et jamais pendant le rendu. Écrit d'abord comme « rien après le premier
+    // `return (` n'appelle la fonction », l'assertion passait au VERT sur un
+    // appel posé AVANT ce `return` — le premier du fichier n'est pas celui du
+    // composant. La propriété se dit autrement : il y a exactement UN site
+    // d'appel, et il est dans le corps de `soumettre`.
+    const envoi = source.indexOf('async function soumettre(');
+    assert.notEqual(envoi, -1, '`soumettre` a disparu');
+    const finEnvoi = source.indexOf('\n  }', envoi);
+    assert.notEqual(finEnvoi, -1, 'le corps de `soumettre` ne se referme pas');
+    // `(?<!function )` : sans l'exclusion, la DÉCLARATION
+    // `function metierDeLaVitrine()` compte pour un appel — la définition
+    // prise pour un usage, le piège que ce dépôt connaît par cœur.
+    const appels = [...source.matchAll(/(?<!function )metierDeLaVitrine\(\)/g)]
+      .map((m) => m.index);
+    assert.equal(appels.length, 1,
+      `${appels.length} appels à metierDeLaVitrine() : un seul doit exister, `
+      + "dans l'envoi");
+    assert.ok(appels[0] > envoi && appels[0] < finEnvoi,
+      'le métier est lu hors du gestionnaire d\'envoi : le pré-rendu divergerait');
+  });
+
+  /**
+   * L'autre bout du même chemin : la vitrine garage doit poser le paramètre,
+   * sinon le formulaire n'a rien à lire et un garagiste s'inscrit en
+   * vétérinaire sans le savoir.
+   */
+  it('la vitrine garage mène à une inscription qui porte son métier', () => {
+    const vitrine = sansCommentaires(lire('front/src/garage.jsx'));
+    assert.match(vitrine, /\/inscription\?metier=garage/,
+      "la vitrine garage ne transmet pas son métier à l'inscription");
+  });
 });
