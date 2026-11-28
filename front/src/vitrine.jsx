@@ -350,7 +350,15 @@ function Souscrire() {
 export function Pied({ promesse }) {
   return (
     <footer className="border-t border-bordure-douce py-12">
-      <Colonne className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+      {/* La rangée ne s'ouvre qu'à `lg`, et le bloc de liens ne se comprime
+          pas. Mesuré avant de changer quoi que ce soit : à `sm`, les quatre
+          liens tombaient dans une colonne de 328 px et s'empilaient sur TROIS
+          lignes à 1280 px, QUATRE à 800 px — 200 px de haut pour une rangée
+          de pied de page — pendant que la prose en prenait 608 et qu'il
+          restait du vide à droite. La prose se replie, elle ; c'est ce qu'une
+          prose sait faire et qu'une rangée de liens ne sait pas. */}
+      <Colonne className="flex flex-col gap-6 lg:flex-row lg:items-start
+                          lg:justify-between">
         <Mesure>
           <p className="text-sm leading-relaxed text-sur-fond-doux">
             {promesse} Les numéros de téléphone servent à prévenir le client le
@@ -359,7 +367,8 @@ export function Pied({ promesse }) {
         </Mesure>
         {/* « Se connecter » n'est pas une mention légale : il garde sa
             place, et la bande partagée porte les trois autres. */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2
+                        text-sm">
           <a href="/connexion" className={`cible-min inline-flex items-center
                                           text-accent-texte underline
                                           underline-offset-2 ${ANNEAU}`}>Se connecter</a>
