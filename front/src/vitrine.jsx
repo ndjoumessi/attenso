@@ -26,6 +26,36 @@ export function Icone({ children, chemin }) {
   );
 }
 
+/**
+ * Le pont vers l'autre vitrine.
+ *
+ * <p>Sans lui, `/garage` n'était atteignable qu'en tapant son adresse : rien,
+ * nulle part dans le produit, n'y menait. Une seconde vitrine que personne ne
+ * trouve ne sert à rien.
+ *
+ * <p>Dans le HÉROS et non au pied de page, et c'est la même leçon que le lien
+ * de connexion a déjà apprise ici : « personne ne cherche dans un pied de page
+ * juridique ». Quelqu'un qui lit le titre et comprend que cette page n'est pas
+ * pour lui décide en trois secondes ; le pont doit être là où il regarde, pas
+ * à deux écrans en dessous.
+ *
+ * <p>Discret, en revanche : une page de vente qui s'excuse d'exister pour
+ * quelqu'un d'autre ne convainc personne. Une ligne, sous les appels à
+ * l'action, après que la promesse a été faite.
+ */
+export function AutreMetier({ href, qui, quoi }) {
+  return (
+    <p className="mt-4 text-sm text-sur-fond-doux">
+      Vous êtes {qui}&nbsp;?{' '}
+      <a href={href} className={`cible-min inline-flex items-center
+                                 font-semibold text-accent-texte underline
+                                 underline-offset-2 ${ANNEAU}`}>
+        Attenso existe aussi pour {quoi}
+      </a>.
+    </p>
+  );
+}
+
 export function Entete() {
   return (
     // Le lien de connexion vit ICI, et pas seulement au pied de page. Il y
@@ -84,6 +114,7 @@ function Heros() {
         <p className="mt-4 text-sm text-sur-fond-doux">
           Sans installation, sans matériel. Résiliable à tout moment.
         </p>
+        <AutreMetier href="/garage" qui="garagiste" quoi="les garages" />
         {/* L'écran que l'accueil aura sous les doigts. Il vient APRÈS les
             appels à l'action, et non entre le titre et eux : sur un téléphone,
             s'intercaler les repousserait sous la ligne de flottaison et

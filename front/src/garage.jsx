@@ -2,7 +2,7 @@ import { ApercuFile, FIGURE_GARAGE } from './composants/apercu-file.jsx';
 import { Appel, Bande, Colonne, Fleche, Mesure, RYTHME } from './composants/base.jsx';
 import { ANNEAU } from './composants/formulaire.jsx';
 import {
-  BULLE, COURBE, Entete, Etat, Icone, ONDE, Pied,
+  AutreMetier, BULLE, COURBE, Entete, Etat, Icone, ONDE, Pied,
 } from './vitrine.jsx';
 
 /**
@@ -51,6 +51,7 @@ function Heros() {
         <p className="mt-4 text-sm text-sur-fond-doux">
           Sans installation, sans matériel. Résiliable à tout moment.
         </p>
+        <AutreMetier href="/" qui="vétérinaire" quoi="les cliniques" />
         <div className="mt-10 sm:mt-12">
           <ApercuFile figure={FIGURE_GARAGE} />
         </div>
