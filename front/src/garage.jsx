@@ -60,7 +60,15 @@ function Heros() {
   );
 }
 
-function Cout() {
+/**
+ * Le coût, puis ce qui le supprime — une seule section.
+ *
+ * <p>C'étaient deux écrans : « Ce que l'attente vous coûte » et « Ce que ça
+ * change ». Le coût est le problème et les bénéfices sont la réponse ; les
+ * séparer cassait l'argument en deux, et donnait deux sections de même
+ * poids là où l'une sert l'autre.
+ */
+function CoutEtRemede() {
   return (
     <Bande aria="titre-probleme">
       <h2 id="titre-probleme" className="text-3xl font-medium tracking-tight sm:text-4xl">
@@ -81,6 +89,23 @@ function Cout() {
           les compte, et c'est le premier chiffre que vous verrez sur votre tableau.
         </p>
       </div>
+    
+
+      <h3 className="mt-14 text-2xl font-medium tracking-tight sm:text-3xl">
+        Ce que ça change
+      </h3>
+            <ul className="mt-10 grid gap-6 sm:grid-cols-3">
+        {BENEFICES.map((b) => (
+          <li key={b.titre}
+              className="rounded-[var(--rayon-lg)] border border-bordure-douce
+                         bg-surface p-6 shadow-1">
+            <Icone chemin={b.chemin} />
+            <h3 className="mt-4 text-lg font-medium">{b.titre}</h3>
+            <p className="mt-2 leading-relaxed text-sur-fond-doux">{b.texte}</p>
+          </li>
+        ))}
+      </ul>
+    
     </Bande>
   );
 }
@@ -104,26 +129,6 @@ const BENEFICES = [
   },
 ];
 
-function Benefices() {
-  return (
-    <Bande aria="titre-benefices" className="bg-surface-douce">
-      <h2 id="titre-benefices" className="text-3xl font-medium tracking-tight sm:text-4xl">
-        Ce que ça change
-      </h2>
-      <ul className="mt-10 grid gap-6 sm:grid-cols-3">
-        {BENEFICES.map((b) => (
-          <li key={b.titre}
-              className="rounded-[var(--rayon-lg)] border border-bordure-douce
-                         bg-surface p-6 shadow-1">
-            <Icone chemin={b.chemin} />
-            <h3 className="mt-4 text-lg font-medium">{b.titre}</h3>
-            <p className="mt-2 leading-relaxed text-sur-fond-doux">{b.texte}</p>
-          </li>
-        ))}
-      </ul>
-    </Bande>
-  );
-}
 
 const ETAPES = [
   ['Le client arrive et scanne',
@@ -259,11 +264,10 @@ export function Garage() {
       <Entete />
       <main id="contenu">
         <Heros />
-        <Cout />
-        <Benefices />
+        <CoutEtRemede />
         <Comment />
-        <Etat />
         <Tarifs />
+        <Etat />
         <Souscrire />
       </main>
       <Pied promesse="Attenso — file d'attente virtuelle pour garages et centres auto." />

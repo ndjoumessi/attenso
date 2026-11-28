@@ -31,7 +31,10 @@ describe("le héros de la page d'accueil", () => {
   it('montre le produit, il ne fait pas que le décrire', () => {
     const source = sansCommentaires(lire(VITRINE));
     const debut = source.indexOf('function Heros(');
-    const fin = source.indexOf('function Cout(');
+    // Bornée par la fonction SUIVANTE, quelle qu'elle soit, et non par le nom
+    // de sa voisine : `function Cout(` a disparu le jour où le coût et les
+    // bénéfices ont fusionné, et la fenêtre s'est refermée sur rien.
+    const fin = source.indexOf('\nfunction ', debut + 1);
     assert.ok(debut > 0 && fin > debut, 'le héros est introuvable');
     // `<ApercuFile …/>` et non la balise nue : la figure prend désormais la
     // sienne en propriété, une par métier. La propriété gardée est « le héros
@@ -74,7 +77,10 @@ describe("le héros de la page d'accueil", () => {
 
     const source = sansCommentaires(lire(VITRINE));
     const debut = source.indexOf('function Heros(');
-    const fin = source.indexOf('function Cout(');
+    // Bornée par la fonction SUIVANTE, quelle qu'elle soit, et non par le nom
+    // de sa voisine : `function Cout(` a disparu le jour où le coût et les
+    // bénéfices ont fusionné, et la fenêtre s'est refermée sur rien.
+    const fin = source.indexOf('\nfunction ', debut + 1);
     assert.ok(debut > 0 && fin > debut, 'le héros est introuvable');
     const heros = source.slice(debut, fin);
     assert.match(heros, /\{RYTHME\}/, 'le héros ne suit pas le rythme partagé');
