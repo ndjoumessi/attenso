@@ -156,9 +156,18 @@ class MetierIntegrationTest extends SocleIntegration {
 				java.nio.file.Path.of("src/main/resources/static/app/garage.html"),
 				java.nio.charset.StandardCharsets.UTF_8);
 		assertThat(page).contains("garage");
-		assertThat(page).doesNotContain("vétérinaire");
-		assertThat(page).doesNotContain("clinique");
-		assertThat(page).doesNotContain("animal");
+		// Le PONT vers l'autre vitrine nomme l'autre métier, et c'est son
+		// objet : « Vous êtes vétérinaire ? Attenso existe aussi pour les
+		// cliniques. » Sans lui, un vétérinaire arrivé ici n'aurait aucun
+		// retour. Il est retiré de la page AVANT le reste des vérifications,
+		// et sa présence est exigée juste après : l'exemption ne peut pas
+		// couvrir une page qui aurait perdu son panneau.
+		assertThat(page).contains("Attenso existe aussi pour les cliniques");
+		String horsPont = page.replaceAll(
+				"Vous êtes v[^<]*<a[^>]*>Attenso existe aussi pour les cliniques</a>", "");
+		assertThat(horsPont).doesNotContain("vétérinaire");
+		assertThat(horsPont).doesNotContain("clinique");
+		assertThat(horsPont).doesNotContain("animal");
 		// Le pré-rendu a bien eu lieu : sans lui, le corps ne porte que le
 		// conteneur vide et aucun titre.
 		assertThat(page).contains("<h1");

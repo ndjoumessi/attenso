@@ -97,11 +97,18 @@ describe('la vitrine garage', () => {
     assert.ok(nommages.length >= 4,
       `la page ne nomme son monde que ${nommages.length} fois en texte visible`);
 
+    // Le PONT vers l'autre vitrine a le droit de nommer l'autre métier :
+    // c'est un panneau indicateur, et le taire reviendrait à écrire « Attenso
+    // existe aussi pour autre chose ». L'exemption est bornée à cette seule
+    // ligne, et le test suivant vérifie que le pont y est bien.
+    const pont = source.split('\n').findIndex((l) => l.includes('<AutreMetier'));
+    assert.notEqual(pont, -1, 'le pont vers la vitrine vétérinaire a disparu');
     const fautes = motsEnDur(PAGE)
       .filter((t) => MOTS_DU_VETERINAIRE.test(t.mot))
+      .filter((t) => t.ligne !== pont + 1)
       .map((t) => `${t.ligne}: ${t.extrait}`);
     assert.deepEqual(fautes, [],
-      'la vitrine garage parle du monde vétérinaire');
+      'la vitrine garage parle du monde vétérinaire hors de son panneau');
   });
 
   /**
@@ -140,5 +147,46 @@ describe('la vitrine garage', () => {
     }
     assert.match(source, /from '\.\/vitrine\.jsx'/,
       'la page ne reprend plus rien de la vitrine vétérinaire');
+  });
+
+  /**
+   * Les deux vitrines se répondent.
+   *
+   * <p>Livrée seule, `/garage` n'était atteignable qu'en tapant son adresse :
+   * rien dans tout le produit n'y menait. Une seconde vitrine que personne ne
+   * trouve ne sert à rien — et c'est la même leçon que le lien de connexion a
+   * apprise ici, quand un client est resté « devant une vitrine sans porte ».
+   *
+   * <p>La garde exige le pont DANS LE HÉROS et non n'importe où : au pied de
+   * page, personne ne le lit. La fenêtre s'arrête donc au premier `<Bande`,
+   * qui ouvre la section suivante.
+   */
+  it('mènent chacune à l\'autre, et depuis le héros', () => {
+    const ponts = [
+      ['front/src/vitrine.jsx', '/garage', 'garagiste'],
+      [PAGE, '/', 'vétérinaire'],
+    ];
+    for (const [chemin, cible, qui] of ponts) {
+      const source = sansBruit(lire(chemin));
+      const heros = source.slice(0, source.indexOf('<Bande'));
+      assert.notEqual(heros.length, 0, `${chemin} : le héros est introuvable`);
+      const pont = heros.match(/<AutreMetier\b[^>]*\/>/);
+      assert.ok(pont, `${chemin} ne mène pas à l'autre vitrine depuis son héros`);
+      assert.ok(pont[0].includes(`href="${cible}"`),
+        `${chemin} : le pont ne mène pas à ${cible} — « ${pont[0]} »`);
+      assert.ok(pont[0].includes(qui),
+        `${chemin} : le pont ne nomme pas à qui il s'adresse`);
+    }
+  });
+
+  /**
+   * Un pont à sens unique laisse l'autre moitié sans retour : quelqu'un qui
+   * s'est trompé de page une fois se trompera deux fois.
+   */
+  it('emploient le même composant, pour ne pas diverger', () => {
+    assert.match(lire(PAGE), /AutreMetier/,
+      'la vitrine garage a sa propre version du pont');
+    assert.match(lire('front/src/vitrine.jsx'), /export function AutreMetier/,
+      'le pont n\'est plus partagé entre les deux pages');
   });
 });
