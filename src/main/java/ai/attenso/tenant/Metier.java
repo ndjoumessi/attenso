@@ -32,6 +32,27 @@ public enum Metier {
 	 *         un cas à absorber en silence. La contrainte de la table est
 	 *         censée l'avoir déjà interdite.
 	 */
+	/**
+	 * Le métier d'une valeur, ou rien.
+	 *
+	 * <p>Le pendant SANS exception de {@link #depuisBase(String)}, pour les
+	 * endroits où une valeur illisible ne doit pas casser la page : une
+	 * vitrine et son formulaire doivent parler même si le paramètre d'URL a
+	 * été bricolé. Là où un locataire est CRÉÉ, c'est l'autre qu'il faut :
+	 * un locataire dont le métier ne se relit pas est inutilisable.
+	 */
+	public static java.util.Optional<Metier> connu(String valeur) {
+		if (valeur == null || valeur.isBlank()) {
+			return java.util.Optional.empty();
+		}
+		try {
+			return java.util.Optional.of(depuisBase(valeur.trim()));
+		}
+		catch (IllegalArgumentException inconnu) {
+			return java.util.Optional.empty();
+		}
+	}
+
 	public static Metier depuisBase(String valeur) {
 		return valueOf(valeur.toUpperCase(Locale.ROOT));
 	}

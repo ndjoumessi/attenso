@@ -67,12 +67,44 @@ class MotsVisiblesTest {
 	 * au journal — grossier, mais dans le sens prudent : une ligne de journal
 	 * oubliée ne crée pas de faux négatif ailleurs.
 	 */
+	/**
+	 * Le nombre de lignes au-delà duquel une instruction de journal est
+	 * réputée close, quoi qu'il arrive.
+	 *
+	 * <p>Une borne dure, parce que la borne logique — « la ligne se termine
+	 * par un point-virgule » — se laisse désarmer par un commentaire de fin
+	 * de ligne, et que le reste du fichier devient alors invisible. Mesuré
+	 * par mutation : la même faute, plus un `// tracé pour le support` en
+	 * fin du JOURNAL qui la précède, et la garde passait au vert.
+	 */
+	private static final int LIGNES_MAX_DUN_JOURNAL = 8;
+
+	/** Le `//` qui ouvre un commentaire, c'est-à-dire hors d'une chaîne. */
+	private static String sansCommentaireDeFinDeLigne(String ligne) {
+		boolean dansUneChaine = false;
+		for (int i = 0; i < ligne.length() - 1; i++) {
+			char c = ligne.charAt(i);
+			if (c == '\\') {
+				i++;
+			}
+			else if (c == '"') {
+				dansUneChaine = !dansUneChaine;
+			}
+			else if (!dansUneChaine && c == '/' && ligne.charAt(i + 1) == '/') {
+				return ligne.substring(0, i);
+			}
+		}
+		return ligne;
+	}
+
 	private static List<String> chainesVisibles(String source) {
 		List<String> trouvees = new ArrayList<>();
 		boolean dansUnJournal = false;
-		for (String ligne : source.split("\n")) {
+		int lignesDeJournal = 0;
+		for (String brute : source.split("\n")) {
+			String ligne = sansCommentaireDeFinDeLigne(brute);
 			String nue = ligne.stripLeading();
-			if (nue.startsWith("*") || nue.startsWith("//")) {
+			if (nue.startsWith("*") || nue.isBlank()) {
 				continue;
 			}
 			// L'état suit l'INSTRUCTION et non la ligne : un message de
@@ -81,9 +113,12 @@ class MotsVisiblesTest {
 			// constats sur `ControleExpediteurs` et `ServiceNotification`.
 			if (ligne.contains("JOURNAL.")) {
 				dansUnJournal = true;
+				lignesDeJournal = 0;
 			}
 			boolean journal = dansUnJournal;
-			if (nue.endsWith(";")) {
+			lignesDeJournal++;
+			if (nue.stripTrailing().endsWith(";")
+					|| lignesDeJournal >= LIGNES_MAX_DUN_JOURNAL) {
 				dansUnJournal = false;
 			}
 			if (journal) {
@@ -110,7 +145,12 @@ class MotsVisiblesTest {
 	 * paiement, et `{}` est un emplacement de journal.
 	 */
 	private static boolean estVisible(String chaine) {
-		if (chaine.contains("{}") || chaine.contains("/") || chaine.contains("&")) {
+		// « contient une barre » écartait toute PHRASE portant une URL, une
+		// date « 12/03 » ou un « et/ou ». Mesuré par mutation : « Ce compte
+		// n'existe pas dans votre clinique (voir aide/comptes). » passait au
+		// vert, la même sans la barre rougissait. Le discriminant doit
+		// ressembler à un chemin, pas simplement en porter le séparateur.
+		if (chaine.contains("{}") || chaine.startsWith("/") || chaine.contains("://")) {
 			return false;
 		}
 		// Un jeton nu, en minuscules et sans espace : une clé, pas une phrase.

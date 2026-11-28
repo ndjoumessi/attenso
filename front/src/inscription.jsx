@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Retour } from './composants/chrome.jsx';
 import { appel } from '../../src/main/resources/static/app/attenso.js';
-import { euros, nomPalier } from '../../src/main/resources/static/app/formats.js';
+import { euros } from '../../src/main/resources/static/app/formats.js';
 import {
   ANNEAU, PRESSE,
 } from './composants/formulaire.jsx';
@@ -73,7 +73,11 @@ export function Inscription() {
 
     // Les prix viennent du serveur : les recopier ici ferait diverger la page
     // de la facture dès le premier changement de tarif.
-    appel('/api/inscription/paliers')
+    // Le métier voyage avec la demande : les libellés du formulaire doivent
+    // être ceux que la vitrine vient d'annoncer. Dans un effet, donc après
+    // l'hydratation — lire `location` pendant le rendu la ferait diverger.
+    const metier = metierDeLaVitrine();
+    appel(`/api/inscription/paliers${metier ? `?metier=${encodeURIComponent(metier)}` : ''}`)
       .then((reponse) => {
         const liste = reponse.paliers ?? [];
         setPaliers(liste);
@@ -204,7 +208,7 @@ export function Inscription() {
                        onChange={() => setChoisi(palier.nom)}
                        className="mt-1 size-5 shrink-0 accent-[var(--accent)]" />
                 <span>
-                  <strong>{nomPalier(palier.nom)}</strong>
+                  <strong>{palier.nomAffiche}</strong>
                   {' — '}{euros(palier.prixCentimes)}/mois, jusqu'à{' '}
                   {palier.visitesIncluses.toLocaleString('fr-FR')} visites
                   <span className="block text-sm text-sur-fond-doux">
@@ -295,7 +299,7 @@ function Resultat({ reponse }) {
            className="mt-4 rounded-[var(--rayon)] border border-accent
                       bg-accent-voile px-4 py-3 text-accent-texte">
         Votre établissement est réservé, mais il <strong>n'est pas encore
-        ouverte</strong> : l'abonnement se confirme au paiement. Gardez les
+        ouvert</strong> : l'abonnement se confirme au paiement. Gardez les
         adresses ci-dessous, elles sont déjà les vôtres.
       </div>
 

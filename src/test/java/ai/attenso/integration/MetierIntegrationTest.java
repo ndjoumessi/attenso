@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ai.attenso.facturation.FacturationDao;
+import ai.attenso.facturation.Palier;
 import ai.attenso.tenant.Metier;
 import ai.attenso.tenant.ServiceTenant;
 import ai.attenso.utilisateur.Role;
@@ -33,6 +35,9 @@ class MetierIntegrationTest extends SocleIntegration {
 
 	@Autowired
 	ServiceTenant cliniques;
+
+	@Autowired
+	FacturationDao facturation;
 
 	@Autowired
 	MockMvc http;
@@ -220,5 +225,95 @@ class MetierIntegrationTest extends SocleIntegration {
 		assertThat(proprietaire.queryForObject(
 				"SELECT count(*) FROM tenant WHERE nom = ?", Integer.class,
 				"Boulangerie Dupont")).isZero();
+	}
+
+	/**
+	 * Un garagiste ne doit pas acheter une formule « Clinique ».
+	 *
+	 * <p>La vitrine garage annonce « Atelier » à 149 € ; un clic plus tard, le
+	 * formulaire d'inscription proposait une case « Clinique » au même prix.
+	 * Même tunnel, deux noms.
+	 *
+	 * <p>Le libellé vient du SERVEUR et non d'une table recopiée côté front :
+	 * c'est ce que le commentaire de {@code formats.js} prévoyait — « si un
+	 * palier devait un jour s'appeler autrement que sa constante, c'est le
+	 * serveur qui enverrait le libellé ».
+	 */
+	@Test
+	@DisplayName("les paliers s'annoncent sous le nom du métier demandé")
+	void lesPaliersSannoncentSousLeNomDuMetier() throws Exception {
+		assertThat(nomDuPalierMoyen("/api/inscription/paliers?metier=garage"))
+				.isEqualTo("Atelier");
+		assertThat(nomDuPalierMoyen("/api/inscription/paliers?metier=veterinaire"))
+				.isEqualTo("Clinique");
+		// Sans paramètre, le vétérinaire : la racine du site est la sienne.
+		assertThat(nomDuPalierMoyen("/api/inscription/paliers")).isEqualTo("Clinique");
+		// Un métier illisible ne casse pas une page de vente : elle parle.
+		assertThat(nomDuPalierMoyen("/api/inscription/paliers?metier=boulangerie"))
+				.isEqualTo("Clinique");
+	}
+
+	private String nomDuPalierMoyen(String url) throws Exception {
+		String corps = http.perform(get(url))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		for (var palier : json.readTree(corps).get("paliers")) {
+			if ("CLINIQUE".equals(palier.get("nom").asText())) {
+				return palier.get("nomAffiche").asText();
+			}
+		}
+		throw new AssertionError("le palier CLINIQUE n'est pas dans la réponse");
+	}
+
+	/**
+	 * Le même libellé sur le tableau de bord : « Formule Clinique — 120
+	 * visites ce mois » s'affichait en permanence chez un garagiste, dans un
+	 * écran par ailleurs lexicalisé.
+	 */
+	@Test
+	@DisplayName("la facturation annonce le palier sous le nom du métier du locataire")
+	void laFacturationAnnonceLePalierSousLeNomDuMetier() throws Exception {
+		UUID id = creerClinique("metier-factu", "Garage Pico", 2, 180);
+		proprietaire.update("UPDATE tenant SET metier = 'garage' WHERE id = ?", id);
+		creerUtilisateur(id, "gerant@metier-factu.fr", MDP, Role.GERANT);
+		// Le RLS exige un locataire lié : sans contexte, la politique refuse
+		// l'insertion, et c'est la preuve que la seconde barrière fonctionne.
+		ai.attenso.tenant.ContexteTenant.executer(id,
+				() -> facturation.souscrire(id, Palier.CLINIQUE, aujourdhui()));
+		String jeton = json.readTree(
+						corpsConnexion("metier-factu", "gerant@metier-factu.fr"))
+				.get("jeton").asText();
+		String corps = http.perform(get("/api/facturation")
+						.header("Authorization", "Bearer " + jeton))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		assertThat(json.readTree(corps).get("palierAffiche").asText())
+				.isEqualTo("Atelier");
+	}
+
+	/**
+	 * Un abonnement qui s'arrête pose {@code actif = false} sans révoquer les
+	 * sessions ouvertes. La tablette garde un jeton valide, et son gérant doit
+	 * pouvoir ouvrir « Mon compte » pour changer son mot de passe.
+	 *
+	 * <p>Lire le locataire par le chemin ordinaire y rendait un 404 — une
+	 * régression introduite en ajoutant le métier à cette vue, sur un chemin
+	 * qui ne touchait pas la base auparavant.
+	 */
+	@Test
+	@DisplayName("le compte reste lisible pour un locataire désactivé dont la session vit")
+	void leCompteResteLisiblePourUnLocataireDesactive() throws Exception {
+		UUID id = creerClinique("metier-ferme", "Clinique", 2, 180);
+		creerUtilisateur(id, "gerant@metier-ferme.fr", MDP, Role.GERANT);
+		String jeton = json.readTree(
+						corpsConnexion("metier-ferme", "gerant@metier-ferme.fr"))
+				.get("jeton").asText();
+		proprietaire.update("UPDATE tenant SET actif = false WHERE id = ?", id);
+		String corps = http.perform(get("/api/compte")
+						.header("Authorization", "Bearer " + jeton))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		assertThat(json.readTree(corps).get("email").asText())
+				.isEqualTo("gerant@metier-ferme.fr");
 	}
 }

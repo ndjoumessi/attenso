@@ -17,8 +17,14 @@ const RACINE = resolve(import.meta.dirname, '../../..');
  * oubliant d'exclure le construit.
  */
 function ecrans() {
+  // Le motif de DÉCOUVERTE dérive de celui du JUGEMENT, et ce n'est pas une
+  // élégance. Écrites séparément, les deux listes avaient déjà divergé : la
+  // découverte ne cherchait que les mots du vétérinaire, donc un écran
+  // entièrement nettoyé — `Mesure.jsx` — sortait du périmètre de la garde, et
+  // « Amenez votre véhicule au garage » pouvait y être écrit sans que rien ne
+  // rougisse. Plus la correction avançait, plus la garde rétrécissait.
   return execSync(
-    "grep -rl -iE 'cliniqu|animal|animaux|espèce|vétérinaire|consultation'"
+    `grep -rlE '${MOTS_DU_METIER.source}'`
     + " front/src src/main/resources/static/app"
     + " --include='*.jsx' --include='*.js' | grep -v '/assets/'",
     { cwd: RACINE },
@@ -68,19 +74,6 @@ const EXEMPTES = {
  * l'onglet. Les gardes lisent les écrans ; elles ne regardaient pas la
  * coquille qui les enveloppe.
  */
-/**
- * Le même motif, SANS le drapeau `g`.
- *
- * <p>`MOTS_DU_METIER` est global, parce que `motsEnDur` itère dessus. Mais
- * `assert.match` et `String.prototype.match` passent par `test()`, qui
- * AVANCE `lastIndex` sur un motif global : l'appel suivant reprend au milieu
- * du texte précédent. Mesuré à l'instant — la garde « chaque exemption sert
- * encore » a déclaré `apercu-file.jsx` vide alors qu'il ne l'est pas. Le
- * dépôt avait déjà payé ce piège une fois ; il se repaie à chaque motif
- * global partagé.
- */
-const UN_MOT_DU_METIER = new RegExp(MOTS_DU_METIER.source, 'i');
-
 const ENTREES_EXEMPTES = {
   'front/app/vitrine.html': 'la vitrine vétérinaire nomme son monde',
   'front/app/garage.html': 'la vitrine garage nomme le sien',
@@ -96,7 +89,7 @@ describe("les pages d'entrée ne nomment pas de métier", () => {
       const source = readFileSync(resolve(RACINE, chemin), 'utf8');
       for (const ligne of source.split('\n')) {
         if (!/<title|<meta name="description"/.test(ligne)) continue;
-        const trouve = ligne.match(UN_MOT_DU_METIER);
+        const trouve = ligne.match(MOTS_DU_METIER);
         if (trouve) fautes.push(`${chemin} : « ${trouve.join(', ')} » dans ${ligne.trim()}`);
       }
     }
@@ -107,7 +100,7 @@ describe("les pages d'entrée ne nomment pas de métier", () => {
   it('chaque exemption sert encore à quelque chose', () => {
     for (const [chemin, raison] of Object.entries(ENTREES_EXEMPTES)) {
       const source = readFileSync(resolve(RACINE, chemin), 'utf8');
-      assert.match(source, UN_MOT_DU_METIER,
+      assert.match(source, MOTS_DU_METIER,
         `${chemin} ne nomme plus personne : retirer son exemption (« ${raison} »)`);
     }
   });
@@ -146,7 +139,7 @@ describe('la prose légale vaut pour les deux métiers', () => {
       const chemin = `front/contenu/${nom}`;
       readFileSync(resolve(RACINE, chemin), 'utf8').split('\n')
         .forEach((ligne, i) => {
-          const trouve = ligne.match(UN_MOT_DU_METIER);
+          const trouve = ligne.match(MOTS_DU_METIER);
           if (!trouve) return;
           if (PROSE_ADMISE.some((admise) => ligne.includes(admise))) return;
           fautes.push(`${chemin}:${i + 1} « ${trouve[0]} » — ${ligne.trim()}`);

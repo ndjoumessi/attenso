@@ -25,7 +25,8 @@ import { Mesure } from './accueil/Mesure.jsx';
 import { Barre, OuvreLaBarre } from './accueil/Barre.jsx';
 import { libellePour, vuePour } from './accueil/navigation.js';
 import {
-  CLE_JETON, CLE_MDP_CHANGE, CLE_SLUG, entete, metierCourant, oublierSession,
+  CLE_JETON, CLE_MDP_CHANGE, CLE_METIER, CLE_SLUG, entete, metierCourant,
+  oublierSession,
 } from './accueil/session.js';
 
 const FILET_DE_SECURITE = 30000;
@@ -159,6 +160,12 @@ function Tableau({ jeton, surDeconnexion }) {
         .then((c) => {
           setIdentite(`${c.email} · ${c.role === 'GERANT' ? 'gérant' : 'accueil'}`);
           setCourriel(c.email ?? '');
+          // Le métier est RAFRAÎCHI ici, et pas seulement posé à la
+          // connexion : une tablette déjà ouverte au moment du déploiement
+          // n'a jamais vu de réponse de connexion portant le métier. Sans
+          // cette ligne elle garderait les mots du vétérinaire — et l'entrée
+          // « Carnets de santé » — jusqu'à ce que quelqu'un se reconnecte.
+          if (c.metier) localStorage.setItem(CLE_METIER, c.metier);
           setEchecCompte(false);
         })
         .catch(() => setEchecCompte(true));

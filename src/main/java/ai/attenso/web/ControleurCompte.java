@@ -70,7 +70,7 @@ public class ControleurCompte {
 	 */
 	@GetMapping
 	public VueCompte compte(@AuthenticationPrincipal PrincipalPersonnel principal) {
-		String metier = cliniques.parId(principal.tenantId()).metier().valeurBase();
+		String metier = cliniques.metierDe(principal.tenantId()).valeurBase();
 		return utilisateurs.findById(principal.utilisateurId())
 				.map(u -> new VueCompte(u.email(), u.role().name(), metier))
 				.orElseThrow(IdentifiantsRefuses::new);

@@ -11,7 +11,14 @@ package ai.attenso.web;
  *        clinique qui dépasse tous les mois paie plus cher en dépassement
  *        qu'en changeant de formule, et le lui cacher serait un piège.
  */
-public record VueFacturation(String palier, int visitesIncluses, int prixCentimes,
-		int visitesDuMois, int depassementCentimes, String palierConseille,
-		boolean gerable) {
+/**
+ * @param palierAffiche          le nom LU du palier en cours, selon le métier.
+ * @param palierConseilleAffiche idem pour le conseil. Les deux doublent les
+ *        constantes plutôt que de les remplacer : le front renvoie la
+ *        constante au serveur et affiche le libellé, et aucun des deux ne se
+ *        dérive de l'autre dans le navigateur.
+ */
+public record VueFacturation(String palier, String palierAffiche, int visitesIncluses,
+		int prixCentimes, int visitesDuMois, int depassementCentimes,
+		String palierConseille, String palierConseilleAffiche, boolean gerable) {
 }

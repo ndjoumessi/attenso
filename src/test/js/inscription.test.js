@@ -62,8 +62,8 @@ describe("la page d'inscription", () => {
    *
    * Pire que l'oubli : la page promettait « l'adresse et le mot de passe que
    * vous venez de choisir », deux choses, alors que le formulaire de connexion
-   * en demande trois. La personne se retrouve devant un champ « Clinique »
-   * sans avoir jamais lu ce qu'il attend.
+   * en demande trois. La personne se retrouve devant un champ qu'elle
+   * n'a jamais vu nommé.
    */
   it("nomme le slug comme l'identifiant de connexion, et le garde avec les adresses", () => {
     const source = sansCommentaires(lire(INSCRIPTION));
@@ -113,25 +113,33 @@ describe("la page d'inscription", () => {
       "le corps envoyé au serveur ne porte pas le métier");
     assert.match(source, /new URLSearchParams\(location\.search\)\.get\('metier'\)/,
       "le métier n'est pas lu dans l'URL de la vitrine");
-    // Et jamais pendant le rendu. Écrit d'abord comme « rien après le premier
-    // `return (` n'appelle la fonction », l'assertion passait au VERT sur un
-    // appel posé AVANT ce `return` — le premier du fichier n'est pas celui du
-    // composant. La propriété se dit autrement : il y a exactement UN site
-    // d'appel, et il est dans le corps de `soumettre`.
-    const envoi = source.indexOf('async function soumettre(');
-    assert.notEqual(envoi, -1, '`soumettre` a disparu');
-    const finEnvoi = source.indexOf('\n  }', envoi);
-    assert.notEqual(finEnvoi, -1, 'le corps de `soumettre` ne se referme pas');
+    // Et jamais pendant le RENDU — c'est la propriété, et elle a survécu à
+    // deux réécritures. « Rien après le premier `return (` » passait au vert,
+    // parce que le premier `return (` du fichier n'est pas celui du
+    // composant. « Exactement un site d'appel dans `soumettre` » a tenu
+    // jusqu'à ce qu'un second site légitime apparaisse : l'effet qui demande
+    // les paliers, pour que les libellés soient ceux de la vitrine d'où l'on
+    // vient. La forme juste est donc : CHAQUE appel tombe dans une fenêtre
+    // qui ne s'exécute pas au rendu.
+    const fenetres = [
+      ['effet', source.indexOf('useEffect(() => {'), source.indexOf('\n  }, []);')],
+      ['envoi', source.indexOf('async function soumettre('),
+        source.indexOf('\n  }', source.indexOf('async function soumettre('))],
+    ];
+    for (const [quoi, ouvre, ferme] of fenetres) {
+      assert.ok(ouvre !== -1 && ferme > ouvre, `la fenêtre « ${quoi} » est introuvable`);
+    }
     // `(?<!function )` : sans l'exclusion, la DÉCLARATION
     // `function metierDeLaVitrine()` compte pour un appel — la définition
     // prise pour un usage, le piège que ce dépôt connaît par cœur.
     const appels = [...source.matchAll(/(?<!function )metierDeLaVitrine\(\)/g)]
       .map((m) => m.index);
-    assert.equal(appels.length, 1,
-      `${appels.length} appels à metierDeLaVitrine() : un seul doit exister, `
-      + "dans l'envoi");
-    assert.ok(appels[0] > envoi && appels[0] < finEnvoi,
-      'le métier est lu hors du gestionnaire d\'envoi : le pré-rendu divergerait');
+    assert.ok(appels.length >= 1, 'le métier de la vitrine n\'est plus lu nulle part');
+    for (const appel of appels) {
+      assert.ok(fenetres.some(([, ouvre, ferme]) => appel > ouvre && appel < ferme),
+        `un appel à metierDeLaVitrine() est hors de l'effet et de l'envoi : `
+        + 'il serait lu pendant le rendu, et le pré-rendu divergerait');
+    }
   });
 
   /**

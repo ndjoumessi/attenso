@@ -45,4 +45,23 @@ public class ServiceTenant {
 				.filter(Tenant::actif)
 				.orElseThrow(() -> new TenantInconnu(id.toString()));
 	}
+
+	/**
+	 * Le métier d'un locataire, SANS exiger qu'il soit actif.
+	 *
+	 * <p>Pour les écrans qui doivent parler même à un locataire désactivé.
+	 * Un abonnement qui s'arrête pose {@code actif = false} sans révoquer les
+	 * sessions ouvertes : la tablette garde un jeton valide, et son gérant
+	 * doit pouvoir ouvrir « Mon compte » pour changer son mot de passe. Lire
+	 * le métier par {@link #parId} y aurait rendu un 404 là où il n'y en avait
+	 * pas avant.
+	 *
+	 * <p>Rien d'autre que le métier ne sort d'ici : ce n'est pas une porte
+	 * dérobée vers un locataire fermé, c'est le mot qu'on emploie pour lui
+	 * parler.
+	 */
+	@Transactional(readOnly = true)
+	public Metier metierDe(UUID id) {
+		return tenants.findById(id).map(Tenant::metier).orElse(Metier.VETERINAIRE);
+	}
 }

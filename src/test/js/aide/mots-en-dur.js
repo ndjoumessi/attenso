@@ -9,7 +9,7 @@ const RACINE = resolve(import.meta.dirname, '../../../..');
  * <p>Pourquoi un fichier à part : deux gardes en ont besoin, et une copie
  * divergerait — comme `aide/balises.js`.
  */
-export const MOTS_DU_METIER = new RegExp([
+const SOURCES_DES_MOTS = [
   // Le monde du vétérinaire…
   'cliniqu[a-zé]*', 'animal', 'animaux', 'esp[èe]ces?', 'v[ée]t[ée]rinaires?',
   'consultations?',
@@ -17,7 +17,21 @@ export const MOTS_DU_METIER = new RegExp([
   // écran partagé est exactement le même défaut, vu de l'autre côté : il
   // dirait « véhicule » à quelqu'un qui amène son chat.
   'garages?', 'garagistes?', 'v[ée]hicules?', 'interventions?', 'ateliers?',
-].join('|'), 'gi');
+].join('|');
+
+/**
+ * Le motif, NON global.
+ *
+ * <p>Un motif global partagé est un piège armé : `assert.match` et
+ * `String.prototype.match` passent par `test()`, qui avance `lastIndex`, donc
+ * l'appel suivant reprend au milieu du texte précédent. Ce dépôt l'a payé
+ * deux fois. `motsEnDur` fabrique sa propre copie globale pour `matchAll`,
+ * qui lui ne partage aucun état.
+ */
+export const MOTS_DU_METIER = new RegExp(SOURCES_DES_MOTS, 'i');
+
+/** Le même, global, pour itérer. À ne jamais passer à `test()`. */
+const TOUS_LES_MOTS = () => new RegExp(SOURCES_DES_MOTS, 'gi');
 
 /**
  * Le source d'un fichier, commentaires et lignes d'`import` retirés.
@@ -109,13 +123,19 @@ function estUnIdentifiant(source, debut, mot) {
       && (mot === 'garage' || mot === 'veterinaire')) {
     return true;
   }
-  // Un segment de chemin : `/api/animaux`, `/t/${slug}/clinique`. Le jeton
-  // est délimité par un blanc ou un guillemet, et contient une barre.
+  // Un segment de chemin : `/api/animaux`, `/t/${slug}/clinique`.
+  //
+  // « contient une barre » ne suffisait PAS, et une mutation l'a montré :
+  // `<h2>Bienvenue dans notre clinique</h2>` passait au vert, parce que le
+  // `/` de la balise fermante tombait dans le jeton. Un espace avant la
+  // balise, et la même garde rougissait. Le discriminant doit ressembler à
+  // un chemin, pas simplement porter une barre.
   let i = debut;
   while (i > 0 && !/[\s'"`]/.test(source[i - 1])) i -= 1;
   let j = debut + mot.length;
   while (j < source.length && !/[\s'"`]/.test(source[j])) j += 1;
-  return source.slice(i, j).includes('/');
+  const jetonComplet = source.slice(i, j);
+  return /^\.{0,2}\//.test(jetonComplet) || jetonComplet.includes('://');
 }
 
 /**
@@ -131,7 +151,7 @@ export function motsEnDur(chemin) {
   // Pas de `/g` sur un `test()` : le drapeau rend `test` *stateful* et le
   // fichier suivant serait examiné à partir du milieu. Ici on itère sur
   // `matchAll`, qui ne partage pas d'état entre deux appels.
-  for (const m of net.matchAll(MOTS_DU_METIER)) {
+  for (const m of net.matchAll(TOUS_LES_MOTS())) {
     if (estUnIdentifiant(net, m.index, m[0])) continue;
     const ligne = net.slice(0, m.index).split('\n').length;
     const debutLigne = net.lastIndexOf('\n', m.index) + 1;

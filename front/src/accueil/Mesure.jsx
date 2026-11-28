@@ -105,7 +105,7 @@ export function Mesure({ jeton, surErreur, titre = true }) {
       )}
       <p className={AIDE}>
         Combien de personnes sont entrées dans {le(mots.etablissement)}
-        aujourd'hui, ticket
+        {' '}aujourd'hui, ticket
         ou pas. Le système compte celles qui prennent un ticket ; il ne voit pas
         celles qui franchissent la porte. Sans ce chiffre, le taux
         d'auto-enregistrement n'est pas calculable.

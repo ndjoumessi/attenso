@@ -8,7 +8,7 @@ import {
   peutSignalerSonArrivee,
   rappelDuNumero,
 } from '../../main/resources/static/app/vue-suivi.js';
-import { lexique } from '../../../front/src/composants/lexique.js';
+import { le, lexique } from '../../../front/src/composants/lexique.js';
 
 const VET = lexique('veterinaire');
 const GARAGE = lexique('garage');
@@ -265,5 +265,41 @@ describe("la page d'un client absent dit ce qui va vraiment se passer", () => {
     // Et le vétérinaire garde exactement ses mots.
     assert.match(CONSIGNES.PREVENU, /revenez à la clinique maintenant/);
     assert.equal(CONSIGNES.TERMINE, 'Consultation terminée. Bonne journée.');
+  });
+
+  /**
+   * L'accord est écrit DEUX fois : `le()` dans le lexique, et `lArticle`
+   * dans `vue-suivi.js`, parce que ce module n'a aucune dépendance et que
+   * c'est une propriété qu'on tient. Deux copies divergent — le lexique
+   * annonce d'ailleurs qu'il pourrait trancher un jour la question du « h ».
+   *
+   * <p>Cette garde est la contrepartie de la copie. Elle ne compare pas les
+   * deux fonctions — `lArticle` n'est pas exportée, et l'exporter pour un
+   * test mettrait du code de test dans du code de production — mais le
+   * RÉSULTAT, sur le seul mot auquel elle s'applique : l'établissement. Si
+   * les deux règles divergent, la consigne ne porte plus la forme du lexique.
+   */
+  it("accorde comme le lexique, puisqu'elle en recopie la règle", () => {
+    const { phrases } = lexique('veterinaire');
+    // Les mots des deux métiers, PLUS des mots qui exercent les branches que
+    // les métiers actuels ne touchent pas. Sans eux la garde était verte sur
+    // une élision supprimée : « clinique » et « garage » ne commencent par
+    // aucune voyelle, donc la règle d'élision ne se déclenche jamais sur le
+    // vocabulaire d'aujourd'hui. Un discriminant doit discriminer.
+    const aEprouver = [
+      ...Object.values(lexique('veterinaire').mots),
+      ...Object.values(lexique('garage').mots),
+      { nom: 'atelier', genre: 'm' },
+      { nom: 'épicerie', genre: 'f' },
+      { nom: 'officine', genre: 'f' },
+      { nom: 'hangar', genre: 'm' },
+    ];
+    for (const etablissement of aEprouver) {
+      const mots = { ...lexique('veterinaire').mots, etablissement };
+      assert.ok(consignes(mots, phrases).PARTI.includes(le(etablissement)),
+        `« ${etablissement.nom} » : vue-suivi.js et le lexique n'accordent `
+        + `plus pareil — « ${consignes(mots, phrases).PARTI} » ne porte pas `
+        + `« ${le(etablissement)} »`);
+    }
   });
 });
