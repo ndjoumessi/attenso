@@ -172,11 +172,13 @@ public class ServiceReinitialisation {
 	 */
 	public void inviter(Tenant clinique, UUID utilisateurId) {
 		ouvrirEtEnvoyer(clinique, utilisateurId, VALIDITE_INVITATION,
-				"Attenso — votre accès à la clinique", """
+				// La première chose qu'un employé de garage reçoit du produit :
+				// c'est la chaîne visible du serveur qui compte le plus.
+				"Attenso — votre accès", """
 						Bonjour,
 
-						Un accès vient de vous être ouvert sur Attenso pour la \
-						clinique « %s ».
+						Un accès vient de vous être ouvert sur Attenso pour \
+						« %s ».
 
 						Choisissez votre mot de passe ici, sous sept jours :
 						%s

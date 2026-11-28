@@ -37,7 +37,11 @@ class SlugTest {
 		// « /t/ » n'est pas une URL : mieux vaut un slug generique, que
 		// l'inscription dedoublonnera, qu'une route cassee imprimee sur une
 		// affiche.
-		assertThat(Slug.depuis("動物病院")).isEqualTo("clinique");
-		assertThat(Slug.depuis("!!!")).isEqualTo("clinique");
+		//
+		// Le repli est NEUTRE depuis que le produit sert deux metiers : un
+		// garagiste dont l'enseigne ne produit aucun caractere utilisable
+		// n'avait pas a lire « clinique » dans l'adresse de son comptoir.
+		assertThat(Slug.depuis("動物病院")).isEqualTo("etablissement");
+		assertThat(Slug.depuis("!!!")).isEqualTo("etablissement");
 	}
 }

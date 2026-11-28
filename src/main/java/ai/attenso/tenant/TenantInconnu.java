@@ -4,6 +4,6 @@ package ai.attenso.tenant;
 public class TenantInconnu extends RuntimeException {
 
 	public TenantInconnu(String slug) {
-		super("clinique inconnue : " + slug);
+		super("établissement inconnu : " + slug);
 	}
 }

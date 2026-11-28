@@ -30,6 +30,11 @@ public final class Slug {
 		}
 		// Un nom entièrement non latin (« 動物病院 ») ne laisse rien : on ne
 		// rend pas une chaîne vide, qui produirait l'URL « /t/ ».
-		return brut.isEmpty() ? "clinique" : brut;
+		// Neutre, bien que la garde des chaînes visibles ne l'exige pas : un
+		// slug est un identifiant, et le renommage s'arrête au texte visible.
+		// Celui-ci paraît pourtant dans une URL que le client lit, et il ne
+		// coûte rien de ne pas y mentir. Ne concerne que les enseignes dont le
+		// nom ne produit aucun caractère utilisable.
+		return brut.isEmpty() ? "etablissement" : brut;
 	}
 }
