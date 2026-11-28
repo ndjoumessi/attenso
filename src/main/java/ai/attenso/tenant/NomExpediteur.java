@@ -2,6 +2,8 @@ package ai.attenso.tenant;
 
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Le nom affiché comme expéditeur d'un SMS.
@@ -38,11 +40,17 @@ public final class NomExpediteur {
 
 	/**
 	 * Proposition de nom à partir de la raison sociale, pour l'installation
-	 * d'une clinique. <strong>Une proposition, pas une décision</strong> : le
-	 * nom retenu doit être celui qui sera déposé auprès des opérateurs, et
+	 * d'un établissement. <strong>Une proposition, pas une décision</strong> :
+	 * le nom retenu doit être celui qui sera déposé auprès des opérateurs, et
 	 * c'est un choix humain.
+	 *
+	 * @param metier décide des mots d'enseigne rayés. « Garage » ne distingue
+	 *        aucun garage de son voisin, mais chez un vétérinaire c'est au
+	 *        contraire ce qui distingue : une clinique de la rue du Garage le
+	 *        garde, et le rayer lui rendrait {@code null}, donc aucune
+	 *        proposition.
 	 */
-	public static String proposerDepuis(String raisonSociale) {
+	public static String proposerDepuis(String raisonSociale, Metier metier) {
 		if (raisonSociale == null) {
 			return null;
 		}
@@ -53,7 +61,7 @@ public final class NomExpediteur {
 		// distingue aucune clinique de sa voisine.
 		String retenu = "";
 		for (String mot : mots) {
-			if (mot.length() > retenu.length() && !estGenerique(mot)) {
+			if (mot.length() > retenu.length() && !estGenerique(mot, metier)) {
 				retenu = mot;
 			}
 		}
@@ -64,12 +72,26 @@ public final class NomExpediteur {
 		return propose.length() >= LONGUEUR_MIN ? propose : null;
 	}
 
-	private static boolean estGenerique(String mot) {
-		return switch (mot.toLowerCase(Locale.ROOT)) {
-			case "clinique", "cabinet", "centre", "veterinaire", "veterinaires",
-					"docteur", "dr", "des", "de", "du", "la", "le", "les", "sarl",
-					"sas", "scp", "selarl" -> true;
-			default -> false;
-		};
+	/**
+	 * Les mots qui ne distinguent personne, dans aucun métier : formes
+	 * juridiques et articles. Rayés des deux côtés, parce qu'une SARL
+	 * vétérinaire et une SARL de garage sont aussi peu distinctives l'une que
+	 * l'autre.
+	 */
+	private static final Set<String> COMMUNS = Set.of(
+			"des", "de", "du", "la", "le", "les",
+			"sarl", "sas", "scp", "selarl", "eurl", "sci");
+
+	/** Les mots d'enseigne de chaque métier. « Centre » est des deux. */
+	private static final Map<Metier, Set<String>> ENSEIGNE = Map.of(
+			Metier.VETERINAIRE, Set.of("clinique", "cliniques", "cabinet", "centre",
+					"veterinaire", "veterinaires", "docteur", "dr"),
+			Metier.GARAGE, Set.of("garage", "garages", "garagiste", "carrosserie",
+					"auto", "autos", "automobile", "automobiles", "atelier", "centre",
+					"mecanique"));
+
+	private static boolean estGenerique(String mot, Metier metier) {
+		String minuscule = mot.toLowerCase(Locale.ROOT);
+		return COMMUNS.contains(minuscule) || ENSEIGNE.get(metier).contains(minuscule);
 	}
 }
