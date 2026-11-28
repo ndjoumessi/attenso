@@ -80,8 +80,16 @@ function Etiquette({ ton, children }) {
  * @param figure `FIGURE_VETERINAIRE` ou `FIGURE_GARAGE` — la figure est
  *        choisie par la PAGE, parce que chaque vitrine est pré-rendue pour un
  *        métier et n'a aucune donnée à lire.
+ * @param legende ce que la figure annonce. La page d'accueil en montre DEUX
+ *        côte à côte et les distingue par là — « Chez un vétérinaire », « Chez
+ *        un garagiste ». Elle reste une légende et non un titre au-dessus,
+ *        pour qu'un lecteur d'écran l'attache à la figure : le dessin porte
+ *        `aria-hidden`, et sans légende la figure n'existe pas pour lui.
  */
-export function ApercuFile({ figure = FIGURE_VETERINAIRE }) {
+export function ApercuFile({
+  figure = FIGURE_VETERINAIRE,
+  legende = "L'écran que votre accueil aura sous les doigts.",
+}) {
   const { tuiles, lignes } = figure;
   return (
     <figure className="m-0">
@@ -122,9 +130,7 @@ export function ApercuFile({ figure = FIGURE_VETERINAIRE }) {
           ))}
         </ul>
       </div>
-      <figcaption className="mt-3 text-sm text-sur-fond-doux">
-        L'écran que votre accueil aura sous les doigts.
-      </figcaption>
+      <figcaption className="mt-3 text-sm text-sur-fond-doux">{legende}</figcaption>
     </figure>
   );
 }

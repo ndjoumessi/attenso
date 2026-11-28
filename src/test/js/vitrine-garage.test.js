@@ -165,7 +165,7 @@ describe('la vitrine garage', () => {
   it('mènent chacune à l\'autre, et depuis le héros', () => {
     const ponts = [
       ['front/src/veterinaire.jsx', '/garage', 'garagiste'],
-      [PAGE, '/', 'vétérinaire'],
+      [PAGE, '/veterinaire', 'vétérinaire'],
     ];
     for (const [chemin, cible, qui] of ponts) {
       const source = sansBruit(lire(chemin));

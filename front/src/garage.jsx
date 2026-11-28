@@ -51,7 +51,7 @@ function Heros() {
         <p className="mt-4 text-sm text-sur-fond-doux">
           Sans installation, sans matériel. Résiliable à tout moment.
         </p>
-        <AutreMetier href="/" qui="vétérinaire" quoi="les cliniques" />
+        <AutreMetier href="/veterinaire" qui="vétérinaire" quoi="les cliniques" />
         <div className="mt-10 sm:mt-12">
           <ApercuFile figure={FIGURE_GARAGE} />
         </div>

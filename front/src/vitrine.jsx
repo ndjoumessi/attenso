@@ -1,3 +1,4 @@
+import { ApercuFile, FIGURE_GARAGE, FIGURE_VETERINAIRE } from './composants/apercu-file.jsx';
 import { BandeLegale } from './composants/chrome.jsx';
 import { Marque } from './composants/marque.jsx';
 import { Appel, Bande, Colonne, Fleche, Mesure, RYTHME } from './composants/base.jsx';
@@ -154,3 +155,80 @@ export function Pied({ promesse }) {
  * sa cause. Tant que `/` sert le contenu vétérinaire, c'est `prerender.mjs`
  * qui pointe les deux adresses vers le même composant.
  */
+
+/**
+ * La page d'accueil.
+ *
+ * <p>Elle ne vend pas un métier : elle montre que le logiciel parle celui de
+ * son client, et ouvre deux portes. Chaque métier garde la sienne, qui lui
+ * parle à lui seul — une page qui ne nomme personne ne convainc personne.
+ *
+ * <p><strong>La preuve est dans le héros, et c'est tout le propos.</strong>
+ * Le même écran, montré deux fois : « chez un vétérinaire » et « chez un
+ * garagiste ». La modularité se montre au lieu de se dire, et le produit
+ * apparaît avant la ligne de flottaison — ce qu'aucune phrase ne remplace
+ * quand on veut être pris au sérieux.
+ *
+ * <p>Elle porte UN chiffre et pas la grille : « à partir de 69 € ». Sans
+ * lui, quelqu'un qui veut un ordre de grandeur doit d'abord déclarer son
+ * métier, sur la question la plus posée d'un outil à 69–239 €. Avec la
+ * grille entière, il faudrait tenir une troisième copie des trois paliers —
+ * dont celui du milieu change de nom selon le métier.
+ *
+ * <p>Elle est courte, et c'est délibéré. Un hub qui déroule cinq écrans fait
+ * attendre la seule chose qu'on lui demande : la porte vers son monde.
+ */
+export function Vitrine() {
+  return (
+    <>
+      <a href="#contenu"
+         className={`sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-3
+                    focus:rounded-[var(--rayon)] focus:bg-accent focus:px-4 focus:py-3
+                    focus:text-sur-accent ${ANNEAU}`}>
+        Aller au contenu
+      </a>
+      <Entete />
+      <main id="contenu">
+        <section className={`relative ${RYTHME}`}>
+          <Colonne className="relative">
+            <p className="mb-4 text-sm text-sur-fond-doux">
+              File d'attente virtuelle pour les métiers à flux libre
+            </p>
+            <h1 className="text-[2rem] font-medium leading-[1.05] tracking-[-0.02em]
+                           sm:text-6xl sm:leading-[1.1]">
+              Le même logiciel.
+              <span className="block text-sur-fond-doux">Les mots de votre métier.</span>
+            </h1>
+            <Mesure className="mt-6">
+              <p className="text-xl leading-relaxed text-sur-fond-doux">
+                Vos clients attendent où ils veulent et reçoivent un SMS quand c'est
+                bientôt à eux. Votre accueil garde la main sur l'ordre de passage —
+                et chaque écran parle comme on parle chez vous.
+              </p>
+            </Mesure>
+
+            {/* La preuve, avant tout le reste. Deux captures du MÊME écran, une
+                par métier : c'est la seule démonstration de modularité qui ne
+                demande pas d'être crue sur parole. */}
+            <div className="mt-10 grid gap-6 sm:mt-12 lg:grid-cols-2">
+              <ApercuFile figure={FIGURE_VETERINAIRE} legende="Chez un vétérinaire" />
+              <ApercuFile figure={FIGURE_GARAGE} legende="Chez un garagiste" />
+            </div>
+
+            {/* Deux portes de poids égal : aucune n'est le choix par défaut. */}
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Appel href="/veterinaire">Je suis vétérinaire <Fleche /></Appel>
+              <Appel href="/garage">Je suis garagiste <Fleche /></Appel>
+            </div>
+            <p className="mt-4 text-sm text-sur-fond-doux">
+              À partir de 69 € par mois, SMS compris. Sans installation, sans
+              matériel. Résiliable à tout moment.
+            </p>
+          </Colonne>
+        </section>
+        <Etat />
+      </main>
+      <Pied promesse="Attenso — file d'attente virtuelle pour les métiers à flux libre." />
+    </>
+  );
+}

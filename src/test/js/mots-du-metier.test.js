@@ -43,9 +43,11 @@ function ecrans() {
 const EXEMPTES = {
   'front/src/composants/lexique.js':
     "c'est le lexique : les mots des deux métiers y vivent, c'est son objet",
-  // `front/src/vitrine.jsx` n'y figure plus : il ne porte que le chrome du
-  // site depuis que la page vétérinaire a déménagé, et ne nomme donc aucun
-  // métier. C'est la garde « chaque exemption sert encore » qui l'a dit.
+  'front/src/vitrine.jsx':
+    "la page d'accueil nomme les DEUX métiers, et c'est son objet : elle "
+    + 'montre que le logiciel parle celui de son client, et ouvre une porte '
+    + 'vers chacun. `hub.test.js` vérifie qu\'elle les nomme tous les deux, '
+    + "et seulement ceux de l'énuméré",
   'front/src/veterinaire.jsx':
     'la vitrine vétérinaire NOMME son monde, comme celle du garage : une '
     + "vitrine qui ne nomme personne ne convainc personne. C'est le contenu "
