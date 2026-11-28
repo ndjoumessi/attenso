@@ -1,19 +1,70 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
   MOTS_NEUTRES, le, lexique, un,
 } from '../../../front/src/composants/lexique.js';
 
-const METIERS = ['veterinaire', 'garage'];
+/**
+ * Les métiers lus dans l'ÉNUMÉRÉ JAVA, qui en est la source de vérité.
+ *
+ * <p>Recopiés à la main, ils ne garantissaient rien : ajouter
+ * `Metier.TOILETTAGE` côté serveur compilait, passait les 773 tests, et le
+ * front servait silencieusement les mots du vétérinaire à un toiletteur. Le
+ * commentaire du lexique dit « miroir de l'énuméré Metier » ; c'est ce test
+ * qui le rend vrai.
+ *
+ * <p>La conception veut qu'un troisième métier soit « accueilli sans être
+ * prévu ». Il ne l'était pas : il était accueilli sans être REMARQUÉ.
+ */
+const METIER_JAVA = resolve(import.meta.dirname,
+  '../../main/java/ai/attenso/tenant/Metier.java');
+
+function metiersDeLEnumere() {
+  const source = readFileSync(METIER_JAVA, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
+  const corps = source.slice(source.indexOf('enum Metier'));
+  const constantes = corps.slice(0, corps.indexOf(';'))
+    .match(/\b[A-Z][A-Z_]+\b/g) ?? [];
+  assert.ok(constantes.length >= 2,
+    `l'énuméré Metier n'a pas été relu correctement : ${constantes}`);
+  return constantes.map((c) => c.toLowerCase());
+}
+
+const METIERS = metiersDeLEnumere();
 
 describe('le lexique', () => {
+  /**
+   * Chaque métier de l'énuméré a son PROPRE jeu de mots.
+   *
+   * <p>Dit ainsi et non « chaque clé est remplie », parce que le repli du
+   * lexique masquerait le trou : `lexique('toilettage')` rend les mots du
+   * vétérinaire, donc toutes les clés seraient remplies et la garde verte. Ce
+   * qu'il faut exiger, c'est que le métier soit RECONNU — c'est-à-dire qu'il
+   * ne retombe pas sur le repli.
+   */
+  it("chaque métier de l'énuméré a ses propres mots", () => {
+    const veterinaire = lexique('veterinaire');
+    for (const metier of METIERS) {
+      if (metier === 'veterinaire') continue;
+      assert.notDeepEqual(lexique(metier), veterinaire,
+        `« ${metier} » existe dans l'énuméré Metier mais pas dans le lexique : `
+        + 'il retombe sur les mots du vétérinaire, en silence');
+    }
+  });
+
   it('couvre les deux métiers pour chaque clé, sans trou', () => {
     for (const famille of ['mots', 'phrases']) {
       const cles = Object.keys(lexique('veterinaire')[famille]);
       assert.ok(cles.length > 0, `la famille ${famille} est vide`);
-      assert.deepEqual(Object.keys(lexique('garage')[famille]), cles,
-        `les deux métiers ne portent pas les mêmes clés dans ${famille}`);
+      for (const metier of METIERS) {
+        assert.deepEqual(Object.keys(lexique(metier)[famille]), cles,
+          `${metier} ne porte pas les mêmes clés que le vétérinaire `
+          + `dans ${famille}`);
+      }
       for (const metier of METIERS) {
         for (const cle of cles) {
           assert.ok(lexique(metier)[famille][cle], `${metier}.${famille}.${cle} est vide`);

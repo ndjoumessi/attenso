@@ -325,4 +325,27 @@ class MetierIntegrationTest extends SocleIntegration {
 		assertThat(json.readTree(corps).get("email").asText())
 				.isEqualTo("gerant@metier-ferme.fr");
 	}
+
+	/**
+	 * Le miroir, côté base : la contrainte accepte chaque métier de l'énuméré.
+	 *
+	 * <p>Écrit comme un ESSAI D'ÉCRITURE et non comme une lecture de
+	 * `V23__metier.sql` : un troisième métier viendrait par une migration
+	 * suivante qui refait la contrainte, et une garde qui lit V23 serait
+	 * fausse ce jour-là. Ce qui compte, c'est que la base l'accepte, quelle
+	 * que soit la migration qui l'y autorise.
+	 */
+	@Test
+	@DisplayName("la base accepte chaque métier de l'énuméré")
+	void laBaseAccepteChaqueMetier() {
+		UUID id = creerClinique("metier-miroir", "Établissement", 2, 180);
+		for (Metier metier : Metier.values()) {
+			proprietaire.update("UPDATE tenant SET metier = ? WHERE id = ?",
+					metier.valeurBase(), id);
+			assertThat(cliniques.parId(id).metier())
+					.as("la base refuse « %s », ou le relit autrement",
+							metier.valeurBase())
+					.isEqualTo(metier);
+		}
+	}
 }
