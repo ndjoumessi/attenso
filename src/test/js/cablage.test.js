@@ -51,8 +51,12 @@ describe('le tableau câble la navigation', () => {
   });
 
   it('relit le fragment à chaque hashchange, et se désabonne', () => {
+    // `vuePour(location.hash…)` et non l'appel exact : la fonction prend
+    // désormais le métier en second argument, qui borne les vues
+    // atteignables. La propriété gardée est « le fragment est relu et le
+    // désabonnement a lieu », pas la liste des arguments.
     assert.match(tableau,
-      /const relire = \(\) => setVue\(vuePour\(location\.hash\)\);\s*addEventListener\('hashchange', relire\);\s*return \(\) => removeEventListener\('hashchange', relire\);/,
+      /const relire = \(\) => setVue\(vuePour\(location\.hash[^;]*;\s*addEventListener\('hashchange', relire\);\s*return \(\) => removeEventListener\('hashchange', relire\);/,
       'le tableau ne suit plus le fragment : la barre est morte');
   });
 

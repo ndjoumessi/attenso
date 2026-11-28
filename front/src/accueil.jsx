@@ -25,7 +25,7 @@ import { Mesure } from './accueil/Mesure.jsx';
 import { Barre, OuvreLaBarre } from './accueil/Barre.jsx';
 import { libellePour, vuePour } from './accueil/navigation.js';
 import {
-  CLE_JETON, CLE_MDP_CHANGE, CLE_SLUG, entete, oublierSession,
+  CLE_JETON, CLE_MDP_CHANGE, CLE_SLUG, entete, metierCourant, oublierSession,
 } from './accueil/session.js';
 
 const FILET_DE_SECURITE = 30000;
@@ -95,11 +95,14 @@ function Tableau({ jeton, surDeconnexion }) {
   // La vue courante vient du FRAGMENT : `/accueil#mesure`. Lu au montage puis
   // à chaque `hashchange`, ce qui garde le bouton Retour vivant et les URL
   // partageables, sans que le serveur ni la coquille hors réseau ne bougent.
+  // Le métier borne les vues atteignables : `#carnets` sur un garage retombe
+  // sur la file. Lu ici et non dans la barre, parce que le fragment survit à
+  // un marque-page et ne passe par aucun clic.
   const [vue, setVue] = useState(() => vuePour(
-    typeof location === 'undefined' ? null : location.hash));
+    typeof location === 'undefined' ? null : location.hash, metierCourant()));
 
   useEffect(() => {
-    const relire = () => setVue(vuePour(location.hash));
+    const relire = () => setVue(vuePour(location.hash, metierCourant()));
     addEventListener('hashchange', relire);
     return () => removeEventListener('hashchange', relire);
   }, []);

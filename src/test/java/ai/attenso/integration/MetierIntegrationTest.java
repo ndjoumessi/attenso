@@ -104,4 +104,34 @@ class MetierIntegrationTest extends SocleIntegration {
 		String corps = corpsConnexion("metier-connexion", "gerant@metier-connexion.fr");
 		assertThat(json.readTree(corps).get("metier").asText()).isEqualTo("veterinaire");
 	}
+
+	/**
+	 * La barre masque l'entrée des carnets pour un garage, mais la route
+	 * serveur vit toujours : on n'a rien supprimé, on a cessé d'y mener.
+	 *
+	 * <p>Ce qu'il faut vérifier, c'est qu'elle ne devient pas une porte : un
+	 * jeton de carnet n'existe pas chez un garage — aucun animal n'y est
+	 * enregistré — donc elle répond comme pour n'importe quel jeton inconnu.
+	 */
+	@Test
+	@DisplayName("la route du carnet reste un 404 pour un jeton inconnu, métier quelconque")
+	void laRouteDuCarnetResteUn404() throws Exception {
+		UUID id = creerClinique("metier-carnet", "Clinique", 2, 180);
+		proprietaire.update("UPDATE tenant SET metier = 'garage' WHERE id = ?", id);
+		http.perform(get("/api/carnet/" + UUID.randomUUID()))
+				.andExpect(status().isNotFound());
+	}
+
+	/**
+	 * Le métier d'un locataire garage se relit bien en {@link Metier#GARAGE} :
+	 * sans ce test, la contrainte {@code CHECK} et l'énuméré pourraient
+	 * accepter la valeur sans que personne ne la rende jamais.
+	 */
+	@Test
+	@DisplayName("un locataire garage se relit en GARAGE")
+	void unLocataireGarageSeRelitEnGarage() {
+		UUID id = creerClinique("metier-garage", "Garage", 2, 180);
+		proprietaire.update("UPDATE tenant SET metier = 'garage' WHERE id = ?", id);
+		assertThat(cliniques.parId(id).metier()).isEqualTo(Metier.GARAGE);
+	}
 }

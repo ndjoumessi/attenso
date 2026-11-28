@@ -4,7 +4,7 @@ import {
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge,
   SidebarMenuButton, SidebarMenuItem, SidebarSeparator, useSidebar,
 } from '@/ui/sidebar';
-import { GROUPES, VUES, libelleGroupe } from './navigation.js';
+import { GROUPES, libelleGroupe, vuesPour } from './navigation.js';
 import { CLE_CLINIQUE, metierCourant } from './session.js';
 import {
   ANNEAU, PRESSE,
@@ -44,6 +44,7 @@ export function Barre({ identite, vueCourante, enFile, surChangement }) {
   const etablissement = typeof localStorage === 'undefined' ? 'Attenso'
     : localStorage.getItem(CLE_CLINIQUE) ?? 'Attenso';
   const metier = metierCourant();
+  const visibles = vuesPour(metier);
 
   return (
     <Sidebar collapsible="offcanvas">
@@ -66,7 +67,7 @@ export function Barre({ identite, vueCourante, enFile, surChangement }) {
               défaut, pas une destination parmi d'autres. */}
           <SidebarGroup>
             <SidebarGroupContent>
-              <SidebarMenu>{VUES.filter((v) => v.groupe === null).map(entree)}</SidebarMenu>
+              <SidebarMenu>{visibles.filter((v) => v.groupe === null).map(entree)}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
           {GROUPES.map((groupe) => (
@@ -77,7 +78,7 @@ export function Barre({ identite, vueCourante, enFile, surChangement }) {
               </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {VUES.filter((v) => v.groupe === groupe).map(entree)}
+                  {visibles.filter((v) => v.groupe === groupe).map(entree)}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
