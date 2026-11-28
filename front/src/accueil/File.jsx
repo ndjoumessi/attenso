@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
-  CLASSES, LIBELLES, actionsPour, deplacementsPour,
+  CLASSES, actionsPour, deplacementsPour, libelles,
 } from '../../../src/main/resources/static/app/vue-file.js';
 import { duree, minutes } from '../../../src/main/resources/static/app/formats.js';
+import { lexique } from '../composants/lexique.js';
+import { metierCourant } from './session.js';
 import {
   ANNEAU, PRESSE,
 } from '../composants/formulaire.jsx';
@@ -57,6 +59,8 @@ function Action({ forme, onClick, disabled, children }) {
 
 function Ligne({ donnees, maintenant, horsReseau, surAction, surDeplacement }) {
   const urgence = donnees.priorite >= 10;
+  // Le tableau n'est pas pré-rendu : le métier est lisible au premier rendu.
+  const etats = libelles(lexique(metierCourant()).phrases);
   return (
     <li className={`rounded-[var(--rayon-lg)] border bg-surface p-4 shadow-1
                     ${TEINTES[CLASSES[donnees.statut] ?? ''] ?? TEINTES['']}
@@ -74,7 +78,7 @@ function Ligne({ donnees, maintenant, horsReseau, surAction, surDeplacement }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-1.5">
             <Etiquette ton={ETIQUETTES[donnees.statut]}>
-              {LIBELLES[donnees.statut] ?? donnees.statut}
+              {etats[donnees.statut] ?? donnees.statut}
             </Etiquette>
             {urgence && (
               <Etiquette ton="border-alerte bg-alerte-voile text-alerte">urgence</Etiquette>

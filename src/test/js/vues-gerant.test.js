@@ -138,7 +138,11 @@ describe('le titre n\'est pas écrit deux fois', () => {
   const CAS = [
     { composant: 'Mesure', fichier: 'front/src/accueil/Mesure.jsx', titre: "Mesure de l'auto-enregistrement" },
     { composant: 'Exploitation', fichier: EXPLOITATION, titre: 'Exploitation' },
-    { composant: 'Comptes', fichier: EXPLOITATION, titre: 'Comptes de la clinique' },
+    // `titre: null` et non le libellé : celui des comptes vient du lexique du
+    // métier, donc l'épingler reviendrait à garder une FAÇON D'ÉCRIRE au lieu
+    // de la propriété — « le Titre est conditionné à la prop ». La forme
+    // générique suffit, et c'est elle qui redouble le h1 quand elle manque.
+    { composant: 'Comptes', fichier: EXPLOITATION, titre: null },
   ];
 
   for (const c of CAS) {
@@ -152,7 +156,9 @@ describe('le titre n\'est pas écrit deux fois', () => {
       const corps = suite === -1 ? source.slice(debut) : source.slice(debut, suite);
       assert.match(corps, /export function \w+\(\{[^}]*\btitre = true\b[^}]*\}\)/,
         'la section ne déclare pas `titre = true`');
-      assert.match(corps, new RegExp(`\\{titre && <Titre>${c.titre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</Titre>\\}`),
+      const attendu = c.titre === null ? '[^<]*'
+        : c.titre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      assert.match(corps, new RegExp(`\\{titre && <Titre>${attendu}</Titre>\\}`),
         'le Titre n\'est pas conditionné à la prop');
     });
   }

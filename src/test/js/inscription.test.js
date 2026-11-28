@@ -77,4 +77,24 @@ describe("la page d'inscription", () => {
     assert.doesNotMatch(source, /l'adresse et le mot de passe que vous venez/,
       'la page promet encore deux identifiants sur les trois que la connexion demande');
   });
+
+  /**
+   * Cette page CITE le libellé d'un champ qui vit dans une autre page, et
+   * c'est tout l'objet du paragraphe : dire ce qu'on tapera à la connexion.
+   * Les deux ont donc divergé une fois déjà — le champ s'appelait
+   * « Clinique » sans que rien ne le nomme ici.
+   *
+   * La garde lit le libellé RÉEL dans le formulaire de connexion et le
+   * cherche ici. Épingler le mot dans les deux fichiers aurait gardé une
+   * façon d'écrire ; c'est l'accord des deux pages qui est la propriété.
+   */
+  it('cite le libellé exact du champ de connexion', () => {
+    const connexion = sansCommentaires(lire('front/src/accueil/Connexion.jsx'));
+    const trouve = connexion.match(/htmlFor="slug">([^<]+)<\/label>/);
+    assert.ok(trouve, "le libellé du champ de connexion n'est plus lisible");
+    const libelle = trouve[1].trim();
+    const source = sansCommentaires(lire(INSCRIPTION));
+    assert.ok(source.includes(`«&nbsp;${libelle}&nbsp;»`),
+      `l'inscription ne cite pas le libellé « ${libelle} » du champ de connexion`);
+  });
 });

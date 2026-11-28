@@ -17,11 +17,15 @@ export function appel(vue) {
  * <p>« Consultation en cours » plutôt que « personne en salle » quand la file
  * n'est pas vide : un écran qui annonce le vide alors que des gens attendent
  * leur dit que l'outil ne les voit pas.
+ *
+ * <p>La phrase vient du métier : chez un garagiste, c'est une intervention
+ * qui est en cours. Elle arrive en paramètre et non par un import — ce module
+ * est sans dépendances.
  */
-export function legende(vue) {
+export function legende(vue, phrases) {
   if (vue.appeles.length > 1) return 'sont appelés';
   if (vue.appeles.length === 1) return 'est appelé';
-  return vue.prochains.length > 0 ? 'consultation en cours' : 'personne en salle';
+  return vue.prochains.length > 0 ? phrases.ecranEnCours : 'personne en salle';
 }
 
 export function prochains(vue) {

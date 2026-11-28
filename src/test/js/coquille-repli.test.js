@@ -47,7 +47,14 @@ const ORIGINE = 'https://attenso.test';
 // avant/après : `accueil-*.js` tombe de 176 020 o à 174 698 o, l'inscription
 // de 11 290 o à 11 263 o, et le chunk extrait pèse 1 503 o — 154 o de frais
 // de découpe, et une requête de plus à l'installation.
-const FICHIERS_DE_LA_COQUILLE = 18;
+// 18 → 19 le 2026-11-28 : `lexique.js` — les mots que le métier du locataire
+// décide — est importé par le comptoir, la réservation, le suivi, le mur et le
+// tableau, et Vite l'a donc extrait en chunk. Conditions vérifiées : aucune
+// entrée Vite ajoutée, croissance due à un module partagé devenu chunk.
+// Mesuré après construction : le chunk pèse 969 o, la plus petite pièce de la
+// coquille, et il porte le vocabulaire des DEUX métiers — l'alternative aurait
+// été de le recopier dans cinq paquets. Une requête de plus à l'installation.
+const FICHIERS_DE_LA_COQUILLE = 19;
 
 /** Une réponse factice, assez pour distinguer d'où elle vient. */
 function reponse(provenance, chemin) {

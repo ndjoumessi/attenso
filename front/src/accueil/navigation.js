@@ -16,6 +16,8 @@ import {
   Settings, TriangleAlert, UserRoundPlus, UsersRound,
 } from 'lucide-react';
 
+import { lexique } from '../composants/lexique.js';
+
 /** La vue servie quand le fragment ne nomme rien de connu. */
 const DEFAUT = 'file';
 
@@ -26,6 +28,20 @@ const DEFAUT = 'file';
  * qu'elle est l'écran par défaut et non une destination parmi d'autres.
  */
 export const GROUPES = ['JOURNÉE', 'PILOTAGE', 'CLINIQUE', 'COMPTE'];
+
+/**
+ * Le libellé affiché d'un groupe.
+ *
+ * <p>La CLÉ reste `'CLINIQUE'` : c'est elle qui relie une vue à son groupe, et
+ * la renommer casserait la table sans rien gagner. Seul le libellé varie, et
+ * seul lui est lu par quelqu'un.
+ */
+export function libelleGroupe(groupe, metier) {
+  if (groupe !== 'CLINIQUE') {
+    return groupe;
+  }
+  return lexique(metier).mots.etablissement.nom.toUpperCase();
+}
 
 /**
  * Les huit vues, dans l'ordre de la barre.

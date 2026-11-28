@@ -4,10 +4,15 @@ import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  carte, CONSIGNES, consigne, lienVivant, peutDemanderUneNotification,
+  carte, consigne, consignes, lienVivant, peutDemanderUneNotification,
   peutSignalerSonArrivee,
   rappelDuNumero,
 } from '../../main/resources/static/app/vue-suivi.js';
+import { lexique } from '../../../front/src/composants/lexique.js';
+
+const VET = lexique('veterinaire');
+const GARAGE = lexique('garage');
+const CONSIGNES = consignes(VET.mots, VET.phrases);
 
 const enAttente = {
   numero: 4, position: 3, statut: 'PREVENU',
@@ -44,7 +49,7 @@ describe('la carte de la page client', () => {
     assert.equal(vue.valeur, 1);
     // `consigne` prend désormais l'ÉTAT : pour un absent, ce qu'il faut dire
     // dépend de sa place. En position 2, quelqu'un passe bien avant lui.
-    assert.match(consigne({ statut: 'ABSENT', position: 2 }), /juste après le suivant/);
+    assert.match(consigne({ statut: 'ABSENT', position: 2 }, VET.mots, VET.phrases), /juste après le suivant/);
   });
 
   it('bascule en « c\'est votre tour » dès la première place', () => {
@@ -76,10 +81,10 @@ describe('la carte de la page client', () => {
 
   it('a une consigne pour chaque état où le client doit agir', () => {
     for (const statut of ['PREVENU', 'APPELE', 'ABSENT']) {
-      assert.notEqual(consigne({ statut, position: 2 }), '',
+      assert.notEqual(consigne({ statut, position: 2 }, VET.mots, VET.phrases), '',
         `consigne manquante pour ${statut}`);
     }
-    assert.equal(consigne({ statut: 'EN_ATTENTE', position: 3 }), '',
+    assert.equal(consigne({ statut: 'EN_ATTENTE', position: 3 }, VET.mots, VET.phrases), '',
       'rien à faire tant qu\'on attend');
   });
 });
@@ -224,23 +229,41 @@ describe("la page d'un client absent dit ce qui va vraiment se passer", () => {
   });
 
   it('ne promet « juste après le suivant » que s\'il y a un suivant', () => {
-    assert.match(consigne(absent(2)), /juste après le suivant/,
+    assert.match(consigne(absent(2), VET.mots, VET.phrases), /juste après le suivant/,
       'la règle EF-503 n\'est plus dite quand elle s\'applique');
   });
 
   it('ne le promet pas quand personne n\'est devant', () => {
-    assert.doesNotMatch(consigne(absent(1)), /juste après le suivant/,
+    assert.doesNotMatch(consigne(absent(1), VET.mots, VET.phrases), /juste après le suivant/,
       'la page promet un suivant qui n\'existe pas');
-    assert.match(consigne(absent(1)), /accueil/i,
+    assert.match(consigne(absent(1), VET.mots, VET.phrases), /accueil/i,
       'elle doit quand même envoyer la personne à l\'accueil');
   });
 
   /** Les autres statuts ne bougent pas : la consigne reste celle du tableau. */
   it('laisse les autres statuts intacts', () => {
     for (const statut of ['PREVENU', 'APPELE', 'TERMINE', 'ANNULE']) {
-      assert.equal(consigne({ statut, position: 1 }), CONSIGNES[statut],
+      assert.equal(consigne({ statut, position: 1 }, VET.mots, VET.phrases), CONSIGNES[statut],
         `la consigne de ${statut} a changé`);
     }
-    assert.equal(consigne({ statut: 'EN_ATTENTE', position: 3 }), '');
+    assert.equal(consigne({ statut: 'EN_ATTENTE', position: 3 }, VET.mots, VET.phrases), '');
+  });
+
+  /**
+   * Les quatre consignes qui nomment le monde : chez un garagiste, c'est le
+   * véhicule qui est pris en charge, et ce n'est pas une consultation. Cette
+   * page est pré-rendue et n'a ni jeton ni session — les mots ne peuvent
+   * venir que de la réponse, d'où les paramètres.
+   */
+  it('parle du garage à un client de garage', () => {
+    const chezLeGaragiste = consignes(GARAGE.mots, GARAGE.phrases);
+    assert.match(chezLeGaragiste.PREVENU, /revenez au garage maintenant/);
+    assert.equal(chezLeGaragiste.EN_CONSULTATION,
+      'Votre véhicule est en intervention.');
+    assert.equal(chezLeGaragiste.TERMINE, 'Intervention terminée. Bonne journée.');
+    assert.equal(chezLeGaragiste.PARTI, 'Ce passage a été clos par le garage.');
+    // Et le vétérinaire garde exactement ses mots.
+    assert.match(CONSIGNES.PREVENU, /revenez à la clinique maintenant/);
+    assert.equal(CONSIGNES.TERMINE, 'Consultation terminée. Bonne journée.');
   });
 });

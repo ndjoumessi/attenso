@@ -4,8 +4,8 @@ import {
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge,
   SidebarMenuButton, SidebarMenuItem, SidebarSeparator, useSidebar,
 } from '@/ui/sidebar';
-import { GROUPES, VUES } from './navigation.js';
-import { CLE_CLINIQUE } from './session.js';
+import { GROUPES, VUES, libelleGroupe } from './navigation.js';
+import { CLE_CLINIQUE, metierCourant } from './session.js';
 import {
   ANNEAU, PRESSE,
 } from '../composants/formulaire.jsx';
@@ -37,8 +37,13 @@ export function Barre({ identite, vueCourante, enFile, surChangement }) {
             compteur={vue.cle === 'file' ? enFile : null} surClic={aller} />
   );
 
-  const clinique = typeof localStorage === 'undefined' ? 'Attenso'
+  // Lu pendant le rendu et non dans un effet : `accueil.html` n'est pas
+  // pré-rendu (voir `PAGES` dans `prerender.mjs`), donc il n'y a pas
+  // d'hydratation à faire diverger, et le nom comme les mots sont là du
+  // premier coup d'œil.
+  const etablissement = typeof localStorage === 'undefined' ? 'Attenso'
     : localStorage.getItem(CLE_CLINIQUE) ?? 'Attenso';
+  const metier = metierCourant();
 
   return (
     <Sidebar collapsible="offcanvas">
@@ -47,9 +52,9 @@ export function Barre({ identite, vueCourante, enFile, surChangement }) {
           44 px, donc elle occupe les 60 premiers pixels depuis le bord droit :
           `pr-16` (64 px) la dégage avec un cheveu de marge. Au-dessus du seuil
           il n'y a pas de croix, et prendre 64 px sur un en-tête de 256 px
-          ferait replier le nom de la clinique pour rien. */}
+          ferait replier le nom de l'établissement pour rien. */}
       <SidebarHeader className={`px-3 py-4 ${isMobile ? 'pr-16' : ''}`}>
-        <p className="text-base font-bold leading-tight">{clinique}</p>
+        <p className="text-base font-bold leading-tight">{etablissement}</p>
       </SidebarHeader>
       <SidebarSeparator />
       <SidebarContent>
@@ -68,7 +73,7 @@ export function Barre({ identite, vueCourante, enFile, surChangement }) {
             <SidebarGroup key={groupe}>
               <SidebarGroupLabel className="px-3 uppercase tracking-wide
                                             text-sur-barre-doux">
-                {groupe}
+                {libelleGroupe(groupe, metier)}
               </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>

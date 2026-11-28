@@ -26,6 +26,7 @@ const MOTS = {
     objet: mot('animal', 'm'),
     objets: mot('animaux', 'm'),
     identite: mot('espèce', 'f'),
+    priseEnCharge: mot('consultation', 'f'),
   },
   garage: {
     etablissement: mot('garage', 'm'),
@@ -33,11 +34,16 @@ const MOTS = {
     objet: mot('véhicule', 'm'),
     objets: mot('véhicules', 'm'),
     identite: mot('modèle', 'm'),
+    priseEnCharge: mot('intervention', 'f'),
   },
 };
 
 /**
- * La prise en charge, en phrases et non en mots.
+ * La prise en charge, en phrases ET en mot.
+ *
+ * <p>Le MOT — `mots.priseEnCharge` — sert les libellés où il tient seul :
+ * « Consultation médiane » devient « Intervention médiane ». Les PHRASES
+ * servent les trois endroits où la grammaire diverge vraiment.
  *
  * <p>« Vous êtes en consultation » ne se transpose pas en « Vous êtes en
  * intervention » : chez un garagiste, c'est le véhicule qui est pris en

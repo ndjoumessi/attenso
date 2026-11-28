@@ -7,11 +7,21 @@ import {
 } from './composants/formulaire.jsx';
 import { Adresse } from './composants/adresse.jsx';
 
+/**
+ * Cette page est NEUTRE, et c'est une décision.
+ *
+ * <p>Elle est pré-rendue — voir `PAGES` dans `prerender.mjs` — donc son
+ * premier rendu ne peut lire aucune donnée, et elle n'interroge aucun
+ * locataire : il n'existe pas encore. Lui faire deviner un métier puis le
+ * corriger ferait clignoter le titre de la page la plus importante du tunnel
+ * d'achat. C'est la VITRINE d'où l'on arrive qui nomme le monde ; le
+ * formulaire, lui, parle d'établissement et convient aux deux.
+ */
 const RETOURS = {
-  ok: "Paiement enregistré. Votre clinique s'ouvre dès que notre prestataire "
-    + 'nous l\'a confirmé, en général en quelques secondes.',
-  abandon: 'Paiement abandonné. Votre clinique est réservée : reprenez quand '
-    + 'vous voulez, rien n\'est perdu.',
+  ok: "Paiement enregistré. Votre établissement s'ouvre dès que notre "
+    + 'prestataire nous l\'a confirmé, en général en quelques secondes.',
+  abandon: 'Paiement abandonné. Votre établissement est réservé : reprenez '
+    + 'quand vous voulez, rien n\'est perdu.',
 };
 
 const champ = 'mt-2 w-full rounded-[var(--rayon)] border border-bordure-controle '
@@ -94,7 +104,8 @@ export function Inscription() {
       {/* La sortie. On arrive ici depuis la vitrine et rien n'en ressortait —
           le même cul-de-sac que la page de connexion avait. */}
       <Retour />
-      <h1 className="text-3xl font-bold tracking-tight">Inscrire ma clinique</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Inscrire mon
+        établissement</h1>
 
       {retour && (
         <div role="status"
@@ -117,7 +128,8 @@ export function Inscription() {
                         bg-surface-douce p-5">
           <p className="font-semibold">L'inscription en ligne n'est pas encore ouverte.</p>
           <p className="mt-2 text-sur-fond-doux">
-            Écrivez-nous et nous installons votre clinique à la main, le jour même.
+            Écrivez-nous et nous installons votre établissement à la main, le
+            jour même.
           </p>
           <a href="mailto:contact@attenso.fr"
              className={`cible-min mt-4 inline-flex items-center font-semibold
@@ -130,9 +142,9 @@ export function Inscription() {
       {ouverte === true && (
       <form onSubmit={soumettre} className="mt-8 space-y-6">
         <div>
-          <label className={etiquette} htmlFor="nom">Nom de la clinique</label>
+          <label className={etiquette} htmlFor="nom">Nom de l'établissement</label>
           <input id="nom" name="nom" required minLength={2} maxLength={120}
-                 autoComplete="organization" placeholder="Clinique des Cerisiers"
+                 autoComplete="organization" placeholder="Le nom de votre enseigne"
                  className={champ} />
         </div>
 
@@ -142,7 +154,7 @@ export function Inscription() {
               un gestionnaire de mots de passe qui enregistre sous une clé ne
               remplit pas sous l'autre. C'est le même compte, c'est le même nom. */}
           <input id="email" name="email" type="email" required maxLength={200}
-                 autoComplete="username" placeholder="accueil@clinique.fr"
+                 autoComplete="username" placeholder="accueil@exemple.fr"
                  className={champ} />
         </div>
 
@@ -262,7 +274,7 @@ function Resultat({ reponse }) {
       <div role="status"
            className="mt-4 rounded-[var(--rayon)] border border-accent
                       bg-accent-voile px-4 py-3 text-accent-texte">
-        Votre clinique est réservée, mais elle <strong>n'est pas encore
+        Votre établissement est réservé, mais il <strong>n'est pas encore
         ouverte</strong> : l'abonnement se confirme au paiement. Gardez les
         adresses ci-dessous, elles sont déjà les vôtres.
       </div>
@@ -271,7 +283,7 @@ function Resultat({ reponse }) {
          className={`mt-6 flex w-full cible items-center justify-center
                     rounded-[var(--rayon)] bg-accent px-6 text-lg font-bold
                     text-sur-accent no-underline shadow-1 hover:brightness-110 ${ANNEAU}`}>
-        Payer et ouvrir ma clinique
+        Payer et ouvrir mon établissement
       </a>
       <p className={aide}>
         Paiement par carte ou prélèvement, sur une page de notre prestataire.
@@ -283,10 +295,15 @@ function Resultat({ reponse }) {
           serveur rendait déjà ce slug ; la page le jetait, et comme aucun
           courriel de bienvenue n'existe, c'était la SEULE occasion pour la
           clinique de l'apprendre. Elle se retrouvait ensuite devant un champ
-          « Clinique » qu'elle n'avait jamais vu nommé. */}
+          « Établissement » qu'elle n'avait jamais vu nommé.
+
+          Le libellé cité ici DOIT être celui du formulaire de connexion :
+          c'est tout l'objet de ce paragraphe. `inscription.test.js` monte la
+          garde, parce que deux pages qui divergent sur le nom d'un champ
+          reproduisent exactement le défaut que ce bloc répare. */}
       <h2 className="mt-10 text-xl font-bold">Votre identifiant de connexion</h2>
       <p className="mt-2">
-        Pour entrer sur votre tableau, le champ «&nbsp;Clinique&nbsp;»
+        Pour entrer sur votre tableau, le champ «&nbsp;Établissement&nbsp;»
         attend&nbsp;:
       </p>
       <Adresse url={reponse.slug}

@@ -106,7 +106,7 @@ public class ControleurSuivi {
 			Fourchette attente = estimation.fourchette(tenantId, position);
 			return new EtatSuivi(clinique.nom(), ticket.numeroJour(), position,
 					ticket.statut().name(), attente.minMinutes(), attente.maxMinutes(),
-					clinique.seuilPrevenir());
+					clinique.seuilPrevenir(), clinique.metier().valeurBase());
 		});
 	}
 

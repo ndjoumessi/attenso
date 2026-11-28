@@ -6,8 +6,38 @@
 
 import { minutes } from './formats.js';
 
-export const CONSIGNES = {
-  PREVENU: "C'est presque à vous — revenez à la clinique maintenant.",
+/**
+ * « la clinique », « le garage » — l'accord sans importer le lexique.
+ *
+ * <p>Deux lignes recopiées plutôt qu'un import : ce module n'a aucune
+ * dépendance, et c'est une propriété qu'une garde surveille. Le genre vient
+ * du mot lui-même, donc rien ne peut diverger.
+ */
+const lArticle = (m) => (/^[aàâäeéèêëiîïoôöuùûü]/i.test(m.nom)
+  ? `l'${m.nom}` : `${m.genre === 'f' ? 'la' : 'le'} ${m.nom}`);
+
+/** « à la clinique », « au garage ». */
+const aLEtablissement = (mots) => {
+  const m = mots.etablissement;
+  if (/^[aàâäeéèêëiîïoôöuùûü]/i.test(m.nom)) return `à l'${m.nom}`;
+  return m.genre === 'f' ? `à la ${m.nom}` : `au ${m.nom}`;
+};
+
+const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+/**
+ * Les consignes, en FONCTION des mots du métier.
+ *
+ * <p>Une table constante ne pouvait plus suffire : ce qu'on dit au client
+ * nomme l'établissement et la prise en charge. Les mots arrivent en
+ * paramètre et non par un import — ce module est sans dépendances, et c'est
+ * ce qui le rend lisible par `node --test` sans construire le front.
+ *
+ * @param mots les mots du métier, de `lexique(metier).mots`
+ * @param phrases les phrases du métier, de `lexique(metier).phrases`
+ */
+export const consignes = (mots, phrases) => ({
+  PREVENU: `C'est presque à vous — revenez ${aLEtablissement(mots)} maintenant.`,
   APPELE: "On vous appelle. Présentez-vous à l'accueil.",
   // Deux formulations, parce que les deux cas existent vraiment.
   // `ServiceFile.reinsererApresLeSuivant` filtre sur la BANDE DE PRIORITÉ :
@@ -18,11 +48,11 @@ export const CONSIGNES = {
     + 'juste après le suivant.',
   ABSENT_EN_TETE: 'Vous avez été appelé. Signalez-vous à l\'accueil : '
     + 'personne ne passe avant vous.',
-  EN_CONSULTATION: 'Vous êtes en consultation.',
-  TERMINE: 'Consultation terminée. Bonne journée.',
-  PARTI: 'Ce passage a été clos par la clinique.',
+  EN_CONSULTATION: phrases.suiviEnCours,
+  TERMINE: `${majuscule(mots.priseEnCharge.nom)} terminée. Bonne journée.`,
+  PARTI: `Ce passage a été clos par ${lArticle(mots.etablissement)}.`,
   ANNULE: 'Ce ticket a été annulé.',
-};
+});
 
 /**
  * La grande carte : son étiquette, son chiffre, sa ligne du dessous.
@@ -79,11 +109,12 @@ export function rappelDuNumero(etat) {
  * La consigne prend l'ÉTAT et non le seul statut : pour un absent, ce qu'il
  * faut dire dépend de sa place. Les autres statuts l'ignorent.
  */
-export function consigne(etat) {
+export function consigne(etat, mots, phrases) {
+  const table = consignes(mots, phrases);
   if (etat?.statut === 'ABSENT' && etat.position <= 1) {
-    return CONSIGNES.ABSENT_EN_TETE;
+    return table.ABSENT_EN_TETE;
   }
-  return CONSIGNES[etat?.statut] ?? '';
+  return table[etat?.statut] ?? '';
 }
 
 // Les deux gestes que la page client propose n'ont pas le même horizon, et
