@@ -106,6 +106,19 @@ public class ControleurPages {
 	}
 
 	/**
+	 * La page des cliniques vétérinaires.
+	 *
+	 * <p>Elle vivait à la racine. Elle a déménagé le jour où `/` est devenue
+	 * la page du produit : une page d'accueil qui annonce un logiciel
+	 * s'adaptant au métier ne peut pas être, en même temps, la page d'un seul
+	 * métier.
+	 */
+	@GetMapping("/veterinaire")
+	String veterinaire() {
+		return "forward:/app/veterinaire.html";
+	}
+
+	/**
 	 * La seconde entrée, pour les garages.
 	 *
 	 * <p>Une vitrine par métier et non une vitrine neutre : un produit

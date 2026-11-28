@@ -13,7 +13,10 @@ const sansCommentaires = (source) => source
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/^\s*\/\/.*$/gm, '');
 
-const VITRINE = 'front/src/vitrine.jsx';
+// Suit son SUJET et non son nom : ce fichier garde le héros vétérinaire, qui
+// a déménagé sur `veterinaire.jsx` le jour où `/` est devenue le hub. Laissé
+// sur `vitrine.jsx`, il aurait gardé le chrome en croyant garder la vitrine.
+const VITRINE = 'front/src/veterinaire.jsx';
 
 describe("le héros de la page d'accueil", () => {
   /**

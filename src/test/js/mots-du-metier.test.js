@@ -43,10 +43,13 @@ function ecrans() {
 const EXEMPTES = {
   'front/src/composants/lexique.js':
     "c'est le lexique : les mots des deux métiers y vivent, c'est son objet",
-  'front/src/vitrine.jsx':
-    'la vitrine vétérinaire NOMME son monde — une vitrine qui ne nomme '
-    + "personne ne convainc aucun des deux métiers, c'est un anti-but de la "
-    + 'conception',
+  // `front/src/vitrine.jsx` n'y figure plus : il ne porte que le chrome du
+  // site depuis que la page vétérinaire a déménagé, et ne nomme donc aucun
+  // métier. C'est la garde « chaque exemption sert encore » qui l'a dit.
+  'front/src/veterinaire.jsx':
+    'la vitrine vétérinaire NOMME son monde, comme celle du garage : une '
+    + "vitrine qui ne nomme personne ne convainc personne. C'est le contenu "
+    + "qui vivait à la racine, déménagé le jour où `/` est devenue le hub",
   'front/src/garage.jsx':
     'la vitrine garage NOMME son monde, pour la même raison que la '
     + 'vétérinaire : une vitrine qui ne nomme personne ne convainc aucun des '
@@ -76,6 +79,7 @@ const EXEMPTES = {
  */
 const ENTREES_EXEMPTES = {
   'front/app/vitrine.html': 'la vitrine vétérinaire nomme son monde',
+  'front/app/veterinaire.html': 'sa coquille, qui porte le même titre',
   'front/app/garage.html': 'la vitrine garage nomme le sien',
 };
 

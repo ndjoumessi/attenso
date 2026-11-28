@@ -348,4 +348,21 @@ class MetierIntegrationTest extends SocleIntegration {
 					.isEqualTo(metier);
 		}
 	}
+
+	/**
+	 * La page des cliniques a sa propre adresse, et elle est publique.
+	 *
+	 * <p>Le HTML lu est le PRÉ-RENDU : une coquille React vide répondrait 200
+	 * et passerait un test qui ne regarde que le code HTTP.
+	 */
+	@Test
+	@DisplayName("la vitrine vétérinaire est servie et nomme la clinique")
+	void laVitrineVeterinaireEstServie() throws Exception {
+		http.perform(get("/veterinaire")).andExpect(status().isOk());
+		String page = java.nio.file.Files.readString(
+				java.nio.file.Path.of("src/main/resources/static/app/veterinaire.html"),
+				java.nio.charset.StandardCharsets.UTF_8);
+		assertThat(page).contains("clinique");
+		assertThat(page).contains("<h1");
+	}
 }

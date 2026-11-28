@@ -164,7 +164,7 @@ describe('la vitrine garage', () => {
    */
   it('mènent chacune à l\'autre, et depuis le héros', () => {
     const ponts = [
-      ['front/src/vitrine.jsx', '/garage', 'garagiste'],
+      ['front/src/veterinaire.jsx', '/garage', 'garagiste'],
       [PAGE, '/', 'vétérinaire'],
     ];
     for (const [chemin, cible, qui] of ponts) {

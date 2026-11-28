@@ -54,7 +54,7 @@ public class ConfigurationSecurite {
 						// Oubliée ici, elle répondait 401 — une vitrine
 						// inaccessible, le défaut le plus coûteux possible sur
 						// une page d'acquisition.
-						.requestMatchers("/garage").permitAll()
+						.requestMatchers("/garage", "/veterinaire").permitAll()
 						.requestMatchers("/mentions-legales", "/cgv", "/confidentialite")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/editeur").permitAll()

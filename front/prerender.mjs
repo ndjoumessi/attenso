@@ -22,7 +22,11 @@ const ici = import.meta.dirname;
 // dépend donc d'aucune donnée, sinon React verrait un balisage différent du
 // sien et rejetterait l'hydratation.
 const PAGES = [
-  { nom: 'vitrine', composant: 'Vitrine', source: 'src/vitrine.jsx', hydrate: false },
+  // Les DEUX adresses rendent le même composant tant que `/` n'est pas
+  // devenue le hub. Pointer `vitrine` vers `veterinaire.jsx` évite un cycle
+  // d'imports entre les deux modules — voir l'en-tête de `vitrine.jsx`.
+  { nom: 'vitrine', composant: 'Veterinaire', source: 'src/veterinaire.jsx', hydrate: false },
+  { nom: 'veterinaire', composant: 'Veterinaire', source: 'src/veterinaire.jsx', hydrate: false },
   // `hydrate: false` comme la vitrine vétérinaire : rien d'interactif, donc
   // aucun JavaScript chargé. Elle ne lit aucune donnée — c'est ce qui rend le
   // pré-rendu suffisant, et ce qu'un test vérifie.
