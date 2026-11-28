@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { motsEnDur, sansBruit } from './aide/mots-en-dur.js';
+import { MOTS_DU_METIER, motsEnDur, sansBruit } from './aide/mots-en-dur.js';
 
 const RACINE = resolve(import.meta.dirname, '../../..');
 
@@ -58,6 +58,60 @@ const EXEMPTES = {
     depuis: 'export function Carnets(',
   },
 };
+
+/**
+ * Les pages HTML d'entrée, qui portent le titre d'onglet et la description.
+ *
+ * <p>Elles ne sont pas du JSX et aucune garde ne les lisait. Trouvé en
+ * OUVRANT l'écran, pas en relisant : la page d'inscription affichait
+ * « Inscrire mon établissement » en titre et « Inscrire ma clinique » dans
+ * l'onglet. Les gardes lisent les écrans ; elles ne regardaient pas la
+ * coquille qui les enveloppe.
+ */
+/**
+ * Le même motif, SANS le drapeau `g`.
+ *
+ * <p>`MOTS_DU_METIER` est global, parce que `motsEnDur` itère dessus. Mais
+ * `assert.match` et `String.prototype.match` passent par `test()`, qui
+ * AVANCE `lastIndex` sur un motif global : l'appel suivant reprend au milieu
+ * du texte précédent. Mesuré à l'instant — la garde « chaque exemption sert
+ * encore » a déclaré `apercu-file.jsx` vide alors qu'il ne l'est pas. Le
+ * dépôt avait déjà payé ce piège une fois ; il se repaie à chaque motif
+ * global partagé.
+ */
+const UN_MOT_DU_METIER = new RegExp(MOTS_DU_METIER.source, 'i');
+
+const ENTREES_EXEMPTES = {
+  'front/app/vitrine.html': 'la vitrine vétérinaire nomme son monde',
+  'front/app/garage.html': 'la vitrine garage nomme le sien',
+};
+
+describe("les pages d'entrée ne nomment pas de métier", () => {
+  it("aucun titre ni aucune description ne nomme un métier", () => {
+    const fautes = [];
+    for (const chemin of readdirSync(resolve(RACINE, 'front/app'))
+      .filter((f) => f.endsWith('.html'))
+      .map((f) => `front/app/${f}`)) {
+      if (chemin in ENTREES_EXEMPTES) continue;
+      const source = readFileSync(resolve(RACINE, chemin), 'utf8');
+      for (const ligne of source.split('\n')) {
+        if (!/<title|<meta name="description"/.test(ligne)) continue;
+        const trouve = ligne.match(UN_MOT_DU_METIER);
+        if (trouve) fautes.push(`${chemin} : « ${trouve.join(', ')} » dans ${ligne.trim()}`);
+      }
+    }
+    assert.deepEqual(fautes, [],
+      `${fautes.length} page(s) d'entrée nomment un métier dans leur coquille`);
+  });
+
+  it('chaque exemption sert encore à quelque chose', () => {
+    for (const [chemin, raison] of Object.entries(ENTREES_EXEMPTES)) {
+      const source = readFileSync(resolve(RACINE, chemin), 'utf8');
+      assert.match(source, UN_MOT_DU_METIER,
+        `${chemin} ne nomme plus personne : retirer son exemption (« ${raison} »)`);
+    }
+  });
+});
 
 describe('les mots du métier ne sont pas écrits en dur', () => {
   it('aucun écran non exempté ne nomme un métier', () => {
