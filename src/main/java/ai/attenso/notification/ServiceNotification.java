@@ -186,7 +186,7 @@ public class ServiceNotification {
 						+ "notification(s) abandonnée(s). La file reste opérationnelle.",
 						tenant.slug(), bloques);
 				dao.abandonner(tenant.id(), Canal.SMS,
-						"expéditeur SMS non enregistré pour cette clinique");
+						"expéditeur SMS non enregistré pour cet établissement");
 			}
 		}
 

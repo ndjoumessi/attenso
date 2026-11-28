@@ -19,6 +19,11 @@ import jakarta.validation.constraints.Size;
  * @param cgvAcceptees obligatoire, et horodaté en base. Vendre à distance sans
  *        acceptation explicite des conditions rend le contrat contestable ; la
  *        case cochée ne vaut que si l'on peut dire QUAND elle l'a été.
+ * @param metier facultatif, et c'est délibéré : il vient de la VITRINE d'où
+ *        l'on arrive, porté par le formulaire, et non d'un choix de plus —
+ *        chaque champ demandé fait abandonner une part des inscrits. Absent,
+ *        c'est vétérinaire : l'audience installée, et celle de la racine du
+ *        site. Présent mais hors énuméré, c'est un refus.
  */
 public record DemandeInscription(
 		@NotBlank @Size(min = 2, max = 120) String nom,
@@ -27,5 +32,6 @@ public record DemandeInscription(
 		@NotBlank @Size(max = 20) String palier,
 		boolean avecEcran,
 		@AssertTrue(message = "les conditions générales doivent être acceptées")
-		boolean cgvAcceptees) {
+		boolean cgvAcceptees,
+		@Size(max = 20) String metier) {
 }

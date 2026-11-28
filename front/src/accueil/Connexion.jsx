@@ -8,7 +8,8 @@ import { BandeLegale, Retour } from '../composants/chrome.jsx';
 import {
   AIDE, ANNEAU, CHAMP, ETIQUETTE, Erreur, Info, PRESSE, Principal,
 } from '../composants/formulaire.jsx';
-import { CLE_CLINIQUE, CLE_JETON, CLE_SLUG } from './session.js';
+import { CLE_CLINIQUE, CLE_JETON, CLE_METIER, CLE_SLUG } from './session.js';
+import { MOTS_NEUTRES, le } from '../composants/lexique.js';
 
 export function Connexion({ surConnexion }) {
   const [erreur, setErreur] = useState(null);
@@ -39,6 +40,9 @@ export function Connexion({ surConnexion }) {
       localStorage.setItem(CLE_JETON, reponse.jeton);
       localStorage.setItem(CLE_SLUG, reponse.slug);
       localStorage.setItem(CLE_CLINIQUE, reponse.clinique);
+      // Le métier est rangé ICI, et pas seulement lu de `/api/compte` : le
+      // tableau s'affiche avant d'avoir réussi un appel.
+      localStorage.setItem(CLE_METIER, reponse.metier);
       // Le mot de passe quitte la mémoire de la page dès qu'il est parti.
       f.mdp.value = '';
       surConnexion(reponse.jeton);
@@ -52,7 +56,8 @@ export function Connexion({ surConnexion }) {
     const slug = formulaire.slug.value.trim();
     const email = formulaire.email.value.trim();
     if (!slug || !email) {
-      setErreur('Indiquez la clinique et votre adresse, puis redemandez le lien.');
+      setErreur(`Indiquez ${le(MOTS_NEUTRES.etablissement)} et votre adresse, `
+        + 'puis redemandez le lien.');
       return;
     }
     try {
@@ -93,7 +98,7 @@ export function Connexion({ surConnexion }) {
 
         <form onSubmit={entrer} className="mt-8 space-y-5">
         <div>
-          <label className={ETIQUETTE} htmlFor="slug">Clinique</label>
+          <label className={ETIQUETTE} htmlFor="slug">Établissement</label>
           <input id="slug" name="slug" autoComplete="organization" required
                  aria-describedby="aide-slug" className={CHAMP} />
           {/* « Clinique » seul laissait le choix entre le nom de
@@ -138,7 +143,7 @@ export function Connexion({ surConnexion }) {
             devient un annuaire des cliniques clientes. */}
         {oubliEnvoye && (
           <Info>
-            Si un compte correspond à cette clinique et à cette adresse, un lien
+            Si un compte correspond à cet établissement et à cette adresse, un lien
             de réinitialisation vient d'être envoyé. Il est valable une heure.
           </Info>
         )}
@@ -155,7 +160,7 @@ export function Connexion({ surConnexion }) {
           <a href="/inscription" className={`cible-min inline-flex items-center
                                             font-semibold text-accent-texte
                                             underline underline-offset-2 ${ANNEAU}`}>
-            Inscrire ma clinique
+            Inscrire mon établissement
           </a>
         </p>
 

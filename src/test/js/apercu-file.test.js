@@ -22,6 +22,22 @@ const sansCommentaires = (source) => source
 
 const APERCU = 'front/src/composants/apercu-file.jsx';
 
+/**
+ * Le bloc d'une figure, borné à sa propre déclaration.
+ *
+ * <p>Même extracteur que `vitrine-garage.test.js`, pour la même raison : le
+ * fichier porte une figure par métier, et les lire ensemble laisse l'une
+ * satisfaire la garde de l'autre.
+ */
+function figure(nom) {
+  const source = sansCommentaires(lire(APERCU));
+  const debut = source.indexOf(`export const ${nom} = {`);
+  assert.notEqual(debut, -1, `la figure ${nom} n'existe plus`);
+  const fin = source.indexOf('\n};', debut);
+  assert.notEqual(fin, -1, `la figure ${nom} n'est pas fermée`);
+  return source.slice(debut, fin);
+}
+
 describe("l'aperçu de la file", () => {
   /**
    * L'aperçu est un DESSIN, pas une capture : rien ne l'empêche donc
@@ -31,7 +47,14 @@ describe("l'aperçu de la file", () => {
    * Ceux-ci sont ceux de la clinique de démonstration.
    */
   it('montre les chiffres de la clinique de démonstration, pas des chiffres inventés', () => {
-    const source = sansCommentaires(lire(APERCU));
+    // BORNÉ à la figure du vétérinaire, et ce n'est pas une précaution : le
+    // fichier porte maintenant DEUX figures, et six des onze assertions
+    // ci-dessous — les numéros 7/8/9 et les attentes 13/11/6 min — sont
+    // identiques dans l'autre. Mesuré par mutation : les valeurs du
+    // vétérinaire mises à 1/2/3 et 99/98/97 min, la garde restait VERTE,
+    // satisfaite par la figure du garage. Une garde qui lit tout un fichier
+    // pour vérifier une moitié ne garde plus rien.
+    const source = figure('FIGURE_VETERINAIRE');
     // Les couples, et non les valeurs seules : « 4 » ou « 0 » isolés se
     // trouvent partout dans un fichier. Et la liste couvre LES ONZE valeurs
     // dessinées, parce que la première version n'en tenait que trois — elle a

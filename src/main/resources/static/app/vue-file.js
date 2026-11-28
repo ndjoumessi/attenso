@@ -35,16 +35,26 @@ export const CLASSES = {
   ANNULE: 'ligne--clos',
 };
 
-export const LIBELLES = {
+/**
+ * Le badge d'état de chaque ligne du tableau.
+ *
+ * <p>Une fonction et non une table : un seul libellé varie avec le métier —
+ * la prise en charge — mais il varie, et le tableau d'un garagiste ne doit
+ * pas annoncer « en consultation ». Les phrases arrivent en paramètre : ce
+ * module n'a aucune dépendance, et c'est ce qui le rend testable seul.
+ *
+ * @param phrases les phrases du métier, de `lexique(metier).phrases`
+ */
+export const libelles = (phrases) => ({
   EN_ATTENTE: 'en attente',
   PREVENU: 'prévenu',
   APPELE: 'appelé',
   ABSENT: 'absent, revient',
-  EN_CONSULTATION: 'en consultation',
+  EN_CONSULTATION: phrases.fileEnCours,
   TERMINE: 'terminé',
   PARTI: 'parti sans être vu',
   ANNULE: 'annulé',
-};
+});
 
 /**
  * Les actions proposées sont exactement les transitions permises par la

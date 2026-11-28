@@ -16,6 +16,8 @@ import {
   Settings, TriangleAlert, UserRoundPlus, UsersRound,
 } from 'lucide-react';
 
+import { lexique } from '../composants/lexique.js';
+
 /** La vue servie quand le fragment ne nomme rien de connu. */
 const DEFAUT = 'file';
 
@@ -26,6 +28,20 @@ const DEFAUT = 'file';
  * qu'elle est l'écran par défaut et non une destination parmi d'autres.
  */
 export const GROUPES = ['JOURNÉE', 'PILOTAGE', 'CLINIQUE', 'COMPTE'];
+
+/**
+ * Le libellé affiché d'un groupe.
+ *
+ * <p>La CLÉ reste `'CLINIQUE'` : c'est elle qui relie une vue à son groupe, et
+ * la renommer casserait la table sans rien gagner. Seul le libellé varie, et
+ * seul lui est lu par quelqu'un.
+ */
+export function libelleGroupe(groupe, metier) {
+  if (groupe !== 'CLINIQUE') {
+    return groupe;
+  }
+  return lexique(metier).mots.etablissement.nom.toUpperCase();
+}
 
 /**
  * Les huit vues, dans l'ordre de la barre.
@@ -125,9 +141,29 @@ export const GESTES = [
  * @param {string | null | undefined} fragment par exemple `'#mesure'`
  * @returns {string} une clé de `VUES`
  */
-export function vuePour(fragment) {
+export function vuePour(fragment, metier) {
   const cle = String(fragment ?? '').replace(/^#/, '');
-  return VUES.some((v) => v.cle === cle) ? cle : DEFAUT;
+  return vuesPour(metier).some((v) => v.cle === cle) ? cle : DEFAUT;
+}
+
+/**
+ * Les vues visibles pour un métier.
+ *
+ * <p>Le carnet de santé reste VÉTÉRINAIRE : le transformer en fiche
+ * d'entretien est une étape suivante, à faire quand un garagiste l'aura
+ * demandé. En attendant, son entrée ne paraît pas chez un garage — et les
+ * routes serveur du carnet ne sont pas supprimées pour autant : elles ne sont
+ * simplement jamais atteintes.
+ *
+ * <p>Écrit comme un RETRAIT et non comme une liste par métier : le métier
+ * pilote ne doit rien céder à l'élargissement, et une liste par métier
+ * laisserait le vétérinaire perdre une entrée au premier oubli.
+ */
+export function vuesPour(metier) {
+  if (metier !== 'garage') {
+    return VUES;
+  }
+  return VUES.filter((v) => v.cle !== 'carnets');
 }
 
 /** Le libellé d'une vue, pour l'en-tête de l'écran. */

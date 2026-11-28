@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { appel, flux } from '../../src/main/resources/static/app/attenso.js';
+import { lexique } from './composants/lexique.js';
 import {
   appel as grandNombre, attente, legende, prochains, RIEN,
 } from '../../src/main/resources/static/app/vue-ecran.js';
@@ -102,7 +103,7 @@ export function Ecran({ jeton }) {
       <p className={aUnNumero
         ? 'text-[clamp(1.75rem,3.75vw,4.5rem)] text-[var(--mur-encre-douce)]'
         : 'text-5xl font-semibold text-[var(--mur-encre-douce)] sm:text-6xl'}>
-        {vue ? legende(vue) : 'en attente'}
+        {vue ? legende(vue, lexique(vue.metier).phrases) : 'en attente'}
       </p>
 
       {suivants && (

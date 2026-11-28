@@ -49,6 +49,12 @@ public class ConfigurationSecurite {
 						.requestMatchers(HttpMethod.GET, "/api/inscription/paliers").permitAll()
 						// Les pages légales et l'identité de l'éditeur : publier ces
 						// informations est précisément ce que la loi impose.
+						// La seconde vitrine est aussi publique que la première :
+						// c'est une page de vente, et elle ne lit aucune donnée.
+						// Oubliée ici, elle répondait 401 — une vitrine
+						// inaccessible, le défaut le plus coûteux possible sur
+						// une page d'acquisition.
+						.requestMatchers("/garage").permitAll()
 						.requestMatchers("/mentions-legales", "/cgv", "/confidentialite")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/editeur").permitAll()

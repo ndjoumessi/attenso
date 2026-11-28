@@ -75,7 +75,7 @@ public class GestionnaireErreurs {
 	@ExceptionHandler(ai.attenso.equipe.AdresseDejaPrise.class)
 	ProblemDetail adresseDejaPrise(ai.attenso.equipe.AdresseDejaPrise erreur) {
 		return probleme(HttpStatus.CONFLICT, "Adresse déjà utilisée",
-				"Cette adresse a déjà un accès dans votre clinique. Si la "
+				"Cette adresse a déjà un accès dans votre établissement. Si la "
 						+ "personne ne peut plus se connecter, réactivez son "
 						+ "compte plutôt que d'en créer un second.");
 	}
@@ -83,7 +83,7 @@ public class GestionnaireErreurs {
 	@ExceptionHandler(ai.attenso.equipe.MembreInconnu.class)
 	ProblemDetail membreInconnu(ai.attenso.equipe.MembreInconnu erreur) {
 		return probleme(HttpStatus.NOT_FOUND, "Compte introuvable",
-				"Ce compte n'existe pas dans votre clinique.");
+				"Ce compte n'existe pas dans votre établissement.");
 	}
 
 	@ExceptionHandler(ai.attenso.paiement.SouscriptionIndisponible.class)
@@ -96,7 +96,7 @@ public class GestionnaireErreurs {
 		// envoie chercher un problème de connexion là où il n'y en a pas.
 		return probleme(HttpStatus.SERVICE_UNAVAILABLE, "Souscription indisponible",
 				"L'inscription en ligne est momentanément fermée. Écrivez-nous à "
-						+ "contact@attenso.fr, nous ouvrons votre clinique à la main.");
+						+ "contact@attenso.fr, nous ouvrons votre établissement à la main.");
 	}
 
 	@ExceptionHandler(ai.attenso.inscription.PalierInconnu.class)
@@ -105,10 +105,19 @@ public class GestionnaireErreurs {
 				"Choisissez l'une des formules proposées.");
 	}
 
+	@ExceptionHandler(ai.attenso.inscription.MetierInconnu.class)
+	ProblemDetail metierInconnu(ai.attenso.inscription.MetierInconnu erreur) {
+		return probleme(HttpStatus.BAD_REQUEST, "Métier inconnu",
+				"Repartez de la page d'accueil et reprenez l'inscription.");
+	}
+
 	@ExceptionHandler(TenantInconnu.class)
 	ProblemDetail cliniqueInconnue(TenantInconnu erreur) {
-		return probleme(HttpStatus.NOT_FOUND, "Clinique introuvable",
-				"Ce lien ne correspond à aucune clinique active.");
+		// Le SEUL cas qui ne peut pas être lexicalisé, même si on le voulait :
+		// il se déclenche quand AUCUN locataire n'a été résolu, donc il n'y a
+		// pas de métier à lire, et il n'y en aura jamais.
+		return probleme(HttpStatus.NOT_FOUND, "Établissement introuvable",
+				"Ce lien ne correspond à aucun établissement actif.");
 	}
 
 	@ExceptionHandler(TransitionInterdite.class)
@@ -168,7 +177,7 @@ public class GestionnaireErreurs {
 		// été retiré pendant qu'il était à l'écran. Renvoyer vers la connexion
 		// est exactement ce qu'il faut faire — il n'y a plus rien à changer.
 		return probleme(HttpStatus.UNAUTHORIZED, "Accès retiré",
-				"Votre accès à cette clinique n'est plus actif. Rapprochez-vous "
+				"Votre accès à cet établissement n'est plus actif. Rapprochez-vous "
 						+ "du gérant.");
 	}
 

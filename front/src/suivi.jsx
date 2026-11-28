@@ -8,6 +8,7 @@ import {
   carte, consigne, lienVivant, peutDemanderUneNotification,
   peutSignalerSonArrivee, rappelDuNumero,
 } from '../../src/main/resources/static/app/vue-suivi.js';
+import { lexique } from './composants/lexique.js';
 
 const RAFRAICHISSEMENT = 60000;
 
@@ -140,7 +141,11 @@ export function Suivi() {
   }
 
   const vue = etat ? carte(etat) : null;
-  const message = etat ? consigne(etat) : '';
+  // Les mots viennent de la réponse : cette page est pré-rendue et n'a ni
+  // jeton ni session. Pas de réponse, pas de consigne — donc pas de mot à
+  // deviner.
+  const { mots, phrases } = lexique(etat?.metier);
+  const message = etat ? consigne(etat, mots, phrases) : '';
   // Un ticket clos n'a plus de geste à offrir ; garder le conteneur laisserait
   // une marge vide entre « Consultation terminée » et le rappel du numéro.
   const gestes = peutSignalerSonArrivee(etat?.statut)

@@ -7,8 +7,16 @@ import {
 import {
   ANNEAU, PRESSE,
 } from './composants/formulaire.jsx';
+import { MOTS_NEUTRES, le, lexique } from './composants/lexique.js';
 
-const GENERIQUE = 'Cette clinique';
+/**
+ * Le repli du PREMIER rendu, celui qui est pré-rendu et ne lit aucune donnée.
+ *
+ * <p>Neutre et non vétérinaire : un garagiste ne doit pas lire « clinique »
+ * pendant les quelques centaines de millisecondes qui précèdent la réponse.
+ * Le mot juste arrive avec le nom, dans la même réponse.
+ */
+const GENERIQUE = `Cet ${MOTS_NEUTRES.etablissement.nom}`;
 
 /**
  * Prise de ticket au comptoir (EF-101 à EF-105).
@@ -22,7 +30,11 @@ export function Comptoir() {
   // Chaîne vide et non null : le premier rendu, celui qui est pré-rendu,
   // doit produire EXACTEMENT le même texte des deux côtés. Un espace
   // insécable de remplissage suffisait à faire diverger l'hydratation.
-  const [clinique, setClinique] = useState('');
+  const [etablissement, setEtablissement] = useState('');
+  // Le métier part de `null` et non de « vétérinaire » : au premier rendu,
+  // aucune donnée n'est lisible, et deviner le métier reviendrait à dire
+  // « clinique » à un garagiste.
+  const [metier, setMetier] = useState(null);
   const [erreur, setErreur] = useState(null);
   const [envoi, setEnvoi] = useState(false);
   // Part de `false` : le premier rendu est pré-rendu et ne doit dépendre
@@ -42,8 +54,9 @@ export function Comptoir() {
     // (EC-04). S'il manque, la mention reste vraie mais générique : on
     // n'affiche jamais un faux nom.
     appel(`/t/${encodeURIComponent(slug)}/clinique`)
-      .then(({ nom }) => {
-        setClinique(nom);
+      .then(({ nom, metier: recu }) => {
+        setEtablissement(nom);
+        setMetier(recu);
         document.title = `${nom} — prendre son tour`;
       })
       // L'échec était avalé — `.catch(() => {})` — et la page retombait sur
@@ -73,12 +86,13 @@ export function Comptoir() {
     }
   }
 
-  const nom = clinique || GENERIQUE;
+  const nom = etablissement || GENERIQUE;
+  const mots = metier ? lexique(metier).mots : MOTS_NEUTRES;
 
   return (
     <main className="mx-auto w-full max-w-md px-5 py-10">
       <p className="text-sm font-semibold uppercase tracking-wide text-sur-fond-doux">
-        {clinique ?? ' '}
+        {etablissement ?? ' '}
       </p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight">Prendre son tour</h1>
       {inactive ? (
@@ -139,7 +153,8 @@ export function Comptoir() {
           <p className="mt-2 leading-relaxed">
             <strong className="text-sur-fond">{nom}</strong> est responsable de ce
             traitement. Votre numéro de mobile sert uniquement à vous prévenir que
-            votre tour approche, aujourd'hui, dans cette clinique. Il est{' '}
+            votre tour approche, aujourd'hui, dans {le(mots.etablissement)}.
+            Il est{' '}
             <strong className="text-sur-fond">effacé le lendemain</strong> ; votre
             numéro de ticket est conservé sans votre numéro, pour le décompte des
             passages.

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 
 import {
   aujourdhui, duree, euros, grouperParJour, heureCourte, jourAvecAnnee, jourLong,
-  minutes, nomPalier,
+  minutes,
 } from '../../main/resources/static/app/formats.js';
 
 describe("l'annonce d'attente", () => {
@@ -185,24 +185,5 @@ describe("la date du jour de l'appareil", () => {
     assert.equal(
       dansLeFuseau('Pacific/Pago_Pago', "m.aujourdhui(new Date('2026-11-24T00:30:00Z'))"),
       '2026-11-23');
-  });
-});
-
-describe("le nom d'un palier", () => {
-  // Le vrai cas : le tableau de facturation écrivait « Formule COMPTOIR » là
-  // où l'inscription écrivait « Comptoir ». La même clinique lisait deux noms
-  // pour sa propre formule.
-  it('ne crie pas', () => {
-    assert.equal(nomPalier('COMPTOIR'), 'Comptoir');
-    assert.equal(nomPalier('CLINIQUE'), 'Clinique');
-    assert.equal(nomPalier('CENTRE'), 'Centre');
-  });
-
-  // Une clinique du pilote n'a pas d'abonnement : le serveur rend null, et la
-  // page doit écrire une phrase, pas « Formule null ».
-  it("rend une chaîne vide quand il n'y a pas de palier", () => {
-    assert.equal(nomPalier(null), '');
-    assert.equal(nomPalier(undefined), '');
-    assert.equal(nomPalier(''), '');
   });
 });

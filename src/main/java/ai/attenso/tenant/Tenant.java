@@ -37,6 +37,15 @@ public class Tenant {
 	private int seuilPrevenir;
 
 	/**
+	 * Le métier, en minuscules comme en base. Stocké en {@code String} plutôt
+	 * qu'en énuméré JPA : la contrainte de la table écrit {@code veterinaire},
+	 * là où {@code EnumType.STRING} écrirait {@code VETERINAIRE}. La conversion
+	 * vit dans {@link #metier()}, et {@link Metier} refuse une valeur inconnue.
+	 */
+	@Column(nullable = false)
+	private String metier;
+
+	/**
 	 * Nom affiché comme expéditeur des SMS de cette clinique, 3 à 11
 	 * caractères alphanumériques. {@code null} tant qu'il n'est pas enregistré
 	 * auprès des opérateurs — auquel cas aucun SMS ne part pour elle.
@@ -92,6 +101,10 @@ public class Tenant {
 
 	public Duration delaiGrace() {
 		return Duration.ofSeconds(delaiGraceSecondes);
+	}
+
+	public Metier metier() {
+		return Metier.depuisBase(metier);
 	}
 
 	public int seuilPrevenir() {

@@ -1,4 +1,6 @@
 import { AIDE } from '../../composants/formulaire.jsx';
+import { le } from '../../composants/lexique.js';
+import { motsDuTableau } from '../session.js';
 
 /**
  * L'état affiché quand le serveur refuse une zone réservée au gérant.
@@ -12,13 +14,15 @@ import { AIDE } from '../../composants/formulaire.jsx';
  *        initiale ni point : « la gestion des comptes de la clinique »
  */
 export function ReserveAuGerant({ quoi }) {
+  const mots = motsDuTableau();
   return (
     <div role="status"
          className="mt-4 rounded-[var(--rayon)] border border-bordure-douce
                     bg-surface px-4 py-3">
       <p className="font-semibold">Réservé au gérant</p>
       <p className={AIDE}>
-        Cette partie est réservée au gérant de la clinique : {quoi}. Votre
+        Cette partie est réservée au gérant de {le(mots.etablissement)} :
+        {' '}{quoi}. Votre
         compte n'y a pas accès. Si vous en avez besoin, demandez-le au gérant.
       </p>
     </div>

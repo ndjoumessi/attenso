@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Retour } from './composants/chrome.jsx';
 import { appel } from '../../src/main/resources/static/app/attenso.js';
+import { motsDuTableau } from './accueil/session.js';
 import {
   promesse, urlLisible,
 } from '../../src/main/resources/static/app/vue-affiche.js';
@@ -12,6 +13,7 @@ import {
 const CLE_JETON = 'attenso.jeton';
 
 export function Affiche() {
+  const mots = motsDuTableau();
   const [vue, setVue] = useState(null);
   const [erreur, setErreur] = useState(null);
 
@@ -47,7 +49,8 @@ export function Affiche() {
           C'est par ce code que le client entre dans la file. Imprimez cette page
           en A4, sans « ajuster à la page » ni impression recto-verso, et
           affichez-la au comptoir à hauteur de regard. Le code reste valable :
-          il porte l'adresse de votre clinique, pas celle d'une journée.
+          il porte l'adresse de votre {mots.etablissement.nom}, pas celle
+          d'une journée.
         </p>
         {erreur && (
           <div role="alert"

@@ -460,7 +460,10 @@ public class AmorceClinique implements ApplicationRunner {
 		if (expediteur != null && !NomExpediteur.valide(expediteur)) {
 			throw new IllegalArgumentException(("expéditeur SMS « %s » non conforme : 3 à 11 "
 					+ "caractères alphanumériques sans accent. Proposition : « %s »")
-					.formatted(expediteur, NomExpediteur.proposerDepuis(proprietes.nom())));
+					.formatted(expediteur, NomExpediteur.proposerDepuis(proprietes.nom(),
+							// La clinique semée est le métier pilote : l'amorce
+							// n'installe pas de garage.
+							ai.attenso.tenant.Metier.VETERINAIRE)));
 		}
 
 		UUID tenantId = UUID.randomUUID();

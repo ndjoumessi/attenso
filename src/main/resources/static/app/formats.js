@@ -149,20 +149,3 @@ export function aujourdhui(maintenant = new Date()) {
   return `${maintenant.getFullYear()}-${mois}-${jour}`;
 }
 
-/**
- * Le nom d'un palier tel qu'on l'écrit : « COMPTOIR » → « Comptoir ».
- *
- * <p>Les paliers circulent sous le nom de l'énumération Java, en capitales.
- * Le tableau de facturation l'affichait tel quel — « Formule COMPTOIR » — là
- * où la page d'inscription écrivait « Comptoir » : la même clinique lisait
- * deux noms pour sa propre formule, dont un qui criait.
- *
- * <p>Pas de table de correspondance : les trois noms du §13 sont exactement
- * les noms de l'énumération, et en ajouter une inviterait à les faire
- * diverger. Si un palier devait un jour s'appeler autrement que sa constante,
- * c'est le serveur qui enverrait le libellé.
- */
-export function nomPalier(nom) {
-  if (!nom) return '';
-  return nom.charAt(0).toUpperCase() + nom.slice(1).toLowerCase();
-}

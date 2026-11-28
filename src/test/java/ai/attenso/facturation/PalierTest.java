@@ -2,6 +2,7 @@ package ai.attenso.facturation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ai.attenso.tenant.Metier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -88,5 +89,35 @@ class PalierTest {
 				.isGreaterThan(Palier.COMPTOIR.totalCentimes(1433));
 		assertThat(Palier.CENTRE.totalCentimes(1434))
 				.isLessThanOrEqualTo(Palier.COMPTOIR.totalCentimes(1434));
+	}
+
+	/**
+	 * Le nom affiché varie, la CONSTANTE non.
+	 *
+	 * <p>La constante est persistée en base et porte un prix chez le
+	 * prestataire de paiement : la renommer demanderait une migration et un
+	 * nouveau prix pour un mot. Mais un garagiste ne doit pas lire un tarif
+	 * « Clinique », d'où un nom d'affichage par métier.
+	 */
+	@Test
+	@DisplayName("le nom affiché suit le métier, la constante ne bouge pas")
+	void leNomAfficheSuitLeMetier() {
+		assertThat(Palier.CLINIQUE.nomAffiche(Metier.VETERINAIRE)).isEqualTo("Clinique");
+		assertThat(Palier.CLINIQUE.nomAffiche(Metier.GARAGE)).isEqualTo("Atelier");
+		// La constante, elle, est la même des deux côtés : c'est ce qui part
+		// chez le prestataire de paiement et ce qui est écrit en base.
+		assertThat(Palier.CLINIQUE.name()).isEqualTo("CLINIQUE");
+	}
+
+	@Test
+	@DisplayName("les deux autres paliers portent le même nom dans les deux métiers")
+	void lesDeuxAutresNeVarientPas() {
+		for (Palier palier : new Palier[] { Palier.COMPTOIR, Palier.CENTRE }) {
+			assertThat(palier.nomAffiche(Metier.GARAGE))
+					.as("le palier %s change de nom sans raison", palier)
+					.isEqualTo(palier.nomAffiche(Metier.VETERINAIRE));
+		}
+		assertThat(Palier.COMPTOIR.nomAffiche(Metier.GARAGE)).isEqualTo("Comptoir");
+		assertThat(Palier.CENTRE.nomAffiche(Metier.GARAGE)).isEqualTo("Centre");
 	}
 }

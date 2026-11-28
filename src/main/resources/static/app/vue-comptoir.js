@@ -5,8 +5,11 @@
 // `findBySlugAndActifTrue` rend un 404 —, le formulaire restait actif, le
 // client donnait son numéro de mobile, et c'est l'envoi qui échouait.
 
-export const ADRESSE_INACTIVE = "Cette adresse ne mène à aucune clinique "
-  + "active. Adressez-vous à l'accueil : il peut vous inscrire directement.";
+// Neutre, et c'est le seul choix possible : ce message se déclenche quand
+// l'adresse ne résout AUCUN locataire. Il n'y a pas de métier à lire, et il
+// n'y en aura jamais — exactement comme le message serveur du même cas.
+export const ADRESSE_INACTIVE = "Cette adresse ne mène à aucun établissement "
+  + "actif. Adressez-vous à l'accueil : il peut vous inscrire directement.";
 
 /**
  * Faut-il barrer le formulaire ?

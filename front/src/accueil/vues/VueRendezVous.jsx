@@ -1,7 +1,7 @@
 import { AIDE } from '../../composants/formulaire.jsx';
 import { Adresse } from '../../composants/adresse.jsx';
 import { Agenda } from '../Sections.jsx';
-import { CLE_SLUG } from '../session.js';
+import { CLE_SLUG, motsDuTableau } from '../session.js';
 
 /**
  * La vue Rendez-vous : l'agenda du jour, et quoi dire quand il est vide.
@@ -17,6 +17,7 @@ import { CLE_SLUG } from '../session.js';
  * explique l'absence plutôt que de laisser croire à une panne.
  */
 export function VueRendezVous({ jeton }) {
+  const mots = motsDuTableau();
   // Sans slug, pas de lien : `/rdv/null` serait cliquable et mort.
   const slug = typeof location === 'undefined' ? null : localStorage.getItem(CLE_SLUG);
   const lien = slug ? `${location.origin}/rdv/${slug}` : null;
@@ -50,7 +51,8 @@ export function VueRendezVous({ jeton }) {
           <p className="mt-2">Les clients réservent sur l'adresse ci-dessus.</p>
           <p className="mt-2">
             Si cette page s'ouvre sans aucun créneau, c'est qu'aucun horaire
-            n'est encore ouvert à la réservation pour votre clinique.
+            n'est encore ouvert à la réservation pour votre
+            {' '}{mots.etablissement.nom}.
           </p>
         </div>
       )} />

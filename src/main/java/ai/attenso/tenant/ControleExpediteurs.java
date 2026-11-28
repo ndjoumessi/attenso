@@ -34,6 +34,7 @@ public class ControleExpediteurs implements ApplicationRunner {
 								+ "La file, l'écran et la page de suivi fonctionnent. "
 								+ "Proposition de nom à déposer auprès des opérateurs : « {} »",
 						clinique.slug(),
-						NomExpediteur.proposerDepuis(clinique.nom())));
+						NomExpediteur.proposerDepuis(clinique.nom(),
+								clinique.metier())));
 	}
 }

@@ -1,5 +1,7 @@
 package ai.attenso.facturation;
 
+import ai.attenso.tenant.Metier;
+
 /**
  * Les paliers du §13 du cahier des charges (EF-902).
  *
@@ -24,6 +26,26 @@ public enum Palier {
 
 	/** 0,15 € la visite au-delà du palier (§13). */
 	public static final int DEPASSEMENT_CENTIMES = 15;
+
+	/**
+	 * Le nom AFFICHÉ d'un palier, qui dépend du métier.
+	 *
+	 * <p>La constante garde son nom — `CLINIQUE` — et c'est délibéré : elle est
+	 * persistée, elle porte un prix chez le prestataire de paiement, et la
+	 * renommer demanderait une migration et un nouveau prix pour un mot.
+	 * Seul ce qui s'affiche varie, et un garagiste ne doit pas lire un tarif
+	 * « Clinique ».
+	 *
+	 * <p>« Comptoir » et « Centre » conviennent aux deux : ni l'un ni l'autre
+	 * ne nomme un monde. Seul le palier du milieu change.
+	 */
+	public String nomAffiche(Metier metier) {
+		if (this == CLINIQUE && metier == Metier.GARAGE) {
+			return "Atelier";
+		}
+		String nom = name();
+		return nom.charAt(0) + nom.substring(1).toLowerCase(java.util.Locale.ROOT);
+	}
 
 	private final int visitesIncluses;
 

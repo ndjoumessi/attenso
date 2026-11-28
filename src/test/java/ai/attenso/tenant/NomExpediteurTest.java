@@ -39,19 +39,70 @@ class NomExpediteurTest {
 	@Test
 	@DisplayName("la proposition retient le mot distinctif, pas « Clinique »")
 	void propositionDepuisLaRaisonSociale() {
-		assertThat(NomExpediteur.proposerDepuis("Clinique des Cerisiers")).isEqualTo("Cerisiers");
-		assertThat(NomExpediteur.proposerDepuis("Clinique Vétérinaire Novavet"))
+		assertThat(NomExpediteur.proposerDepuis("Clinique des Cerisiers", Metier.VETERINAIRE)).isEqualTo("Cerisiers");
+		assertThat(NomExpediteur.proposerDepuis("Clinique Vétérinaire Novavet", Metier.VETERINAIRE))
 				.isEqualTo("Novavet");
-		assertThat(NomExpediteur.proposerDepuis("Cabinet du Docteur Marchand"))
+		assertThat(NomExpediteur.proposerDepuis("Cabinet du Docteur Marchand", Metier.VETERINAIRE))
 				.isEqualTo("Marchand");
 	}
 
 	@Test
 	@DisplayName("une proposition trop longue est tronquée, une impossible rend null")
 	void bornesDeLaProposition() {
-		assertThat(NomExpediteur.proposerDepuis("Clinique Transfiguration"))
+		assertThat(NomExpediteur.proposerDepuis("Clinique Transfiguration", Metier.VETERINAIRE))
 				.isEqualTo("Transfigura");
-		assertThat(NomExpediteur.proposerDepuis("Clinique Vétérinaire")).isNull();
-		assertThat(NomExpediteur.proposerDepuis(null)).isNull();
+		assertThat(NomExpediteur.proposerDepuis("Clinique Vétérinaire", Metier.VETERINAIRE)).isNull();
+		assertThat(NomExpediteur.proposerDepuis(null, Metier.VETERINAIRE)).isNull();
+	}
+
+	/**
+	 * Les mots d'enseigne rayés suivent le métier.
+	 *
+	 * <p>« Garage » ne distingue aucun garage de son voisin, exactement comme
+	 * « Clinique » ne distingue aucune clinique. Mais chez un vétérinaire,
+	 * « Garage » est au contraire ce qui distingue — une clinique installée rue
+	 * du Garage le garde, et le rayer lui rendrait `null`, c'est-à-dire aucune
+	 * proposition d'expéditeur SMS.
+	 */
+	@Test
+	@DisplayName("les mots rayés sont ceux du métier, et pas ceux de l'autre")
+	void lesMotsRayesSuiventLeMetier() {
+		// Les exemples sont choisis pour que le mot d'enseigne soit PLUS LONG
+		// que le mot distinctif. Écrits d'abord avec « Garage des Cerisiers »,
+		// ils ne discriminaient rien : « Cerisiers » est plus long que
+		// « Garage », donc la règle du mot le plus long rendait déjà la bonne
+		// réponse, et retirer « garage » de la liste laissait le test VERT.
+		assertThat(NomExpediteur.proposerDepuis("Garage Pico", Metier.GARAGE))
+				.isEqualTo("Pico");
+		assertThat(NomExpediteur.proposerDepuis("Carrosserie Nova", Metier.GARAGE))
+				.isEqualTo("Nova");
+		// Le point de vigilance : « Garage » n'est PAS générique chez un
+		// vétérinaire, donc il est retenu.
+		assertThat(NomExpediteur.proposerDepuis("Clinique du Garage", Metier.VETERINAIRE))
+				.isEqualTo("Garage");
+		// Et réciproquement : « Clinique » n'est pas un mot d'enseigne de
+		// garage, donc un garage qui s'appellerait ainsi le garderait.
+		assertThat(NomExpediteur.proposerDepuis("Garage de la Clinique", Metier.GARAGE))
+				.isEqualTo("Clinique");
+	}
+
+	/**
+	 * Les formes juridiques ne distinguent personne, dans aucun métier : les
+	 * rayer des deux côtés est la seule réponse juste.
+	 */
+	@Test
+	@DisplayName("les formes juridiques sont rayées dans les deux métiers")
+	void lesFormesJuridiquesSontCommunes() {
+		// Même exigence : la forme juridique doit être plus longue, ou aussi
+		// longue, que le mot distinctif — à longueur égale c'est le premier
+		// trouvé qui gagne, donc la forme juridique.
+		for (Metier metier : Metier.values()) {
+			assertThat(NomExpediteur.proposerDepuis("SELARL Nova", metier))
+					.as("forme juridique non rayée en %s", metier)
+					.isEqualTo("Nova");
+			assertThat(NomExpediteur.proposerDepuis("SARL Pico", metier))
+					.as("forme juridique non rayée en %s", metier)
+					.isEqualTo("Pico");
+		}
 	}
 }

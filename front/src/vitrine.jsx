@@ -1,14 +1,18 @@
-import { ApercuFile } from './composants/apercu-file.jsx';
+import { ApercuFile, FIGURE_VETERINAIRE } from './composants/apercu-file.jsx';
 import { BandeLegale } from './composants/chrome.jsx';
 import { Marque } from './composants/marque.jsx';
 import { Appel, Bande, Colonne, Fleche, Mesure, RYTHME } from './composants/base.jsx';
 import { ANNEAU } from './composants/formulaire.jsx';
 
-const ONDE = 'M3 12h4l3-8 4 16 3-8h4';
-const BULLE = 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z';
-const COURBE = 'M3 3v18h18';
+// Les trois tracés et le chrome de la page sont EXPORTÉS : la vitrine garage
+// les reprend tels quels. Ce qui se partage, c'est la mise en page et ses
+// raisons — longuement commentées ici ; ce qui ne se partage pas, ce sont les
+// mots, que chaque vitrine écrit pour son monde.
+export const ONDE = 'M3 12h4l3-8 4 16 3-8h4';
+export const BULLE = 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z';
+export const COURBE = 'M3 3v18h18';
 
-function Icone({ children, chemin }) {
+export function Icone({ children, chemin }) {
   return (
     <span aria-hidden="true"
           className="inline-flex size-11 shrink-0 items-center justify-center
@@ -22,7 +26,7 @@ function Icone({ children, chemin }) {
   );
 }
 
-function Entete() {
+export function Entete() {
   return (
     // Le lien de connexion vit ICI, et pas seulement au pied de page. Il y
     // était rangé entre les mentions légales et les CGV, sous le nom « Accès
@@ -85,7 +89,7 @@ function Heros() {
             s'intercaler les repousserait sous la ligne de flottaison et
             aggraverait ce qu'on vient corriger. */}
         <div className="mt-10 sm:mt-12">
-          <ApercuFile />
+          <ApercuFile figure={FIGURE_VETERINAIRE} />
         </div>
       </Colonne>
     </section>
@@ -204,7 +208,7 @@ function Comment() {
   );
 }
 
-function Etat() {
+export function Etat() {
   return (
     <Bande aria="titre-etat" className="bg-bande-contraste text-sur-bande-contraste">
       <h2 id="titre-etat" className="text-3xl font-medium tracking-tight sm:text-4xl">
@@ -308,15 +312,18 @@ function Souscrire() {
   );
 }
 
-function Pied() {
+/**
+ * @param promesse la phrase qui dit à qui s'adresse le produit. Écrite par la
+ *        page, parce que c'est le seul endroit du pied qui nomme un monde.
+ */
+export function Pied({ promesse }) {
   return (
     <footer className="border-t border-bordure-douce py-12">
       <Colonne className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <Mesure>
           <p className="text-sm leading-relaxed text-sur-fond-doux">
-            Attenso — file d'attente virtuelle pour cabinets à flux libre.
-            Les numéros de téléphone servent à prévenir le client le jour même,
-            et sont effacés le lendemain.
+            {promesse} Les numéros de téléphone servent à prévenir le client le
+            jour même, et sont effacés le lendemain.
           </p>
         </Mesure>
         {/* « Se connecter » n'est pas une mention légale : il garde sa
@@ -351,7 +358,7 @@ export function Vitrine() {
         <Tarifs />
         <Souscrire />
       </main>
-      <Pied />
+      <Pied promesse="Attenso — file d'attente virtuelle pour cabinets à flux libre." />
     </>
   );
 }

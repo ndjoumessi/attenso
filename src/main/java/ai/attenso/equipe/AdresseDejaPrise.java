@@ -4,6 +4,6 @@ package ai.attenso.equipe;
 public class AdresseDejaPrise extends RuntimeException {
 
 	public AdresseDejaPrise() {
-		super("cette adresse a déjà un accès dans cette clinique");
+		super("cette adresse a déjà un accès dans cet établissement");
 	}
 }

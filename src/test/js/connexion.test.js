@@ -163,7 +163,8 @@ describe('la connexion ne doit pas être un cul-de-sac', () => {
   });
 
   /**
-   * Le champ s'appelait « Clinique », sans un mot de plus. Le nom de
+   * Le champ s'appelait « Clinique », sans un mot de plus — il dit
+   * « Établissement » depuis que le produit sert deux métiers. Le nom de
    * l'établissement ? Son slug ? Une clinique qui vient de s'inscrire n'a
    * jamais lu la réponse, et le slug n'est pas devinable — il est dérivé du
    * nom, mais tronqué et parfois suffixé d'un chiffre en cas de collision.
@@ -172,7 +173,7 @@ describe('la connexion ne doit pas être un cul-de-sac', () => {
    * du slug que la clinique a sous les yeux : elle est imprimée et posée sur
    * son comptoir. Et ce n'est pas un secret — ce QR est public.
    */
-  it('dit ce que le champ « Clinique » attend', () => {
+  it('dit ce que le champ « Établissement » attend', () => {
     const source = sansCommentaires(lire(CONNEXION));
     assert.match(source, /aria-describedby="aide-slug"/,
       "le champ n'est pas relié à son aide");

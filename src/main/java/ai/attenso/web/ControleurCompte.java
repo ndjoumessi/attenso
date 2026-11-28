@@ -4,6 +4,7 @@ import ai.attenso.compte.ServiceCompte;
 import ai.attenso.motdepasse.EtatApresChangement;
 import ai.attenso.securite.JetonPersonnel;
 import ai.attenso.securite.PrincipalPersonnel;
+import ai.attenso.tenant.ServiceTenant;
 import ai.attenso.utilisateur.UtilisateurRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -52,18 +53,26 @@ public class ControleurCompte {
 
 	private final LimiteurDebit limiteur;
 
+	private final ServiceTenant cliniques;
+
 	public ControleurCompte(ServiceCompte comptes, UtilisateurRepository utilisateurs,
-			JetonPersonnel jetons, LimiteurDebit limiteur) {
+			JetonPersonnel jetons, LimiteurDebit limiteur, ServiceTenant cliniques) {
 		this.comptes = comptes;
 		this.utilisateurs = utilisateurs;
 		this.jetons = jetons;
 		this.limiteur = limiteur;
+		this.cliniques = cliniques;
 	}
 
+	/**
+	 * <p>Le métier vient du locataire du jeton et non d'un paramètre : c'est le
+	 * seul endroit où il ne peut pas être choisi par l'appelant.
+	 */
 	@GetMapping
 	public VueCompte compte(@AuthenticationPrincipal PrincipalPersonnel principal) {
+		String metier = cliniques.metierDe(principal.tenantId()).valeurBase();
 		return utilisateurs.findById(principal.utilisateurId())
-				.map(u -> new VueCompte(u.email(), u.role().name()))
+				.map(u -> new VueCompte(u.email(), u.role().name(), metier))
 				.orElseThrow(IdentifiantsRefuses::new);
 	}
 

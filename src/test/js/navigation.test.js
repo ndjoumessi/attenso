@@ -3,7 +3,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { GROUPES, VUES, vuePour } from '../../../front/src/accueil/navigation.js';
+import {
+  GROUPES, VUES, vuePour, vuesPour,
+} from '../../../front/src/accueil/navigation.js';
 
 const RACINE = resolve(import.meta.dirname, '../../..');
 
@@ -62,6 +64,32 @@ describe('le fragment désigne la vue', () => {
     for (const v of VUES.slice(1)) {
       assert.ok(GROUPES.includes(v.groupe), `groupe inconnu : ${v.groupe}`);
     }
+  });
+
+  /**
+   * Le carnet de santé reste vétérinaire — c'est un non-but assumé de la
+   * conception — donc un garagiste ne doit pas voir son entrée. Les routes
+   * serveur du carnet ne sont PAS supprimées : elles ne sont plus atteintes.
+   */
+  it('masque les carnets pour un garage, et seulement eux', () => {
+    const chezLeVeto = vuesPour('veterinaire').map((v) => v.cle);
+    const chezLeGaragiste = vuesPour('garage').map((v) => v.cle);
+    assert.deepEqual(chezLeVeto, VUES.map((v) => v.cle),
+      'le vétérinaire perd une entrée : il ne doit rien céder');
+    assert.ok(!chezLeGaragiste.includes('carnets'),
+      'le garage voit encore les carnets de santé');
+    assert.deepEqual(chezLeGaragiste, chezLeVeto.filter((c) => c !== 'carnets'),
+      'le garage perd autre chose que les carnets');
+  });
+
+  /**
+   * Le fragment est tapé à la main et survit à un marque-page : `#carnets`
+   * sur un garage doit retomber sur la file, pas rendre un écran qui parle
+   * d'animaux.
+   */
+  it('ne sert pas une vue masquée demandée par le fragment', () => {
+    assert.equal(vuePour('#carnets', 'garage'), 'file');
+    assert.equal(vuePour('#carnets', 'veterinaire'), 'carnets');
   });
 
   it('porte les huit entrées de la conception, dans son ordre', () => {

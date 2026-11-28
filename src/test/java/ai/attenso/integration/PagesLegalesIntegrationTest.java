@@ -110,7 +110,7 @@ class PagesLegalesIntegrationTest extends SocleIntegration {
 	void lAcceptationEstHorodatee() {
 		var reponse = inscriptions.inscrire(new DemandeInscription("Clinique Conforme",
 				"a@conforme.fr", "un-mot-de-passe-assez-long", Palier.COMPTOIR.name(),
-				false, true));
+				false, true, null));
 
 		assertThat(proprietaire.queryForObject(
 				"SELECT cgv_acceptees_le FROM tenant WHERE slug = ?",

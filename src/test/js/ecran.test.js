@@ -74,7 +74,10 @@ describe("l'écran ne met jamais un tiret en typographie d'affichage", () => {
    */
   it('fait mener la légende quand aucun numéro ne s\'affiche', () => {
     const source = sansCommentaires(lire(ECRAN));
-    assert.match(source, /legende\(vue\)/, 'la légende a disparu');
+    // `legende\(vue[,)]` : la légende prend désormais les phrases du métier en
+    // second argument. Épingler `legende(vue)` exactement aurait gardé une
+    // façon d'écrire au lieu de la propriété « la légende est rendue ».
+    assert.match(source, /legende\(vue[,)]/, 'la légende a disparu');
     assert.match(source, /aUnNumero\s*\?/,
       'la légende ne change pas de taille selon qu\'un numéro s\'affiche ou non');
   });

@@ -3,7 +3,8 @@ import { appel } from '../../../src/main/resources/static/app/attenso.js';
 import {
   AIDE, ANNEAU, CHAMP, ETIQUETTE, EchecDeChargement, Erreur, SECONDAIRE,
 } from '../composants/formulaire.jsx';
-import { entete } from './session.js';
+import { entete, motsDuTableau } from './session.js';
+import { le } from '../composants/lexique.js';
 import { Titre } from './Sections.jsx';
 
 // Les quatre verdicts du cahier des charges, à la lettre.
@@ -12,7 +13,7 @@ const ZONES = {
   INVALIDE: ['border-alerte bg-alerte-voile text-alerte',
     "Sous 30 % : le cahier des charges demande d'arrêter ou de revoir le parcours."],
   ZONE_GRISE: ['border-attention bg-attention-voile text-attention',
-    'Entre 30 et 50 % : zone grise, à décider avec la clinique.'],
+    'Entre 30 et 50 % : zone grise, à décider avec l\'établissement.'],
   VALIDE: ['border-accent bg-accent-voile text-accent-texte',
     'Au-dessus de 50 % : le parcours fonctionne.'],
 };
@@ -38,6 +39,7 @@ function Compteur({ libelle, valeur }) {
  * garde.
  */
 export function Mesure({ jeton, surErreur, titre = true }) {
+  const mots = motsDuTableau();
   const [mesure, setMesure] = useState(null);
   const [arrivants, setArrivants] = useState('');
   const [echec, setEchec] = useState(false);
@@ -102,7 +104,8 @@ export function Mesure({ jeton, surErreur, titre = true }) {
         </div>
       )}
       <p className={AIDE}>
-        Combien de personnes sont entrées dans la clinique aujourd'hui, ticket
+        Combien de personnes sont entrées dans {le(mots.etablissement)}
+        {' '}aujourd'hui, ticket
         ou pas. Le système compte celles qui prennent un ticket ; il ne voit pas
         celles qui franchissent la porte. Sans ce chiffre, le taux
         d'auto-enregistrement n'est pas calculable.

@@ -62,6 +62,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         vitrine: resolve(import.meta.dirname, 'app/vitrine.html'),
+        garage: resolve(import.meta.dirname, 'app/garage.html'),
         ecran: resolve(import.meta.dirname, 'app/ecran.html'),
         comptoir: resolve(import.meta.dirname, 'app/comptoir.html'),
         suivi: resolve(import.meta.dirname, 'app/suivi.html'),

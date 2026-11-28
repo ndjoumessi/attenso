@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BandeLegale } from './composants/chrome.jsx';
 import { appel } from '../../src/main/resources/static/app/attenso.js';
+import { MOTS_NEUTRES, le, lexique } from './composants/lexique.js';
 import {
   grouperParJour, heureCourte, jourLong,
 } from '../../src/main/resources/static/app/formats.js';
@@ -11,7 +12,11 @@ import {
 const slug = () => location.pathname.split('/').filter(Boolean)[1];
 
 export function Reservation() {
-  const [clinique, setClinique] = useState('');
+  const [etablissement, setEtablissement] = useState('');
+  // `null` au premier rendu : cette page est pré-rendue, elle ne lit aucune
+  // donnée avant sa première réponse.
+  const [metier, setMetier] = useState(null);
+  const mots = metier ? lexique(metier).mots : MOTS_NEUTRES;
   const [creneaux, setCreneaux] = useState(null);
   const [erreur, setErreur] = useState(null);
   const [choisi, setChoisi] = useState(null);
@@ -21,8 +26,9 @@ export function Reservation() {
 
   useEffect(() => {
     appel(`/t/${encodeURIComponent(slug())}/clinique`)
-      .then(({ nom }) => {
-        setClinique(nom);
+      .then(({ nom, metier: recu }) => {
+        setEtablissement(nom);
+        setMetier(recu);
         document.title = `${nom} — prendre rendez-vous`;
       })
       .catch(() => { /* la page reste utilisable sans le nom */ });
@@ -63,7 +69,7 @@ export function Reservation() {
 
   const entete = (
     <p className="min-h-5 text-sm font-semibold uppercase tracking-wide
-                  text-sur-fond-doux">{clinique}</p>
+                  text-sur-fond-doux">{etablissement}</p>
   );
 
   if (confirme) {
@@ -87,7 +93,8 @@ export function Reservation() {
           Voir ou annuler
         </a>
         <p className={AIDE}>
-          Gardez ce lien : il vous permet d'annuler sans appeler la clinique.
+          Gardez ce lien : il vous permet d'annuler sans appeler
+          {' '}{le(mots.etablissement)}.
         </p>
       </main>
     );
@@ -145,7 +152,7 @@ export function Reservation() {
       {creneaux?.length === 0 && !erreur && (
         <p className="mt-6 leading-relaxed text-sur-fond-doux">
           Aucun créneau n'est ouvert pour le moment. Vous pouvez venir sans
-          rendez-vous : la clinique fonctionne en flux libre.
+          rendez-vous : {le(mots.etablissement)} fonctionne en flux libre.
         </p>
       )}
 

@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { ACTIONS, CIBLES, CLASSES, DEPLACEMENTS, LIBELLES, OUVERTS, actionsPour,
+import { ACTIONS, CIBLES, CLASSES, DEPLACEMENTS, OUVERTS, actionsPour, libelles,
   avecEnAttente, deplacementsPour, doitOublierLeJournal, signature }
   from '../../main/resources/static/app/vue-file.js';
 import { GESTES, VUES } from '../../../front/src/accueil/navigation.js';
 
 const STATUT_JAVA = 'src/main/java/ai/attenso/ticket/Statut.java';
+import { lexique } from '../../../front/src/composants/lexique.js';
 
 const RACINE = resolve(import.meta.dirname, '../../..');
 
@@ -98,10 +99,24 @@ describe('le tableau de l\'accueil est un miroir fidèle du serveur', () => {
   });
 
   it('a un libellé et une classe pour chaque état du serveur', () => {
-    for (const statut of transitionsDuServeur().keys()) {
-      assert.ok(LIBELLES[statut], `libellé manquant pour ${statut}`);
-      assert.ok(statut in CLASSES, `classe manquante pour ${statut}`);
+    for (const metier of ['veterinaire', 'garage']) {
+      const etats = libelles(lexique(metier).phrases);
+      for (const statut of transitionsDuServeur().keys()) {
+        assert.ok(etats[statut], `libellé manquant pour ${statut} en ${metier}`);
+        assert.ok(statut in CLASSES, `classe manquante pour ${statut}`);
+      }
     }
+  });
+
+  /**
+   * Le badge de la prise en charge est le seul qui varie, et il varie : le
+   * tableau d'un garagiste ne doit pas annoncer « en consultation ».
+   */
+  it('nomme la prise en charge selon le métier', () => {
+    assert.equal(libelles(lexique('veterinaire').phrases).EN_CONSULTATION,
+      'en consultation');
+    assert.equal(libelles(lexique('garage').phrases).EN_CONSULTATION,
+      'en intervention');
   });
 
   it("ne fait jamais de « Parti » un bouton principal", () => {

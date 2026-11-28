@@ -69,7 +69,8 @@ public class ControleurEcran {
 					.map(LigneFile::numeroJour)
 					.toList();
 			return new VueEcran(clinique.nom(), appeles, prochains,
-					estimation.dureeMedianeMinutes(clinique.id()));
+					estimation.dureeMedianeMinutes(clinique.id()),
+					clinique.metier().valeurBase());
 		});
 	}
 
