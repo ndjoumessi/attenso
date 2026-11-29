@@ -8,6 +8,7 @@ import ai.attenso.priorite.MotifPriorite;
 import ai.attenso.tenant.ContexteTenant;
 import ai.attenso.securite.GenerateurReference;
 import ai.attenso.amorce.ProprietesAmorce;
+import ai.attenso.tenant.Metier;
 import ai.attenso.tenant.ServiceTenant;
 import ai.attenso.tenant.TenantRepository;
 import java.util.List;
@@ -86,7 +87,7 @@ class AmorceMotifsDemoIntegrationTest extends SocleIntegration {
 				(short) 1, (short) 2, (short) 3, (short) 4, (short) 5);
 		// Trois motifs propres en plus des défauts : une clinique urbaine n'a pas de
 		// bétaillère à sa porte.
-		assertThat(tous).hasSize(MotifDao.DEFAUTS.size() + 3);
+		assertThat(tous).hasSize(MotifDao.defauts(Metier.VETERINAIRE).size() + 3);
 	}
 
 	@Test
