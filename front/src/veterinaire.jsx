@@ -60,6 +60,15 @@ export const MOTS = {
   appel: 'Inscrire ma clinique',
 
   /** La capture de la file, telle que l'accueil de CE métier la verra. */
+  /**
+   * Ce que la figure annonce, avec le mot que CETTE page emploie pour le
+   * poste qui fait avancer la file. `ApercuFile` a une légende par défaut,
+   * et le composant partagé l'appelait sans en passer : les deux métiers
+   * héritaient donc d'« accueil », sur une page garage qui dit « comptoir »
+   * partout ailleurs.
+   */
+  legende: "L'écran que votre accueil aura sous les doigts.",
+
   figure: FIGURE_VETERINAIRE,
 
   /**
@@ -71,7 +80,7 @@ export const MOTS = {
 
   /** Le chiffre du problème, et ce qu'il compte. */
   cout: {
-    montant: '400 €',
+    montant: '400\u00a0€',
     phrase: 'perdus chaque mois pour deux clients par semaine qui repartent '
       + 'sans être vus.',
   },
@@ -119,7 +128,7 @@ export const MOTS = {
   tarifs: [
     { nom: 'Comptoir', prix: '69 €', volume: "Jusqu'à 300 visites par mois", avant: true },
     { nom: 'Clinique', prix: '149 €', volume: "Jusqu'à 800 visites par mois" },
-    { nom: 'Centre', prix: '239 €', volume: "Jusqu'à 1 500 visites par mois" },
+    { nom: 'Centre', prix: '239 €', volume: "Jusqu'à 1\u00a0500 visites par mois" },
   ],
 
   /** Ce que le volume ne mesure PAS, dit avec les métiers de la clinique. */

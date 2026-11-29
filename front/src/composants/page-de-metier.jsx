@@ -106,7 +106,7 @@ function Heros({ mots }) {
             aggraverait ce qu'on vient corriger. Le hub l'a repayé : deux
             figures intercalées y mettaient les portes à 865 px. */}
         <div className="mt-10 sm:mt-12">
-          <ApercuFile figure={mots.figure} />
+          <ApercuFile figure={mots.figure} legende={mots.legende} />
         </div>
       </Colonne>
     </section>

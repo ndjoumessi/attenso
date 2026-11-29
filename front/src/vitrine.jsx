@@ -155,8 +155,9 @@ export function Pied({ promesse, metier = null }) {
  * sinon `veterinaire.jsx`, qui importe ce chrome : un cycle entre deux
  * modules React, où l'un des deux reçoit `undefined` à l'évaluation et où
  * le pré-rendu échoue sur « Element type is invalid », à trois fichiers de
- * sa cause. Tant que `/` sert le contenu vétérinaire, c'est `prerender.mjs`
- * qui pointe les deux adresses vers le même composant.
+ * sa cause. Les deux vitrines de métier importent donc ce chrome, et jamais
+ * l'inverse — `prerender.mjs` pointant chaque adresse vers son propre
+ * composant depuis que `/` a cessé de servir le contenu vétérinaire.
  */
 
 /**

@@ -138,8 +138,6 @@ export function vitrineDuMetier(metier) {
   return METIERS.includes(metier) ? `/${metier}` : '/';
 }
 
-const CONNUS = METIERS;
-
 /**
  * Les mots et les phrases d'un métier.
  *
@@ -153,7 +151,7 @@ const CONNUS = METIERS;
  * @returns {{mots: object, phrases: object}}
  */
 export function lexique(metier) {
-  const choisi = CONNUS.includes(metier) ? metier : 'veterinaire';
+  const choisi = METIERS.includes(metier) ? metier : 'veterinaire';
   return { mots: MOTS[choisi], phrases: PHRASES[choisi] };
 }
 
