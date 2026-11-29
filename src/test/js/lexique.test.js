@@ -1,19 +1,70 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  MOTS_NEUTRES, le, lexique, un,
+  MOTS_NEUTRES, le, lexique, un, vitrineDuMetier,
 } from '../../../front/src/composants/lexique.js';
 
-const METIERS = ['veterinaire', 'garage'];
+/**
+ * Les métiers lus dans l'ÉNUMÉRÉ JAVA, qui en est la source de vérité.
+ *
+ * <p>Recopiés à la main, ils ne garantissaient rien : ajouter
+ * `Metier.TOILETTAGE` côté serveur compilait, passait les 773 tests, et le
+ * front servait silencieusement les mots du vétérinaire à un toiletteur. Le
+ * commentaire du lexique dit « miroir de l'énuméré Metier » ; c'est ce test
+ * qui le rend vrai.
+ *
+ * <p>La conception veut qu'un troisième métier soit « accueilli sans être
+ * prévu ». Il ne l'était pas : il était accueilli sans être REMARQUÉ.
+ */
+const METIER_JAVA = resolve(import.meta.dirname,
+  '../../main/java/ai/attenso/tenant/Metier.java');
+
+function metiersDeLEnumere() {
+  const source = readFileSync(METIER_JAVA, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
+  const corps = source.slice(source.indexOf('enum Metier'));
+  const constantes = corps.slice(0, corps.indexOf(';'))
+    .match(/\b[A-Z][A-Z_]+\b/g) ?? [];
+  assert.ok(constantes.length >= 2,
+    `l'énuméré Metier n'a pas été relu correctement : ${constantes}`);
+  return constantes.map((c) => c.toLowerCase());
+}
+
+const METIERS = metiersDeLEnumere();
 
 describe('le lexique', () => {
+  /**
+   * Chaque métier de l'énuméré a son PROPRE jeu de mots.
+   *
+   * <p>Dit ainsi et non « chaque clé est remplie », parce que le repli du
+   * lexique masquerait le trou : `lexique('toilettage')` rend les mots du
+   * vétérinaire, donc toutes les clés seraient remplies et la garde verte. Ce
+   * qu'il faut exiger, c'est que le métier soit RECONNU — c'est-à-dire qu'il
+   * ne retombe pas sur le repli.
+   */
+  it("chaque métier de l'énuméré a ses propres mots", () => {
+    const veterinaire = lexique('veterinaire');
+    for (const metier of METIERS) {
+      if (metier === 'veterinaire') continue;
+      assert.notDeepEqual(lexique(metier), veterinaire,
+        `« ${metier} » existe dans l'énuméré Metier mais pas dans le lexique : `
+        + 'il retombe sur les mots du vétérinaire, en silence');
+    }
+  });
+
   it('couvre les deux métiers pour chaque clé, sans trou', () => {
     for (const famille of ['mots', 'phrases']) {
       const cles = Object.keys(lexique('veterinaire')[famille]);
       assert.ok(cles.length > 0, `la famille ${famille} est vide`);
-      assert.deepEqual(Object.keys(lexique('garage')[famille]), cles,
-        `les deux métiers ne portent pas les mêmes clés dans ${famille}`);
+      for (const metier of METIERS) {
+        assert.deepEqual(Object.keys(lexique(metier)[famille]), cles,
+          `${metier} ne porte pas les mêmes clés que le vétérinaire `
+          + `dans ${famille}`);
+      }
       for (const metier of METIERS) {
         for (const cle of cles) {
           assert.ok(lexique(metier)[famille][cle], `${metier}.${famille}.${cle} est vide`);
@@ -92,3 +143,47 @@ describe("l'accord", () => {
     assert.equal(le({ nom: 'yaourt', genre: 'm' }), 'le yaourt');
   });
 });
+
+describe('la vitrine d\'un métier', () => {
+  /** Chaque métier connu a sa page, et c'est la liste qui le dit. */
+  it('mène à la page du métier quand il est connu', () => {
+    for (const metier of METIERS) {
+      assert.equal(vitrineDuMetier(metier), `/${metier}`);
+    }
+  });
+
+  /**
+   * Tout le reste retombe sur le hub, et la propriété gardée est la
+   * DESTINATION, pas la syntaxe.
+   *
+   * <p>La garde d'avant constatait la présence du jeton `METIERS.includes(`
+   * dans `inscription.jsx`, sans rien relier ce jeton au `href`. Mutation
+   * mesurée : une ligne AJOUTÉE au-dessus — le genre d'accident qu'une
+   * fusion produit —
+   *
+   * <pre>
+   *   if (metier) setRetourVitrine(`/${metier}`);
+   *   if (METIERS.includes(metier)) setRetourVitrine(`/${metier}`);
+   * </pre>
+   *
+   * laissait 435/435 vert avec la redirection ouverte entièrement rouverte.
+   * Il suffit d'UNE barre dans `?metier=` : `new URL('//ailleurs.example',
+   * 'https://attenso.fr/inscription')` rend `https://ailleurs.example/`.
+   *
+   * <p>D'où l'assertion sur l'origine résolue : aucune écriture du code ne
+   * peut la satisfaire en menant ailleurs.
+   */
+  it("retombe sur le hub pour tout le reste, et n'échappe jamais du site", () => {
+    const hostiles = ['//ailleurs.example', '///ailleurs.example',
+      'https://ailleurs.example', 'http:/ailleurs.example', '\\\\ailleurs.example',
+      '../admin', 'boulangerie', '', ' ', null, undefined, 'veterinaire/../..'];
+    for (const valeur of hostiles) {
+      const chemin = vitrineDuMetier(valeur);
+      assert.equal(chemin, '/', `vitrineDuMetier(${JSON.stringify(valeur)})`);
+      assert.equal(new URL(chemin, 'https://attenso.fr/inscription').origin,
+        'https://attenso.fr',
+        `${JSON.stringify(valeur)} fait sortir du site`);
+    }
+  });
+});
+

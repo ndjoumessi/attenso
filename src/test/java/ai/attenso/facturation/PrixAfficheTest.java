@@ -44,8 +44,17 @@ class PrixAfficheTest {
 	 * « Cabinet » et 400 visites au lieu de 300.
 	 */
 	private static final Map<Metier, Path> VITRINES = Map.of(
-			Metier.VETERINAIRE, Path.of("src/main/resources/static/app/vitrine.html"),
+			Metier.VETERINAIRE, Path.of("src/main/resources/static/app/veterinaire.html"),
 			Metier.GARAGE, Path.of("src/main/resources/static/app/garage.html"));
+
+	/**
+	 * La page d'accueil ne porte pas la grille — ce serait une troisième copie
+	 * à tenir alignée, dont le palier du milieu change de nom selon le métier.
+	 * Elle porte UN chiffre : le prix du palier le moins cher, pour que
+	 * personne n'ait à déclarer son métier avant d'avoir un ordre de grandeur.
+	 */
+	private static final Path ACCUEIL =
+			Path.of("src/main/resources/static/app/vitrine.html");
 
 	/**
 	 * Les espaces de groupement des milliers sont insécables ou fines selon qui
@@ -165,5 +174,47 @@ class PrixAfficheTest {
 			valeurs.add(Integer.parseInt(sansEspaces(trouve.group(1))));
 		}
 		return valeurs;
+	}
+
+	/**
+	 * Le CORPS de la page, sans son en-tête.
+	 *
+	 * <p>Lire le fichier entier ne garde rien : la balise
+	 * {@code <meta name="description">} a porté un temps « à partir de 69 € »,
+	 * et la garde restait verte pendant que le corps annonçait 49. Une
+	 * deuxième copie d'un chiffre, hors de vue, satisfaisait le test à la
+	 * place de celle qu'on lit. Mesuré par mutation.
+	 */
+	private static String corps(Path page) throws IOException {
+		String html = Files.readString(page, StandardCharsets.UTF_8);
+		int debut = html.indexOf("<body");
+		assertThat(debut).as("%s n'a pas de corps", page).isNotNegative();
+		return html.substring(debut);
+	}
+
+	@Test
+	@DisplayName("la page d'accueil annonce le prix du palier le moins cher")
+	void laPageDAccueilAnnonceLePrixDePlancher() throws IOException {
+		String page = corps(ACCUEIL);
+		Palier plancher = Arrays.stream(Palier.values())
+				.min((a, b) -> Integer.compare(a.prixCentimes(), b.prixCentimes()))
+				.orElseThrow();
+		assertThat(sansEspaces(page))
+				.as("la page d'accueil n'annonce pas « à partir de %d € »",
+						plancher.prixCentimes() / 100)
+				.contains(sansEspaces(plancher.prixCentimes() / 100 + " €"));
+
+		// Et pas la grille : les deux autres prix n'y sont pas. Les y voir
+		// signifierait une troisième copie de la grille, que rien ne tient
+		// alignée sur l'énuméré.
+		for (Palier autre : Palier.values()) {
+			if (autre == plancher) {
+				continue;
+			}
+			assertThat(sansEspaces(page))
+					.as("la page d'accueil annonce aussi le prix du palier %s : "
+							+ "c'est la grille, pas un ordre de grandeur", autre)
+					.doesNotContain(sansEspaces(autre.prixCentimes() / 100 + " €"));
+		}
 	}
 }

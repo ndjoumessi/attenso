@@ -153,6 +153,13 @@ class MotsVisiblesTest {
 		if (chaine.contains("{}") || chaine.startsWith("/") || chaine.contains("://")) {
 			return false;
 		}
+		// `forward:/app/veterinaire.html` est un nom de vue Spring, pas une
+		// phrase. Il commence par « forward: » et non par une barre, donc la
+		// règle ci-dessus ne le voyait pas — constaté en ajoutant la route de
+		// la page vétérinaire, dont le chemin contient le mot « vétérinaire ».
+		if (chaine.startsWith("forward:") || chaine.startsWith("redirect:")) {
+			return false;
+		}
 		// Un jeton nu, en minuscules et sans espace : une clé, pas une phrase.
 		return !chaine.matches("[a-z0-9_.\\-]+");
 	}

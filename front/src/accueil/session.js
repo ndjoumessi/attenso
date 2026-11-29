@@ -51,3 +51,6 @@ export const metierCourant = () => (typeof localStorage === 'undefined'
  * l'affiche, le mur — puisque le stockage n'existe pas à la construction.
  */
 export const motsDuTableau = () => lexique(metierCourant()).mots;
+
+/** Les phrases du métier, pour une page du tableau. Voir {@link motsDuTableau}. */
+export const phrasesDuTableau = () => lexique(metierCourant()).phrases;

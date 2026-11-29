@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { motsEnDur, sansBruit } from './aide/mots-en-dur.js';
+import { lexique } from '../../../front/src/composants/lexique.js';
 
 const RACINE = resolve(import.meta.dirname, '../../..');
 const lire = (chemin) => readFileSync(resolve(RACINE, chemin), 'utf8');
@@ -163,8 +164,8 @@ describe('la vitrine garage', () => {
    */
   it('mènent chacune à l\'autre, et depuis le héros', () => {
     const ponts = [
-      ['front/src/vitrine.jsx', '/garage', 'garagiste'],
-      [PAGE, '/', 'vétérinaire'],
+      ['front/src/veterinaire.jsx', '/garage', 'garagiste'],
+      [PAGE, '/veterinaire', 'vétérinaire'],
     ];
     for (const [chemin, cible, qui] of ponts) {
       const source = sansBruit(lire(chemin));
@@ -188,5 +189,31 @@ describe('la vitrine garage', () => {
       'la vitrine garage a sa propre version du pont');
     assert.match(lire('front/src/vitrine.jsx'), /export function AutreMetier/,
       'le pont n\'est plus partagé entre les deux pages');
+  });
+
+  /**
+   * La figure de la vitrine doit montrer le PRODUIT, pas une variante.
+   *
+   * <p>Trouvé en ouvrant le tableau d'un garage pour de vrai : la vitrine
+   * promettait une tuile « Au comptoir » et le produit affichait « En
+   * salle », écrit en dur pour les deux métiers. Un garagiste n'a pas de
+   * salle, et surtout notre propre page de vente ne montrait pas notre
+   * propre écran.
+   *
+   * <p>La garde relie les deux SOURCES plutôt que d'épingler le mot : c'est
+   * leur accord qui est la propriété, comme pour le libellé du champ de
+   * connexion cité par la page d'inscription.
+   */
+  it('dessine la tuile que le produit affiche vraiment', () => {
+    const bloc = figure('FIGURE_GARAGE');
+    const premiere = bloc.match(/tuiles:\s*\[\s*\['([^']+)'/);
+    assert.ok(premiere, 'la première tuile de la figure garage est illisible');
+    assert.equal(premiere[1], lexique('garage').phrases.compteurPresents,
+      'la vitrine garage annonce une tuile que le tableau n\'affiche pas');
+
+    const vet = figure('FIGURE_VETERINAIRE').match(/tuiles:\s*\[\s*\['([^']+)'/);
+    assert.ok(vet, 'la première tuile de la figure vétérinaire est illisible');
+    assert.equal(vet[1], lexique('veterinaire').phrases.compteurPresents,
+      'la vitrine vétérinaire annonce une tuile que le tableau n\'affiche pas');
   });
 });

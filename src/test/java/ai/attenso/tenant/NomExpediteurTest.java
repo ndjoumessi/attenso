@@ -105,4 +105,43 @@ class NomExpediteurTest {
 					.isEqualTo("Pico");
 		}
 	}
+
+	/**
+	 * Le miroir : chaque métier de l'énuméré raye au moins son propre nom.
+	 *
+	 * <p>`ENSEIGNE` est une table indexée par métier, et rien ne garantissait
+	 * qu'elle les couvre tous. Un métier ajouté sans entrée faisait un
+	 * NullPointerException au DÉMARRAGE, dans `ControleExpediteurs`, pour tous
+	 * les locataires — et aucun test ne l'aurait vu, puisque tous les tests
+	 * existants nommaient leurs deux métiers à la main.
+	 *
+	 * <p>La propriété est écrite sur l'énuméré et non sur une liste recopiée :
+	 * c'est ce qui la rend vraie du troisième métier, qui n'existe pas encore.
+	 */
+	@Test
+	@DisplayName("chaque métier de l'énuméré raye son propre nom d'enseigne")
+	void chaqueMetierRayeSonPropreNom() {
+		for (Metier metier : Metier.values()) {
+			String enseigne = metier.valeurBase() + " Pico";
+			assertThat(NomExpediteur.proposerDepuis(enseigne, metier))
+					.as("« %s » en %s : le métier ne raye pas son propre nom, "
+							+ "donc il n'a pas d'entrée dans ENSEIGNE", enseigne, metier)
+					.isEqualTo("Pico");
+		}
+	}
+
+	/**
+	 * Et la ceinture : même sans entrée, la proposition ne doit pas exploser.
+	 * Un nom d'expéditeur mal rayé est un désagrément ; une application qui ne
+	 * démarre plus arrête la file de tout le monde.
+	 */
+	@Test
+	@DisplayName("une proposition ne lève jamais, quel que soit le métier")
+	void unePropositionNeLeveJamais() {
+		for (Metier metier : Metier.values()) {
+			assertThat(NomExpediteur.proposerDepuis("Pradines et Fils", metier))
+					.as("la proposition a levé en %s", metier)
+					.isNotNull();
+		}
+	}
 }

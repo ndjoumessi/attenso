@@ -90,8 +90,22 @@ public final class NomExpediteur {
 					"auto", "autos", "automobile", "automobiles", "atelier", "centre",
 					"mecanique"));
 
+	/**
+	 * {@code getOrDefault} et non {@code get} : une ceinture, pas une excuse.
+	 *
+	 * <p>Un métier ajouté à l'énuméré sans entrée ici faisait un
+	 * {@link NullPointerException} — pas dans un coin du produit, mais au
+	 * DÉMARRAGE, dans {@code ControleExpediteurs}, pour tous les locataires à
+	 * la fois. Une liste de mots manquante dégrade une proposition de nom
+	 * d'expéditeur ; une application qui ne démarre plus arrête la file de
+	 * tout le monde. Les deux n'ont pas le même prix.
+	 *
+	 * <p>Le défaut vide n'est pas pour autant une permission : un test exige
+	 * que chaque métier raye au moins son propre nom.
+	 */
 	private static boolean estGenerique(String mot, Metier metier) {
 		String minuscule = mot.toLowerCase(Locale.ROOT);
-		return COMMUNS.contains(minuscule) || ENSEIGNE.get(metier).contains(minuscule);
+		return COMMUNS.contains(minuscule)
+				|| ENSEIGNE.getOrDefault(metier, Set.of()).contains(minuscule);
 	}
 }

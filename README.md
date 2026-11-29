@@ -50,7 +50,9 @@ Puis :
 
 | Écran | URL | Qui |
 | --- | --- | --- |
-| Vitrine publique | `/` | le gérant, avant de signer |
+| Accueil, les deux métiers | `/` | qui arrive sans savoir ce qu'on vend |
+| Vitrine vétérinaire | `/veterinaire` | le gérant d'une clinique, avant de signer |
+| Vitrine garage | `/garage` | le gérant d'un atelier, avant de signer |
 | Tableau de l'accueil | `/accueil` | l'ASV, sur tablette |
 | QR du comptoir | `/t/cerisiers` | le client, à l'arrivée |
 | Suivi du client | `/s/{reference}` | le client, par SMS |

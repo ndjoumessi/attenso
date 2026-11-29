@@ -4,7 +4,22 @@
 # Un seul rôle propriétaire rendrait les politiques RLS inertes (§2 de la spec).
 services:
   db:
-    image: postgres:16-alpine
+    # 18, comme les tests (SocleIntegration) et comme la production (18.7).
+    # Était en 16 : le produit criait au démarrage de chaque poste de
+    # développement — « POSTGRESQL 16.15 ALORS QUE LES TESTS TOURNENT SUR LA
+    # MAJEURE 18 » — et il avait raison. Les migrations et le cloisonnement
+    # par row level security se développaient contre un moteur que personne
+    # n'exécute ailleurs. `compose.deploiement.yaml` était déjà en 18 : seul
+    # le poste de développement était resté en arrière.
+    #
+    # EN CHANGEANT DE MAJEURE, LE VOLUME EXISTANT DEVIENT ILLISIBLE. Postgres
+    # refuse de démarrer sur un répertoire de données écrit par une majeure
+    # différente, et le conteneur redémarrera en boucle. Pour repartir :
+    #   docker compose down -v && docker compose up -d
+    # `-v` DÉTRUIT la base locale — cliniques, tickets, comptes. C'est sans
+    # conséquence pour une base de développement, qui se resème par
+    # l'amorçage ; ça ne l'est pas si on a mis des données qu'on veut garder.
+    image: postgres:18-alpine
     container_name: attenso-db
     environment:
       POSTGRES_DB: attenso

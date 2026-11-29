@@ -44,9 +44,14 @@ const EXEMPTES = {
   'front/src/composants/lexique.js':
     "c'est le lexique : les mots des deux métiers y vivent, c'est son objet",
   'front/src/vitrine.jsx':
-    'la vitrine vétérinaire NOMME son monde — une vitrine qui ne nomme '
-    + "personne ne convainc aucun des deux métiers, c'est un anti-but de la "
-    + 'conception',
+    "la page d'accueil nomme les DEUX métiers, et c'est son objet : elle "
+    + 'montre que le logiciel parle celui de son client, et ouvre une porte '
+    + 'vers chacun. `hub.test.js` vérifie qu\'elle les nomme tous les deux, '
+    + "et seulement ceux de l'énuméré",
+  'front/src/veterinaire.jsx':
+    'la vitrine vétérinaire NOMME son monde, comme celle du garage : une '
+    + "vitrine qui ne nomme personne ne convainc personne. C'est le contenu "
+    + "qui vivait à la racine, déménagé le jour où `/` est devenue le hub",
   'front/src/garage.jsx':
     'la vitrine garage NOMME son monde, pour la même raison que la '
     + 'vétérinaire : une vitrine qui ne nomme personne ne convainc aucun des '
@@ -76,6 +81,7 @@ const EXEMPTES = {
  */
 const ENTREES_EXEMPTES = {
   'front/app/vitrine.html': 'la vitrine vétérinaire nomme son monde',
+  'front/app/veterinaire.html': 'sa coquille, qui porte le même titre',
   'front/app/garage.html': 'la vitrine garage nomme le sien',
 };
 

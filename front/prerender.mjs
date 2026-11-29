@@ -23,6 +23,7 @@ const ici = import.meta.dirname;
 // sien et rejetterait l'hydratation.
 const PAGES = [
   { nom: 'vitrine', composant: 'Vitrine', source: 'src/vitrine.jsx', hydrate: false },
+  { nom: 'veterinaire', composant: 'Veterinaire', source: 'src/veterinaire.jsx', hydrate: false },
   // `hydrate: false` comme la vitrine vétérinaire : rien d'interactif, donc
   // aucun JavaScript chargé. Elle ne lit aucune donnée — c'est ce qui rend le
   // pré-rendu suffisant, et ce qu'un test vérifie.

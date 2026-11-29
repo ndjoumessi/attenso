@@ -50,7 +50,10 @@ describe("la page d'inscription", () => {
   it("offre une sortie vers le site et vers la connexion", () => {
     const source = sansCommentaires(lire(INSCRIPTION));
     // Le retour vient de la coquille partagée, qui porte la cible tactile.
-    assert.match(source, /<Retour\s*\/>/, 'pas de retour au site');
+    // `<Retour …/>` et non la balise nue : la sortie porte désormais une
+    // destination, qui suit le métier d'où l'on vient. La propriété gardée
+    // est « la page a une sortie », pas la liste de ses attributs.
+    assert.match(source, /<Retour\b[^>]*\/>/, 'pas de retour au site');
     assert.ok(source.includes('href="/connexion"'), 'pas de lien « déjà un compte »');
   });
 
@@ -151,5 +154,51 @@ describe("la page d'inscription", () => {
     const vitrine = sansCommentaires(lire('front/src/garage.jsx'));
     assert.match(vitrine, /\/inscription\?metier=garage/,
       "la vitrine garage ne transmet pas son métier à l'inscription");
+  });
+
+  /**
+   * Le retour ramène à la vitrine d'où l'on vient, pas à la page d'accueil.
+   *
+   * <p>Depuis que `/` est un hub, un garagiste qui fait `/garage` →
+   * `/inscription?metier=garage` → « ← Attenso » atterrissait sur du
+   * générique et **perdait son métier**. S'il revenait s'inscrire, il créait
+   * un locataire vétérinaire sans le savoir. Ce n'est pas une gêne de
+   * navigation, c'est un mauvais compte en base.
+   */
+  it('ramène à la vitrine du métier, pas au hub', () => {
+    const source = sansCommentaires(lire(INSCRIPTION));
+    assert.match(source, /<Retour href=\{retourVitrine\}/,
+      'le retour de l\'inscription est figé : il ramène au hub');
+    assert.match(source, /const \[retourVitrine, setRetourVitrine\] = useState\('\/'\)/,
+      'le retour ne part pas du hub avant de connaître le métier — la page '
+      + 'est pré-rendue, elle ne peut rien lire au premier rendu');
+  });
+
+  /**
+   * Et il ne peut mener qu'à une vitrine CONNUE — par UN seul chemin.
+   *
+   * <p>Le comportement est gardé dans `lexique.test.js`, qui appelle
+   * `vitrineDuMetier` et vérifie l'origine résolue. Ce qui reste à garder
+   * ici, c'est que cette page n'ait pas d'AUTRE façon d'écrire sa
+   * destination.
+   *
+   * <p>La garde d'avant exigeait `METIERS.includes(` quelque part dans le
+   * fichier, sans rien relier ce jeton au `href`. Mutation mesurée : une
+   * ligne ajoutée AU-DESSUS — `if (metier) setRetourVitrine(`/${metier}`)`,
+   * le genre d'accident qu'une fusion produit — rouvrait la redirection
+   * ouverte en laissant 435/435 vert. D'où le comptage : un seul
+   * `setRetourVitrine(`, et son argument vient du lexique.
+   */
+  it("n'a qu'une seule façon d'écrire son retour", () => {
+    const source = sansCommentaires(lire(INSCRIPTION));
+    const poses = [...source.matchAll(/setRetourVitrine\(([^)]*)/g)];
+    assert.equal(poses.length, 1,
+      `${poses.length} écritures de la destination de retour `
+      + `(${poses.map((m) => m[1].trim()).join(' | ')}) : une seule doit `
+      + 'exister, sinon la dernière gagne et le contrôle devient un décor');
+    assert.match(poses[0][1], /^vitrineDuMetier\(/,
+      `la destination de retour est écrite « ${poses[0][1].trim()} » au lieu `
+      + "de venir de `vitrineDuMetier` : redirection ouverte sur notre "
+      + "propre page d'inscription, offerte à qui sait écrire une URL");
   });
 });

@@ -58,11 +58,18 @@ const PHRASES = {
     suiviEnCours: 'Vous êtes en consultation.',
     ecranEnCours: 'consultation en cours',
     fileEnCours: 'en consultation',
+    compteurPresents: 'En salle',
   },
   garage: {
     suiviEnCours: 'Votre véhicule est en intervention.',
     ecranEnCours: 'intervention en cours',
     fileEnCours: 'en intervention',
+    // « En salle » chez un garagiste ne veut rien dire : ses clients
+    // attendent au comptoir ou dehors, pas dans une salle. Trouvé en ouvrant
+    // le tableau d'un garage pour de vrai — aucune garde ne lisait ce
+    // libellé, et notre propre vitrine garage promettait déjà « Au comptoir »
+    // dans sa figure.
+    compteurPresents: 'Au comptoir',
   },
 };
 
@@ -83,8 +90,37 @@ export const MOTS_NEUTRES = {
   etablissement: mot('établissement', 'm'),
 };
 
-/** Les métiers que le serveur peut rendre. Miroir de l'énuméré `Metier`. */
-const CONNUS = Object.keys(MOTS);
+/**
+ * Les métiers que le serveur peut rendre. Miroir de l'énuméré `Metier`, et
+ * `lexique.test.js` le vérifie contre `Metier.java`.
+ *
+ * <p>Exporté parce qu'il sert aussi de LISTE BLANCHE : l'inscription bâtit
+ * un lien de retour à partir du métier lu dans l'URL, et une valeur non
+ * vérifiée y ferait une redirection ouverte.
+ */
+export const METIERS = Object.keys(MOTS);
+
+/**
+ * La vitrine où renvoyer quelqu'un venu avec ce métier, le hub par défaut.
+ *
+ * <p>Elle existe pour que la propriété soit TESTABLE. Le contrôle vivait en
+ * ligne dans `inscription.jsx` — `if (METIERS.includes(metier))` — et la
+ * garde correspondante ne constatait que la présence de ce jeton dans le
+ * fichier, sans rien le relier au `href`. Mutation mesurée : une ligne
+ * ajoutée au-dessus (`if (metier) setRetourVitrine(...)`) rouvrait la
+ * redirection ouverte en laissant la suite verte à 435/435.
+ *
+ * <p>Ici, le test peut l'appeler : il vérifie la DESTINATION résolue, pas
+ * une façon d'écrire. Une seule barre suffisait à sortir du site —
+ * `new URL('//ailleurs.example', 'https://attenso.fr/inscription')` rend
+ * `https://ailleurs.example/` — et `metierDeLaVitrine()` rend la valeur
+ * brute de `URLSearchParams`.
+ */
+export function vitrineDuMetier(metier) {
+  return METIERS.includes(metier) ? `/${metier}` : '/';
+}
+
+const CONNUS = METIERS;
 
 /**
  * Les mots et les phrases d'un métier.
