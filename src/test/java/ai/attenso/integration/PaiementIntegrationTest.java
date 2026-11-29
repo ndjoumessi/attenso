@@ -300,6 +300,70 @@ class PaiementIntegrationTest extends SocleIntegration {
 		assertThat(statut(tenantId)).isEqualTo("ACTIF");
 	}
 
+	/**
+	 * Une charge que le SDK ne sait pas relire ne doit PAS être consommée.
+	 *
+	 * <p>Trouvé en production simulée, le 2026-11-30, et invisible pour tous
+	 * les autres cas de ce fichier : ils fabriquent leurs événements avec
+	 * {@code Stripe.API_VERSION}, donc toujours lisibles. Un vrai compte sur
+	 * une version d'API plus ancienne envoie des charges que le SDK rend
+	 * vides.
+	 *
+	 * <p>Ce qui se passait alors : {@code traiter()} réservait l'identifiant,
+	 * la lecture échouait, la méthode rendait {@code false} sans lever, donc
+	 * la transaction était VALIDÉE et la réservation restait. Le contrôleur
+	 * répondait 200, Stripe ne rejouait jamais, et un rejeu manuel était
+	 * refusé par notre propre table. Un client payait, sa clinique n'ouvrait
+	 * pas, pour une ligne d'ERREUR dans un journal.
+	 *
+	 * <p>La troisième assertion est celle qui compte : le MÊME identifiant,
+	 * rejoué une fois la charge lisible, doit encore pouvoir ouvrir la
+	 * clinique.
+	 */
+	@Test
+	@DisplayName("une charge illisible n'est pas consommée : elle reste rejouable")
+	void uneChargeIllisibleResteRejouable() throws Exception {
+		ReponseInscription reponse = inscrire("Clinique de la Version");
+		UUID tenantId = tenantDe(reponse.slug());
+		String illisible = evenementDUneAutreVersion("evt_version",
+				"checkout.session.completed", session(tenantId, "sub_version"));
+
+		envoyer(illisible, signer(illisible)).andExpect(status().is5xxServerError());
+
+		assertThat(proprietaire.queryForObject(
+				"SELECT count(*) FROM paiement_evenement WHERE id = 'evt_version'",
+				Integer.class))
+				.as("l'identifiant a été consommé par une charge qu'on n'a pas su "
+						+ "lire : plus aucun rejeu ne pourra ouvrir cette clinique")
+				.isZero();
+		assertThat(actif(tenantId)).isFalse();
+
+		String lisible = evenement("evt_version", "checkout.session.completed",
+				session(tenantId, "sub_version"));
+		envoyer(lisible);
+
+		assertThat(actif(tenantId))
+				.as("le rejeu du même événement, une fois la version alignée, "
+						+ "doit ouvrir la clinique")
+				.isTrue();
+	}
+
+	/**
+	 * Un événement dans une version d'API que ce SDK ne sait pas relire.
+	 *
+	 * <p>La version est épinglée en dur, et c'est volontaire : elle doit
+	 * rester différente de {@code Stripe.API_VERSION} quoi qu'il arrive au
+	 * SDK. La dériver de la version courante ferait un test qui cesse de
+	 * mesurer le jour où la dérivation tombe juste.
+	 */
+	private static String evenementDUneAutreVersion(String id, String type,
+			String objet) {
+		return """
+				{"id":"%s","object":"event","type":"%s","api_version":"2015-02-18",
+				 "data":{"object":%s}}
+				""".formatted(id, type, objet);
+	}
+
 	@Test
 	@DisplayName("un impayé marque l'abonnement mais ne ferme PAS la clinique")
 	void unImpayeNeFermeRien() throws Exception {

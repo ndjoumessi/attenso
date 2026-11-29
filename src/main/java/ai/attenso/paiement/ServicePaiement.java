@@ -212,6 +212,10 @@ public class ServicePaiement {
 	private boolean illisible(Event evenement) {
 		JOURNAL.error("charge illisible pour l'événement {} ({}) — vérifier la version "
 				+ "d'API du compte Stripe", evenement.getId(), evenement.getType());
-		return false;
+		// LEVER, et surtout pas rendre « false » : c'est la levée qui annule la
+		// transaction, donc qui défait la réservation d'identifiant posée en
+		// tête de « traiter ». Voir ChargeIllisible pour ce que coûtait le
+		// « false ».
+		throw new ChargeIllisible("charge illisible pour " + evenement.getId());
 	}
 }
