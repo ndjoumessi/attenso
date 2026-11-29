@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  MOTS_NEUTRES, le, lexique, un, vitrineDuMetier,
+  MOTS_NEUTRES, avecMetier, le, lexique, un, vitrineDuMetier,
 } from '../../../front/src/composants/lexique.js';
 
 /**
@@ -186,4 +186,67 @@ describe('la vitrine d\'un métier', () => {
     }
   });
 });
+
+describe("le métier qui voyage dans un lien", () => {
+  /**
+   * Il voyage pour qu'une page publique sache d'où l'on vient.
+   *
+   * <p>Le défaut : un garagiste sur `/garage` clique « Se connecter », puis
+   * « ← Attenso », et atterrit sur le hub. Il a perdu son monde en deux clics,
+   * sur le chemin le plus emprunté d'une page de vente. Les pages de
+   * destination — la connexion et les trois pages légales — sont les mêmes
+   * pour les deux métiers : rien dans la page ne peut dire d'où l'on venait,
+   * donc le lien doit le porter.
+   */
+  it("ajoute le métier à un lien quand il est connu", () => {
+    for (const metier of METIERS) {
+      assert.equal(avecMetier('/connexion', metier), `/connexion?metier=${metier}`);
+      assert.equal(avecMetier('/cgv', metier), `/cgv?metier=${metier}`);
+    }
+  });
+
+  /**
+   * Et il ne voyage PAS quand il n'est pas connu — même liste blanche que
+   * `vitrineDuMetier`, pour la même raison : la valeur vient d'une URL et ne
+   * doit pas se retrouver recopiée dans une autre.
+   */
+  it("laisse le lien intact pour tout le reste", () => {
+    const hostiles = ['boulangerie', '', ' ', null, undefined,
+      'garage&redirect=//ailleurs.example', '../admin', '//ailleurs.example'];
+    for (const valeur of hostiles) {
+      assert.equal(avecMetier('/connexion', valeur), '/connexion',
+        `avecMetier('/connexion', ${JSON.stringify(valeur)})`);
+    }
+  });
+
+  /**
+   * Le lien reste DANS le site, quelle que soit l'entrée : l'assertion porte
+   * sur l'origine résolue, comme pour `vitrineDuMetier`. C'est la propriété
+   * qu'aucune façon d'écrire le code ne peut satisfaire en menant ailleurs.
+   */
+  it("n'échappe jamais du site", () => {
+    for (const valeur of ['veterinaire', 'garage', '//ailleurs.example', null]) {
+      const lien = avecMetier('/connexion', valeur);
+      assert.equal(new URL(lien, 'https://attenso.fr/garage').origin,
+        'https://attenso.fr', `${JSON.stringify(valeur)} fait sortir du site`);
+    }
+  });
+
+  /**
+   * L'aller et le retour se répondent : ce que `avecMetier` écrit dans le
+   * lien, `vitrineDuMetier` doit savoir le relire. Deux fonctions que rien ne
+   * relierait pourraient diverger sur le nom du paramètre, et le retour
+   * retomberait silencieusement sur le hub — le défaut d'origine, revenu par
+   * une autre porte.
+   */
+  it('écrit un métier que le retour sait relire', () => {
+    for (const metier of METIERS) {
+      const lien = avecMetier('/connexion', metier);
+      const lu = new URL(lien, 'https://attenso.fr').searchParams.get('metier');
+      assert.equal(vitrineDuMetier(lu), `/${metier}`,
+        `le retour ne sait pas relire « ${lien} »`);
+    }
+  });
+});
+
 

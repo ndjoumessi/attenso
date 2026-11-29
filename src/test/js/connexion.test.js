@@ -116,7 +116,15 @@ describe('la connexion ne doit pas être un cul-de-sac', () => {
     // donc que la page EMPLOIE la coquille ; que la coquille mène bien aux
     // trois pages, et avec de vraies cibles, est tenu une fois pour toutes
     // par `chrome.test.js`.
-    assert.match(source, /<Retour\s*\/>/, 'le retour au site manque');
+    // `<Retour` et non `<Retour />` : la balise porte désormais une
+    // destination. Épinglée sans attribut, la garde demandait une FAÇON
+    // D'ÉCRIRE et rougissait sur le jour où le retour a cessé de déposer tout
+    // le monde sur le hub. La propriété est qu'il y ait une sortie, et que sa
+    // destination vienne du métier d'où l'on vient.
+    assert.match(source, /<Retour\b/, 'le retour au site manque');
+    assert.match(source, /<Retour\s+href=\{vitrineDuMetier\(/,
+      'le retour ne dépend plus du métier : il déposerait tout le monde sur le '
+      + "hub, et un garagiste y perdrait son monde en deux clics");
     assert.match(source, /<BandeLegale\s*\/>/, 'la bande légale manque');
     // Le chemin vers l'inscription, lui, appartient à cette page seule.
     assert.ok(source.includes('"/inscription"') || source.includes("'/inscription'"),

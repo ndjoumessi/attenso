@@ -54,7 +54,16 @@ const ORIGINE = 'https://attenso.test';
 // Mesuré après construction : le chunk pèse 969 o, la plus petite pièce de la
 // coquille, et il porte le vocabulaire des DEUX métiers — l'alternative aurait
 // été de le recopier dans cinq paquets. Une requête de plus à l'installation.
-const FICHIERS_DE_LA_COQUILLE = 19;
+// 19 → 18 le 2026-11-29 : le mouvement INVERSE, et c'est une bonne nouvelle.
+// `lexique.js` est désormais importé par `chrome.jsx` — pour qu'un lien du
+// chrome puisse emporter le métier — et `chrome.jsx` est importé par presque
+// toutes les pages. Vite a donc cessé de l'extraire en chunk et l'a fusionné
+// dans le morceau partagé : une requête de MOINS à l'installation.
+// Conditions vérifiées, parce que « fusionné » et « recopié dans chaque
+// paquet » ne sont pas la même nouvelle : le marqueur `etablissement:` du
+// lexique n'apparaît que dans UN seul paquet construit, `jsx-runtime-*.js`.
+// Recopié, il aurait été dans six. Aucune entrée Vite retirée.
+const FICHIERS_DE_LA_COQUILLE = 18;
 
 /** Une réponse factice, assez pour distinguer d'où elle vient. */
 function reponse(provenance, chemin) {
