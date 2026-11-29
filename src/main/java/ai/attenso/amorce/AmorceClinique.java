@@ -6,6 +6,7 @@ import ai.attenso.carnet.CarnetDao;
 import ai.attenso.tenant.ContexteTenant;
 import ai.attenso.tenant.NomExpediteur;
 import ai.attenso.priorite.MotifDao;
+import ai.attenso.tenant.Metier;
 import ai.attenso.securite.GenerateurReference;
 import ai.attenso.tenant.TenantRepository;
 import ai.attenso.ticket.Origine;
@@ -94,7 +95,8 @@ public class AmorceClinique implements ApplicationRunner {
 	 * rang : une clinique qui les voit seuls ne perçoit ni que la priorité est
 	 * graduée, ni qu'elle peut écrire ses propres motifs. Ceux-ci parlent de
 	 * l'animal, avec des rangs étagés. Ils restent ici et non dans
-	 * {@code MotifDao.DEFAUTS} : ils ne conviennent pas à toutes les cliniques,
+	 * {@code MotifDao.PAR_METIER} : ils ne conviennent pas à toutes les
+	 * cliniques,
 	 * et changer les défauts changerait le produit pour tous.
 	 *
 	 * <p>Pas de garde propre : on n'arrive ici que par la création de la
@@ -110,7 +112,7 @@ public class AmorceClinique implements ApplicationRunner {
 		// « Contrôle post-opératoire » en dessous des défauts : c'est du confort,
 		// pas une dégradation, il passe devant la file normale sans doubler personne
 		// de plus pressé.
-		short ordre = (short) (MotifDao.DEFAUTS.size() + 1);
+		short ordre = (short) (MotifDao.defauts(Metier.VETERINAIRE).size() + 1);
 		motifs.ajouter(tenantId, "Animal potentiellement contagieux", (short) 8, ordre++);
 		motifs.ajouter(tenantId, MOTIF_CHAT_EN_CAISSE, RANG_CHAT_EN_CAISSE, ordre++);
 		motifs.ajouter(tenantId, "Contrôle post-opératoire court", (short) 3, ordre);
@@ -281,7 +283,8 @@ public class AmorceClinique implements ApplicationRunner {
 						MOTIF_CHAT_EN_CAISSE, ilYa.apply(13), ilYa.apply(1),
 						ilYa.apply(1).plus(delaiGrace(tenantId)), null, null),
 				new TicketDemo(Statut.PREVENU, Origine.ACCUEIL, Priorite.PRIORITAIRE,
-						MotifDao.DEFAUTS.get(0), ilYa.apply(11), null, null, null, null),
+						MotifDao.defauts(Metier.VETERINAIRE).get(0), ilYa.apply(11),
+						null, null, null, null),
 				enFile(Statut.EN_ATTENTE, Origine.COMPTOIR, ilYa.apply(6)));
 		poserLesTickets(tenantId, jour, file);
 	}
@@ -463,7 +466,7 @@ public class AmorceClinique implements ApplicationRunner {
 					.formatted(expediteur, NomExpediteur.proposerDepuis(proprietes.nom(),
 							// La clinique semée est le métier pilote : l'amorce
 							// n'installe pas de garage.
-							ai.attenso.tenant.Metier.VETERINAIRE)));
+							Metier.VETERINAIRE)));
 		}
 
 		UUID tenantId = UUID.randomUUID();
@@ -489,9 +492,11 @@ public class AmorceClinique implements ApplicationRunner {
 				""", UUID.randomUUID(), tenantId, proprietes.email().trim().toLowerCase(),
 				motsDePasse.encode(proprietes.motDePasse()), Role.GERANT.name()));
 
-		// Les deux motifs de priorité du cahier des charges (EF-407). La
-		// clinique les renomme, les désactive ou en ajoute ensuite.
-		ContexteTenant.executer(tenantId, () -> motifs.poserLesDefauts(tenantId));
+		// Les motifs de priorité du cahier des charges (EF-407), dans la version
+		// du métier installé. La clinique les renomme, les désactive ou en
+		// ajoute ensuite.
+		ContexteTenant.executer(tenantId,
+				() -> motifs.poserLesDefauts(tenantId, Metier.VETERINAIRE));
 
 		// La démonstration (file, rendez-vous, carnets, mesure et motifs inventés)
 		// n'est posée que sur demande expresse : « active » ne suffit pas, c'est

@@ -207,4 +207,40 @@ describe('les pages de métier', () => {
       + "contrastée partagent un seul fond — c'est la platitude que la "
       + 'conception nomme comme première cause du « ça ne fait pas sérieux »');
   });
+
+  /**
+   * Le chiffre du problème n'est pas transposé d'un métier à l'autre.
+   *
+   * <p>Il l'était : la vitrine garage affichait les 400 € de la clinique,
+   * recopiés tels quels. Or les deux pages font le même calcul — panier moyen
+   * × deux clients par semaine × 4,33 semaines — et un ordre de réparation
+   * n'est pas une consultation. La page de vente du garagiste sous-estimait
+   * sa perte d'un facteur cinq, c'est-à-dire vendait moins bien qu'elle ne
+   * pouvait, avec un chiffre faux.
+   *
+   * <p>La garde est volontairement grossière : elle ne sait pas calculer un
+   * panier moyen, elle constate seulement que deux métiers ne portent pas le
+   * MÊME montant. C'est ce qui attrape la recopie, qui est la façon dont le
+   * défaut est arrivé — et la seule qu'un test puisse voir sans connaître le
+   * marché. Deux métiers au panier réellement identique devraient lever cette
+   * garde à la main, ce qui est exactement le moment où quelqu'un doit y
+   * penser.
+   */
+  it("n'affichent pas le même coût d'un métier à l'autre", () => {
+    const montants = PAGES.map(([chemin]) => {
+      const source = sansBruit(lire(chemin));
+      const trouve = source.match(/montant:\s*'([^']*)'/);
+      assert.ok(trouve, `${chemin} : le montant du coût est introuvable`);
+      return [chemin, trouve[1]];
+    });
+    const vus = new Map();
+    for (const [chemin, montant] of montants) {
+      const jumeau = vus.get(montant);
+      assert.ok(!jumeau,
+        `${chemin} affiche le même coût que ${jumeau} — « ${montant} » : `
+        + "le chiffre a été recopié d'un métier à l'autre, et il ne décrit "
+        + "pas le panier moyen du second");
+      vus.set(montant, chemin);
+    }
+  });
 });

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.attenso.priorite.MotifDao;
 import ai.attenso.priorite.MotifPriorite;
 import ai.attenso.tenant.ContexteTenant;
+import ai.attenso.tenant.Metier;
 import ai.attenso.tenant.ServiceTenant;
 import ai.attenso.tenant.Tenant;
 import ai.attenso.ticket.Priorisation;
@@ -44,7 +45,7 @@ class PrioriteParametrableIntegrationTest extends SocleIntegration {
 		this.clinique = cliniques.parSlug(slug);
 		this.jour = file.jourCourant(clinique);
 		ContexteTenant.lier(id);
-		motifs.poserLesDefauts(id);
+		motifs.poserLesDefauts(id, Metier.VETERINAIRE);
 		return id;
 	}
 

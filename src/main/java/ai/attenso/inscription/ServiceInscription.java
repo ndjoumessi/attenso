@@ -139,7 +139,7 @@ public class ServiceInscription {
 					VALUES (?, ?, ?, ?, ?, true)
 					""", UUID.randomUUID(), tenantId, email,
 					motsDePasse.encode(demande.motDePasse()), Role.GERANT.name());
-			motifs.poserLesDefauts(tenantId);
+			motifs.poserLesDefauts(tenantId, metier);
 			facturation.souscrire(tenantId, palier, LocalDate.now(horloge), "EN_ATTENTE");
 		});
 	}

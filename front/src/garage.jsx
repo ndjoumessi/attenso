@@ -34,8 +34,24 @@ export const MOTS = {
 
   pont: { href: '/veterinaire', qui: 'vétérinaire', quoi: 'les cliniques' },
 
+  /**
+   * Le chiffre du problème, et ce qu'il compte.
+   *
+   * <p>2 000 € et non les 400 € de la vitrine vétérinaire, qui avaient été
+   * transposés tels quels. Même calcul des deux côtés — panier moyen × deux
+   * clients par semaine × 4,33 semaines — mais un ordre de réparation n'est
+   * pas une consultation : 250 € donne 2 166 €, arrondi vers le BAS comme
+   * l'ont été les 433 € du vétérinaire devenus 400. La page sous-estime donc
+   * la perte, au lieu de la gonfler, et le lecteur peut refaire le calcul
+   * depuis l'hypothèse qui reste écrite juste à côté.
+   *
+   * <p>Espaces INSÉCABLES dans le montant : il s'affiche entre 60 et 72 px, et
+   * une coupure entre « 2 » et « 000 » se lirait comme un écran cassé. Le
+   * reste du produit écrit ses milliers avec un espace ordinaire — « 1 500
+   * visites » —, ce qui est sans conséquence dans du texte courant.
+   */
   cout: {
-    montant: '400 €',
+    montant: '2\u00a0000\u00a0€',
     phrase: 'perdus chaque mois pour deux clients par semaine qui repartent '
       + 'sans avoir fait faire le travail.',
   },

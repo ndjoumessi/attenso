@@ -13,6 +13,7 @@ import ai.attenso.mesure.MesureDao;
 import ai.attenso.priorite.MotifDao;
 import ai.attenso.securite.GenerateurReference;
 import ai.attenso.tenant.ContexteTenant;
+import ai.attenso.tenant.Metier;
 import ai.attenso.tenant.Tenant;
 import ai.attenso.tenant.TenantRepository;
 import java.sql.Date;
@@ -448,7 +449,7 @@ class AmorceDemonstrationIntegrationTest extends SocleIntegration {
 		assertThat(compter("ticket")).isZero();
 		assertThat(compter("rendez_vous")).isZero();
 		assertThat(compter("animal")).isZero();
-		assertThat(compter("motif_priorite")).isEqualTo(MotifDao.DEFAUTS.size());
+		assertThat(compter("motif_priorite")).isEqualTo(MotifDao.defauts(Metier.VETERINAIRE).size());
 	}
 
 	@Test
@@ -464,7 +465,7 @@ class AmorceDemonstrationIntegrationTest extends SocleIntegration {
 		assertThat(compter("animal")).isZero();
 		assertThat(compter("vaccination")).isZero();
 		assertThat(compter("mesure_jour")).isZero();
-		assertThat(compter("motif_priorite")).isEqualTo(MotifDao.DEFAUTS.size());
+		assertThat(compter("motif_priorite")).isEqualTo(MotifDao.defauts(Metier.VETERINAIRE).size());
 	}
 
 	@Test
