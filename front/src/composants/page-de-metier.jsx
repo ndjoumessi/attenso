@@ -48,7 +48,7 @@ export function PageDeMetier({ mots }) {
                     focus:text-sur-accent ${ANNEAU}`}>
         Aller au contenu
       </a>
-      <Entete />
+      <Entete metier={mots.metier} />
       <main id="contenu">
         <Heros mots={mots} />
         <CoutEtRemede mots={mots} />
@@ -57,7 +57,7 @@ export function PageDeMetier({ mots }) {
         <Etat />
         <Souscrire mots={mots} />
       </main>
-      <Pied promesse={mots.promesse} />
+      <Pied promesse={mots.promesse} metier={mots.metier} />
     </>
   );
 }

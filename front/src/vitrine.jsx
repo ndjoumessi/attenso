@@ -3,6 +3,7 @@ import { BandeLegale } from './composants/chrome.jsx';
 import { Marque } from './composants/marque.jsx';
 import { Appel, Bande, Colonne, Fleche, Mesure, RYTHME } from './composants/base.jsx';
 import { ANNEAU } from './composants/formulaire.jsx';
+import { avecMetier } from './composants/lexique.js';
 
 // Les trois tracés et le chrome de la page sont EXPORTÉS : la vitrine garage
 // les reprend tels quels. Ce qui se partage, c'est la mise en page et ses
@@ -56,7 +57,7 @@ export function AutreMetier({ href, qui, quoi }) {
   );
 }
 
-export function Entete() {
+export function Entete({ metier = null }) {
   return (
     // Le lien de connexion vit ICI, et pas seulement au pied de page. Il y
     // était rangé entre les mentions légales et les CGV, sous le nom « Accès
@@ -69,7 +70,8 @@ export function Entete() {
           <Marque className="text-accent-texte" />
           Attenso
         </span>
-        <Appel href="/connexion" variante="discret" taille="petit">Se connecter</Appel>
+        <Appel href={avecMetier('/connexion', metier)} variante="discret"
+               taille="petit">Se connecter</Appel>
       </Colonne>
     </header>
   );
@@ -110,7 +112,7 @@ export function Etat() {
 // dépassement la bat partout). Mettre en avant la formule du milieu serait
 // vendre contre l'intérêt du client.
 
-export function Pied({ promesse }) {
+export function Pied({ promesse, metier = null }) {
   return (
     <footer className="border-t border-bordure-douce py-12">
       {/* La rangée ne s'ouvre qu'à `lg`, et le bloc de liens ne se comprime
@@ -132,10 +134,11 @@ export function Pied({ promesse }) {
             place, et la bande partagée porte les trois autres. */}
         <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2
                         text-sm">
-          <a href="/connexion" className={`cible-min inline-flex items-center
+          <a href={avecMetier('/connexion', metier)}
+             className={`cible-min inline-flex items-center
                                           text-accent-texte underline
                                           underline-offset-2 ${ANNEAU}`}>Se connecter</a>
-          <BandeLegale variante="rangee" />
+          <BandeLegale variante="rangee" metier={metier} />
         </div>
       </Colonne>
     </footer>

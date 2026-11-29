@@ -9,7 +9,7 @@ import {
   AIDE, ANNEAU, CHAMP, ETIQUETTE, Erreur, Info, PRESSE, Principal,
 } from '../composants/formulaire.jsx';
 import { CLE_CLINIQUE, CLE_JETON, CLE_METIER, CLE_SLUG } from './session.js';
-import { MOTS_NEUTRES, le } from '../composants/lexique.js';
+import { MOTS_NEUTRES, le, vitrineDuMetier } from '../composants/lexique.js';
 
 export function Connexion({ surConnexion }) {
   const [erreur, setErreur] = useState(null);
@@ -86,10 +86,18 @@ export function Connexion({ surConnexion }) {
           compensation du thème sombre — l'alpha y est multiplié par sept,
           faute de quoi l'ombre est invisible sur le fond. */}
       <div className="w-full max-w-md">
-        {/* La seule sortie. On arrive ici depuis la vitrine — son en-tête et
+        {/* La seule sortie. On arrive ici depuis une vitrine — son en-tête et
             son pied y mènent tous deux — et rien n'en ressortait : qui atterrit
-            là sans compte n'avait que le bouton « précédent ». */}
-        <Retour />
+            là sans compte n'avait que le bouton « précédent ».
+
+            Elle ramène à la vitrine DU MÉTIER d'où l'on vient. Elle déposait
+            sur le hub : un garagiste perdait son monde en deux clics, sur le
+            chemin le plus emprunté d'une page de vente. Cette page-ci n'est pas
+            pré-rendue — `/connexion` sert `accueil.html`, une application
+            cliente —, donc elle peut lire `location` dès le premier rendu, sans
+            l'effet que l'inscription doit employer. */}
+        <Retour href={vitrineDuMetier(
+          new URLSearchParams(location.search).get('metier'))} />
 
         <div className="rounded-[var(--rayon-lg)] border border-bordure-douce
                         bg-surface p-6 shadow-2 sm:p-8">

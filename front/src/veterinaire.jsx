@@ -19,6 +19,16 @@ import { BULLE, COURBE, ONDE } from './vitrine.jsx';
  * en page et raisons, vit dans le composant partagé.
  */
 export const MOTS = {
+  /**
+   * Le métier, tel que le serveur et la base l'écrivent.
+   *
+   * <p>Il voyage dans les liens du chrome — « Se connecter » et les
+   * trois pages légales — pour que le retour de ces pages ramène ICI et
+   * non sur le hub. Elles sont les mêmes pour les deux métiers : rien
+   * dans la page ne peut dire d'où l'on vient, donc le lien le porte.
+   */
+  metier: 'veterinaire',
+
   /** Le surtitre, au-dessus du titre : à qui la page s'adresse, en six mots. */
   kicker: "File d'attente virtuelle pour cliniques vétérinaires",
 
@@ -34,11 +44,17 @@ export const MOTS = {
     + "garde la main sur l'ordre de passage.",
 
   /**
-   * Où mène l'inscription. Nu pour le vétérinaire : c'est le métier par
-   * défaut côté serveur, et `?metier=veterinaire` serait du bruit dans une
-   * URL que des prospects voient.
+   * Où mène l'inscription, AVEC le métier.
+   *
+   * <p>Elle était nue : le vétérinaire est le métier par défaut côté serveur,
+   * et `?metier=veterinaire` avait l'air d'être du bruit dans une URL que des
+   * prospects voient. C'était faux, et une garde l'a montré — le paramètre ne
+   * sert pas qu'au serveur, il sert au RETOUR. Sans lui, un vétérinaire qui
+   * s'inscrit puis clique « ← Attenso » atterrit sur le hub, exactement le
+   * défaut qu'on corrigeait chez le garagiste. De la propreté d'URL échangée
+   * contre un défaut visible.
    */
-  inscription: '/inscription',
+  inscription: '/inscription?metier=veterinaire',
 
   /** L'appel à l'action, répété dans le héros et dans la souscription. */
   appel: 'Inscrire ma clinique',

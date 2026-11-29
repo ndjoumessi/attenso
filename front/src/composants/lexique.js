@@ -101,6 +101,24 @@ export const MOTS_NEUTRES = {
 export const METIERS = Object.keys(MOTS);
 
 /**
+ * Un lien interne qui emporte le métier, quand il est connu.
+ *
+ * <p>Les pages publiques de destination — la connexion et les trois pages
+ * légales — sont les MÊMES pour les deux métiers : rien dans la page ne peut
+ * dire d'où l'on vient. Sans ce paramètre, un garagiste qui va sur `/garage`,
+ * clique « Se connecter » puis « ← Attenso » atterrit sur le hub : il a perdu
+ * son monde en deux clics, sur le chemin le plus emprunté d'une page de vente.
+ *
+ * <p>Même LISTE BLANCHE que `vitrineDuMetier`, et pour la même raison : la
+ * valeur vient d'une URL, et la recopier sans la vérifier la ferait voyager
+ * de lien en lien. Un métier inconnu laisse le lien intact plutôt que de
+ * propager une valeur douteuse.
+ */
+export function avecMetier(href, metier) {
+  return METIERS.includes(metier) ? `${href}?metier=${metier}` : href;
+}
+
+/**
  * La vitrine où renvoyer quelqu'un venu avec ce métier, le hub par défaut.
  *
  * <p>Elle existe pour que la propriété soit TESTABLE. Le contrôle vivait en

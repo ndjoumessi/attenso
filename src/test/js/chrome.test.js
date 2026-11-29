@@ -88,6 +88,43 @@ describe('la coquille partagée des pages publiques', () => {
   });
 
   /** Les trois destinations légales, et le retour, restent joignables. */
+  /**
+   * Et le retour de chaque page de destination ramène au MÉTIER d'où l'on
+   * vient, pas au hub.
+   *
+   * <p>Le défaut : un garagiste sur `/garage` cliquait « Se connecter » ou
+   * « Conditions générales », puis « ← Attenso », et atterrissait sur le hub.
+   * Il avait perdu son monde en deux clics. Ces pages sont les mêmes pour les
+   * deux métiers : le lien les y amène avec `?metier=`, et c'est à elles de le
+   * relire.
+   *
+   * <p>Cette garde existe parce qu'elle MANQUAIT. `RetourDuMetierTest` lit les
+   * liens SORTANTS des vitrines ; retirer le `href` du retour des pages
+   * légales ne le faisait pas bouger d'un pouce. La connexion, elle, était
+   * couverte par `connexion.test.js` — les pages légales ne l'étaient par
+   * rien.
+   */
+  it('ramène au métier depuis chaque page de destination', () => {
+    const destinations = [
+      ['front/src/accueil/Connexion.jsx', 'la connexion'],
+      ['front/src/composants/legal.jsx', 'les pages légales'],
+    ];
+    for (const [chemin, quoi] of destinations) {
+      const source = sansCommentaires(lire(chemin));
+      const retours = [...source.matchAll(/<Retour\b[^>]*>/g)].map((m) => m[0]);
+      assert.equal(retours.length, 1,
+        `${quoi} : ${retours.length} retours (${retours.join(' | ')}), un seul `
+        + 'doit exister sinon le dernier gagne');
+      assert.match(retours[0], /href=\{/,
+        `${quoi} : le retour n'a pas de destination — « ${retours[0]} » — donc `
+        + 'il dépose tout le monde sur le hub, et un garagiste y perd son '
+        + 'monde en deux clics');
+      assert.match(source, /vitrineDuMetier\(/,
+        `${quoi} : la destination du retour ne vient pas du lexique, donc rien `
+        + "ne garantit qu'elle reste dans le site");
+    }
+  });
+
   it('mène bien aux trois pages légales', () => {
     const source = sansCommentaires(lire(CHROME));
     for (const chemin of ['/mentions-legales', '/cgv', '/confidentialite']) {

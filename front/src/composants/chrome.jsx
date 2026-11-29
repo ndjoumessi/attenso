@@ -1,5 +1,6 @@
 
 import { ANNEAU } from './formulaire.jsx';// La coquille des pages publiques : le retour, et la bande légale.
+import { avecMetier } from './lexique.js';
 //
 // Les deux étaient recopiés page par page — la bande trois fois, le retour
 // quatre — et une seule copie portait les classes qui donnent 44 px. Mesuré
@@ -49,7 +50,7 @@ export function Retour({ href = '/', children = 'Attenso', className = '' }) {
  * La bande légale. `variante` ne change que l'arrangement, jamais les
  * classes du lien : ce sont elles qui portent le plancher tactile.
  */
-export function BandeLegale({ variante = 'centree' }) {
+export function BandeLegale({ variante = 'centree', metier = null }) {
   const liste = variante === 'rangee'
     ? 'flex flex-wrap gap-x-6 gap-y-2 text-sm'
     : 'mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-sur-fond-doux';
@@ -57,7 +58,7 @@ export function BandeLegale({ variante = 'centree' }) {
     <ul className={liste}>
       {LEGAL.map(([href, texte]) => (
         <li key={href}>
-          <a href={href} className={LIEN}>{texte}</a>
+          <a href={avecMetier(href, metier)} className={LIEN}>{texte}</a>
         </li>
       ))}
     </ul>

@@ -14,6 +14,16 @@ import { BULLE, COURBE, ONDE } from './vitrine.jsx';
  * fois pour toutes dans `veterinaire.jsx`, qui en est la référence.
  */
 export const MOTS = {
+  /**
+   * Le métier, tel que le serveur et la base l'écrivent.
+   *
+   * <p>Il voyage dans les liens du chrome — « Se connecter » et les
+   * trois pages légales — pour que le retour de ces pages ramène ICI et
+   * non sur le hub. Elles sont les mêmes pour les deux métiers : rien
+   * dans la page ne peut dire d'où l'on vient, donc le lien le porte.
+   */
+  metier: 'garage',
+
   kicker: "File d'attente virtuelle pour garages et centres auto",
 
   titreSecond: 'Pas debout devant votre comptoir.',
