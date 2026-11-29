@@ -13,10 +13,13 @@ const sansCommentaires = (source) => source
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/^\s*\/\/.*$/gm, '');
 
-// Suit son SUJET et non son nom : ce fichier garde le héros vétérinaire, qui
-// a déménagé sur `veterinaire.jsx` le jour où `/` est devenue le hub. Laissé
-// sur `vitrine.jsx`, il aurait gardé le chrome en croyant garder la vitrine.
-const VITRINE = 'front/src/veterinaire.jsx';
+// Suit son SUJET et non son nom, et il a déménagé DEUX fois : d'abord sur
+// `veterinaire.jsx` le jour où `/` est devenue le hub, puis sur le composant
+// partagé le jour où les deux pages de métier ont cessé d'être deux copies.
+// Laissé sur `vitrine.jsx`, il aurait gardé le chrome en croyant garder la
+// vitrine ; laissé sur `veterinaire.jsx`, il garderait des données en croyant
+// garder un héros.
+const VITRINE = 'front/src/composants/page-de-metier.jsx';
 
 describe("le héros de la page d'accueil", () => {
   /**
