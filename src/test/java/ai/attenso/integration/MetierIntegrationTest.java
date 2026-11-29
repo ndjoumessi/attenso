@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ai.attenso.facturation.FacturationDao;
@@ -151,11 +152,10 @@ class MetierIntegrationTest extends SocleIntegration {
 	@Test
 	@DisplayName("la vitrine garage est servie et nomme le garage")
 	void laVitrineGarageEstServie() throws Exception {
-		http.perform(get("/garage")).andExpect(status().isOk());
-		String page = java.nio.file.Files.readString(
-				java.nio.file.Path.of("src/main/resources/static/app/garage.html"),
-				java.nio.charset.StandardCharsets.UTF_8);
+		String page = preRenduServiPar("/garage", "garage.html");
 		assertThat(page).contains("garage");
+		assertThat(page).contains("Pas debout devant votre comptoir.");
+		assertThat(page).doesNotContain("Pas entassés dans votre salle.");
 		// Le PONT vers l'autre vitrine nomme l'autre métier, et c'est son
 		// objet : « Vous êtes vétérinaire ? Attenso existe aussi pour les
 		// cliniques. » Sans lui, un vétérinaire arrivé ici n'aurait aucun
@@ -352,17 +352,47 @@ class MetierIntegrationTest extends SocleIntegration {
 	/**
 	 * La page des cliniques a sa propre adresse, et elle est publique.
 	 *
-	 * <p>Le HTML lu est le PRÉ-RENDU : une coquille React vide répondrait 200
-	 * et passerait un test qui ne regarde que le code HTTP.
+	 * <p>Le HTML vérifié est celui de la RÉPONSE, et c'est le pré-rendu : une
+	 * coquille React vide répondrait 200 et passerait un test qui ne regarde
+	 * que le code HTTP.
+	 *
+	 * <p>Le discriminant est le titre, pas le mot « clinique » : `garage.html`
+	 * contient « cliniques » dans son pont vers l'autre vitrine, donc une
+	 * route qui servirait la mauvaise page passerait. Les deux titres ne se
+	 * recouvrent que sur leur première ligne.
 	 */
 	@Test
 	@DisplayName("la vitrine vétérinaire est servie et nomme la clinique")
 	void laVitrineVeterinaireEstServie() throws Exception {
-		http.perform(get("/veterinaire")).andExpect(status().isOk());
-		String page = java.nio.file.Files.readString(
-				java.nio.file.Path.of("src/main/resources/static/app/veterinaire.html"),
-				java.nio.charset.StandardCharsets.UTF_8);
-		assertThat(page).contains("clinique");
+		String page = preRenduServiPar("/veterinaire", "veterinaire.html");
 		assertThat(page).contains("<h1");
+		assertThat(page).contains("Pas entassés dans votre salle.");
+		assertThat(page).doesNotContain("Pas debout devant votre comptoir.");
+	}
+
+	/**
+	 * La page que le serveur DÉCIDE de servir pour cette adresse, puis le
+	 * pré-rendu qu'elle porte. Deux propriétés, deux sources.
+	 *
+	 * <p>Les deux gardes de vitrine lisaient le fichier du disque après avoir
+	 * vérifié le seul code HTTP : deux assertions qui ne portaient pas sur la
+	 * même chose. Mutation mesurée : `ControleurPages.veterinaire()` renvoyant
+	 * `forward:/app/garage.html` laissait ce fichier 16/16 vert — `/veterinaire`
+	 * servait la page de vente du garage à un vétérinaire, et rien ne bronchait.
+	 *
+	 * <p>Lire le corps de la réponse ne marche PAS ici, et c'est mesuré : le
+	 * contrôleur répond `forward:`, que MockMvc enregistre sans l'exécuter, de
+	 * sorte que `getContentAsString()` rend une chaîne vide. L'adresse du
+	 * `forward` est donc ce que la route décide, et c'est elle qui est gardée ;
+	 * le contenu reste vérifié sur l'ARTEFACT, qui est ce que la construction
+	 * a produit — une coquille React vide y serait visible.
+	 */
+	private String preRenduServiPar(String route, String fichier) throws Exception {
+		http.perform(get(route))
+				.andExpect(status().isOk())
+				.andExpect(forwardedUrl("/app/" + fichier));
+		return java.nio.file.Files.readString(
+				java.nio.file.Path.of("src/main/resources/static/app/" + fichier),
+				java.nio.charset.StandardCharsets.UTF_8);
 	}
 }

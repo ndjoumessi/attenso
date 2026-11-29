@@ -6,7 +6,7 @@ import {
   ANNEAU, PRESSE,
 } from './composants/formulaire.jsx';
 import { Adresse } from './composants/adresse.jsx';
-import { METIERS } from './composants/lexique.js';
+import { vitrineDuMetier } from './composants/lexique.js';
 
 /**
  * Cette page est NEUTRE, et c'est une décision.
@@ -87,11 +87,12 @@ export function Inscription() {
     // être ceux que la vitrine vient d'annoncer. Dans un effet, donc après
     // l'hydratation — lire `location` pendant le rendu la ferait diverger.
     const metier = metierDeLaVitrine();
-    // Vérifié contre la LISTE BLANCHE avant de bâtir un lien : sans elle,
-    // `?metier=//ailleurs.example` donnerait `href="///ailleurs.example"`,
-    // que les navigateurs lisent comme une adresse absolue — une redirection
-    // ouverte sur notre propre page d'inscription.
-    if (METIERS.includes(metier)) setRetourVitrine(`/${metier}`);
+    // La destination est décidée par le lexique, pas ici : `vitrineDuMetier`
+    // ne rend que le hub ou la page d'un métier connu, et `lexique.test.js`
+    // le vérifie sur l'ORIGINE résolue. Écrit en ligne, le contrôle n'était
+    // gardé que par la présence d'un jeton dans ce fichier — une ligne
+    // ajoutée au-dessus rouvrait la redirection ouverte, suite verte.
+    setRetourVitrine(vitrineDuMetier(metier));
     appel(`/api/inscription/paliers${metier ? `?metier=${encodeURIComponent(metier)}` : ''}`)
       .then((reponse) => {
         const liste = reponse.paliers ?? [];

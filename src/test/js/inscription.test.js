@@ -175,17 +175,30 @@ describe("la page d'inscription", () => {
   });
 
   /**
-   * Et il ne peut mener qu'à une vitrine CONNUE.
+   * Et il ne peut mener qu'à une vitrine CONNUE — par UN seul chemin.
    *
-   * <p>`href={`/${metier}`}` construit sans contrôle, un
-   * `?metier=//ailleurs.example` donne `href="///ailleurs.example"`, que les
-   * navigateurs lisent comme une adresse absolue : une redirection ouverte
-   * sur notre propre page d'inscription, offerte à qui sait écrire une URL.
+   * <p>Le comportement est gardé dans `lexique.test.js`, qui appelle
+   * `vitrineDuMetier` et vérifie l'origine résolue. Ce qui reste à garder
+   * ici, c'est que cette page n'ait pas d'AUTRE façon d'écrire sa
+   * destination.
+   *
+   * <p>La garde d'avant exigeait `METIERS.includes(` quelque part dans le
+   * fichier, sans rien relier ce jeton au `href`. Mutation mesurée : une
+   * ligne ajoutée AU-DESSUS — `if (metier) setRetourVitrine(`/${metier}`)`,
+   * le genre d'accident qu'une fusion produit — rouvrait la redirection
+   * ouverte en laissant 435/435 vert. D'où le comptage : un seul
+   * `setRetourVitrine(`, et son argument vient du lexique.
    */
-  it("ne construit pas son retour avec n'importe quelle valeur d'URL", () => {
+  it("n'a qu'une seule façon d'écrire son retour", () => {
     const source = sansCommentaires(lire(INSCRIPTION));
-    assert.match(source, /METIERS\.includes\(/,
-      'le métier lu dans l\'URL sert à bâtir un lien sans être vérifié '
-      + 'contre la liste des métiers connus : redirection ouverte');
+    const poses = [...source.matchAll(/setRetourVitrine\(([^)]*)/g)];
+    assert.equal(poses.length, 1,
+      `${poses.length} écritures de la destination de retour `
+      + `(${poses.map((m) => m[1].trim()).join(' | ')}) : une seule doit `
+      + 'exister, sinon la dernière gagne et le contrôle devient un décor');
+    assert.match(poses[0][1], /^vitrineDuMetier\(/,
+      `la destination de retour est écrite « ${poses[0][1].trim()} » au lieu `
+      + "de venir de `vitrineDuMetier` : redirection ouverte sur notre "
+      + "propre page d'inscription, offerte à qui sait écrire une URL");
   });
 });

@@ -63,16 +63,67 @@ describe("la page d'accueil", () => {
   });
 
   /**
-   * Une porte par métier de l'énuméré, ni plus ni moins. Un troisième métier
-   * ajouté côté serveur laisserait sinon la page d'accueil n'en annoncer que
-   * deux, sans que rien ne rougisse.
+   * Une porte par métier de l'énuméré, ni plus ni moins — et chaque porte
+   * mène quelque part.
+   *
+   * <p>La version d'avant cherchait `href="/(veterinaire|garage)"` : elle ne
+   * POUVAIT rendre que ces deux-là. La moitié « les annonce tous » tenait, la
+   * moitié « n'annonce que » était décorative. Mutation mesurée :
+   * `<Appel href="/boulangerie">Je suis boulanger</Appel>` ajouté au héros
+   * laissait 435/435 vert — le hub promettait un métier que le produit n'a
+   * pas, et pointait vers un 404.
+   *
+   * <p>D'où deux lectures sans liste en dur : toutes les adresses internes du
+   * héros, puis la part d'entre elles qui ne sont pas des routes hors métier.
+   * Les routes servies viennent de `ControleurPages`, les métiers de
+   * `Metier.java` : la garde n'a aucune vérité à elle qui puisse se périmer.
    */
   it("n'annonce que les métiers de l'énuméré, et les annonce tous", () => {
-    const haut = sansBruit(lire(HUB));
-    const portes = [...haut.matchAll(/href="\/(veterinaire|garage)"/g)]
-      .map((m) => m[1]);
-    assert.deepEqual([...new Set(portes)].sort(), metiersDeLEnumere().sort(),
+    const servies = [...lire('src/main/java/ai/attenso/web/ControleurPages.java')
+      .matchAll(/@GetMapping\("(\/[a-z-]*)"\)/g)].map((m) => m[1]);
+    assert.ok(servies.length >= 5,
+      `${servies.length} route(s) lue(s) dans ControleurPages, extracteur cassé`);
+
+    const metiers = metiersDeLEnumere();
+    const horsMetier = servies.filter((r) => r !== '/'
+      && !metiers.includes(r.slice(1)));
+
+    const adresses = [...new Set([...heros(sansBruit(lire(HUB)))
+      .matchAll(/href="(\/[a-z-]*)"/g)].map((m) => m[1]))];
+    assert.ok(adresses.length >= 2,
+      `${adresses.length} adresse(s) interne(s) dans le héros, extracteur cassé`);
+
+    const mortes = adresses.filter((a) => !servies.includes(a));
+    assert.deepEqual(mortes, [],
+      `le héros du hub mène à des adresses que le serveur ne sert pas : `
+      + `${mortes.join(', ')} — un 404 promis depuis la page d'acquisition`);
+
+    const portes = adresses.filter((a) => a !== '/' && !horsMetier.includes(a))
+      .map((a) => a.slice(1)).sort();
+    assert.deepEqual(portes, [...metiers].sort(),
       "les portes du hub ne correspondent pas aux métiers de l'énuméré Metier");
+  });
+
+  /**
+   * Les portes passent AVANT les figures.
+   *
+   * <p>La règle est déjà écrite dans ce dépôt, sur la figure de
+   * `veterinaire.jsx` : « Il vient APRÈS les appels à l'action, et non entre
+   * le titre et eux : sur un téléphone, s'intercaler les repousserait sous la
+   * ligne de flottaison. » Le hub l'avait enfreinte en s'intercalant deux
+   * figures de haut : les portes tombaient à y=865 à 1280x720, soit sous le
+   * pli, et à y=1232 à 375x667, soit 1,85 écran. La page qui vend la
+   * modularité est la dernière qui ait le droit de cacher ses portes.
+   */
+  it('ouvre ses portes avant de montrer ses figures', () => {
+    const haut = heros(sansBruit(lire(HUB)));
+    const porte = haut.search(/<Appel\s+href="\/(veterinaire|garage)"/);
+    const figure = haut.indexOf('<ApercuFile');
+    assert.notEqual(porte, -1, 'le héros du hub ne porte plus de porte');
+    assert.notEqual(figure, -1, 'le héros du hub ne montre plus de figure');
+    assert.ok(porte < figure,
+      "les figures s'intercalent entre le titre et les portes : sur un "
+      + 'téléphone, elles repoussent les portes sous la ligne de flottaison');
   });
 
   /**

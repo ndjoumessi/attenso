@@ -163,10 +163,12 @@ export function Pied({ promesse }) {
  * son client, et ouvre deux portes. Chaque métier garde la sienne, qui lui
  * parle à lui seul — une page qui ne nomme personne ne convainc personne.
  *
- * <p><strong>La preuve est dans le héros, et c'est tout le propos.</strong>
- * Le même écran, montré deux fois : « chez un vétérinaire » et « chez un
- * garagiste ». La modularité se montre au lieu de se dire, et le produit
- * apparaît avant la ligne de flottaison — ce qu'aucune phrase ne remplace
+ * <p><strong>La porte d'abord, la preuve juste dessous.</strong> Les deux
+ * appels viennent avant les figures : intercalées entre le titre et eux,
+ * celles-ci repoussaient les portes sous la ligne de flottaison sur tous
+ * les écrans mesurés. Vient ensuite le même écran montré deux fois — « chez
+ * un vétérinaire », « chez un garagiste » — parce que la modularité se
+ * montre au lieu de se dire, et qu'aucune phrase ne remplace une capture
  * quand on veut être pris au sérieux.
  *
  * <p>Elle porte UN chiffre et pas la grille : « à partir de 69 € ». Sans
@@ -207,16 +209,11 @@ export function Vitrine() {
               </p>
             </Mesure>
 
-            {/* La preuve, avant tout le reste. Deux captures du MÊME écran, une
-                par métier : c'est la seule démonstration de modularité qui ne
-                demande pas d'être crue sur parole. */}
-            <div className="mt-10 grid gap-6 sm:mt-12 lg:grid-cols-2">
-              <ApercuFile figure={FIGURE_VETERINAIRE} legende="Chez un vétérinaire" />
-              <ApercuFile figure={FIGURE_GARAGE} legende="Chez un garagiste" />
-            </div>
-
-            {/* Deux portes de poids égal : aucune n'est le choix par défaut. */}
-            <div className="mt-10 flex flex-wrap gap-3">
+            {/* Deux portes de poids égal : aucune n'est le choix par défaut.
+                Elles passent AVANT les figures : intercalées, celles-ci les
+                repoussaient à 865 px à 1280x720 — sous le pli — et à 1232 px
+                sur un téléphone. Même règle que sur les pages de métier. */}
+            <div className="mt-8 flex flex-wrap gap-3">
               <Appel href="/veterinaire">Je suis vétérinaire <Fleche /></Appel>
               <Appel href="/garage">Je suis garagiste <Fleche /></Appel>
             </div>
@@ -224,6 +221,14 @@ export function Vitrine() {
               À partir de 69 € par mois, SMS compris. Sans installation, sans
               matériel. Résiliable à tout moment.
             </p>
+
+            {/* La preuve, juste sous les portes. Deux captures du MÊME écran,
+                une par métier : c'est la seule démonstration de modularité
+                qui ne demande pas d'être crue sur parole. */}
+            <div className="mt-10 grid gap-6 sm:mt-12 lg:grid-cols-2">
+              <ApercuFile figure={FIGURE_VETERINAIRE} legende="Chez un vétérinaire" />
+              <ApercuFile figure={FIGURE_GARAGE} legende="Chez un garagiste" />
+            </div>
           </Colonne>
         </section>
         <Etat />

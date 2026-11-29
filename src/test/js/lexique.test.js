@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  MOTS_NEUTRES, le, lexique, un,
+  MOTS_NEUTRES, le, lexique, un, vitrineDuMetier,
 } from '../../../front/src/composants/lexique.js';
 
 /**
@@ -143,3 +143,47 @@ describe("l'accord", () => {
     assert.equal(le({ nom: 'yaourt', genre: 'm' }), 'le yaourt');
   });
 });
+
+describe('la vitrine d\'un métier', () => {
+  /** Chaque métier connu a sa page, et c'est la liste qui le dit. */
+  it('mène à la page du métier quand il est connu', () => {
+    for (const metier of METIERS) {
+      assert.equal(vitrineDuMetier(metier), `/${metier}`);
+    }
+  });
+
+  /**
+   * Tout le reste retombe sur le hub, et la propriété gardée est la
+   * DESTINATION, pas la syntaxe.
+   *
+   * <p>La garde d'avant constatait la présence du jeton `METIERS.includes(`
+   * dans `inscription.jsx`, sans rien relier ce jeton au `href`. Mutation
+   * mesurée : une ligne AJOUTÉE au-dessus — le genre d'accident qu'une
+   * fusion produit —
+   *
+   * <pre>
+   *   if (metier) setRetourVitrine(`/${metier}`);
+   *   if (METIERS.includes(metier)) setRetourVitrine(`/${metier}`);
+   * </pre>
+   *
+   * laissait 435/435 vert avec la redirection ouverte entièrement rouverte.
+   * Il suffit d'UNE barre dans `?metier=` : `new URL('//ailleurs.example',
+   * 'https://attenso.fr/inscription')` rend `https://ailleurs.example/`.
+   *
+   * <p>D'où l'assertion sur l'origine résolue : aucune écriture du code ne
+   * peut la satisfaire en menant ailleurs.
+   */
+  it("retombe sur le hub pour tout le reste, et n'échappe jamais du site", () => {
+    const hostiles = ['//ailleurs.example', '///ailleurs.example',
+      'https://ailleurs.example', 'http:/ailleurs.example', '\\\\ailleurs.example',
+      '../admin', 'boulangerie', '', ' ', null, undefined, 'veterinaire/../..'];
+    for (const valeur of hostiles) {
+      const chemin = vitrineDuMetier(valeur);
+      assert.equal(chemin, '/', `vitrineDuMetier(${JSON.stringify(valeur)})`);
+      assert.equal(new URL(chemin, 'https://attenso.fr/inscription').origin,
+        'https://attenso.fr',
+        `${JSON.stringify(valeur)} fait sortir du site`);
+    }
+  });
+});
+

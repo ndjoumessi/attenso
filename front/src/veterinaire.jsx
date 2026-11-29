@@ -107,13 +107,13 @@ function CoutEtRemede() {
       <h3 className="mt-14 text-2xl font-medium tracking-tight sm:text-3xl">
         Ce que ça change
       </h3>
-            <ul className="mt-10 grid gap-6 sm:grid-cols-3">
+      <ul className="mt-10 grid gap-6 sm:grid-cols-3">
         {BENEFICES.map((b) => (
           <li key={b.titre}
               className="rounded-[var(--rayon-lg)] border border-bordure-douce
                          bg-surface p-6 shadow-1">
             <Icone chemin={b.chemin} />
-            <h3 className="mt-4 text-lg font-medium">{b.titre}</h3>
+            <h4 className="mt-4 text-lg font-medium">{b.titre}</h4>
             <p className="mt-2 leading-relaxed text-sur-fond-doux">{b.texte}</p>
           </li>
         ))}
@@ -159,7 +159,7 @@ const ETAPES = [
 
 function Comment() {
   return (
-    <Bande id="comment" aria="titre-comment">
+    <Bande id="comment" aria="titre-comment" className="bg-surface-douce">
       <h2 id="titre-comment" className="text-3xl font-medium tracking-tight sm:text-4xl">
         Une journée avec Attenso
       </h2>
