@@ -9,6 +9,7 @@ const RACINE = resolve(import.meta.dirname, '../../..');
 const lire = (chemin) => readFileSync(resolve(RACINE, chemin), 'utf8');
 
 const PAGE = 'front/src/veterinaire.jsx';
+const COMPOSANT = 'front/src/composants/page-de-metier.jsx';
 const MOTS_DU_GARAGE = /garages?|garagistes?|v[ée]hicules?|ateliers?/i;
 
 describe('la vitrine vétérinaire', () => {
@@ -50,26 +51,38 @@ describe('la vitrine vétérinaire', () => {
    * Point de vigilance 1 : quelqu'un arrive ici par un lien direct ou une
    * recherche, sans jamais passer par le hub. La page doit donc se suffire —
    * une porte d'entrée, de quoi souscrire, et les mentions légales.
+   *
+   * <p>Le chrome venait d'ici quand la page était une copie de 291 lignes ;
+   * il vient maintenant de `PageDeMetier`, qui le porte pour les deux
+   * métiers. La propriété ne change pas, sa source si : la garde vérifie que
+   * la page passe par le composant, et que le composant porte les trois
+   * pièces. Aucune page ne peut plus en perdre une toute seule.
    */
   it('se suffit à elle-même, pour qui arrive sans passer par le hub', () => {
-    const source = lire(PAGE);
+    assert.match(lire(PAGE), /<PageDeMetier\b/,
+      "la page n'emploie plus le composant partagé : elle a repris une copie "
+      + 'de la mise en page, et les deux vitrines peuvent rediverger');
+    const partage = lire(COMPOSANT);
     for (const piece of ['Entete', 'Souscrire', 'Pied']) {
-      assert.match(source, new RegExp(`<${piece}\\b`),
-        `la page ne porte pas ${piece} : elle dépend du hub pour exister`);
+      assert.match(partage, new RegExp(`<${piece}\\b`),
+        `le composant partagé ne porte pas ${piece} : les deux pages de `
+        + 'métier dépendent du hub pour exister');
     }
   });
 
   /** L'anti-but : une page de métier nomme son monde, sinon elle ne sert à rien. */
   it('nomme la clinique, et jamais le monde du garage', () => {
     const source = sansBruit(lire(PAGE));
-    const ancre = source.indexOf('<p className="mb-4 text-sm text-sur-fond-doux">');
-    assert.notEqual(ancre, -1, "l'accroche du héros n'existe plus");
-    assert.match(source.slice(ancre, source.indexOf('</p>', ancre)), /cliniqu/i,
-      "l'accroche ne nomme pas la clinique");
+    // Le surtitre est devenu une donnée : la fenêtre suit la clé, pas le
+    // balisage, qui vit maintenant dans le composant partagé.
+    const ancre = source.indexOf('kicker:');
+    assert.notEqual(ancre, -1, "le surtitre du héros n'existe plus");
+    assert.match(source.slice(ancre, source.indexOf('\n', ancre)), /cliniqu/i,
+      'le surtitre ne nomme pas la clinique');
 
     // Le pont vers l'autre vitrine a le droit de nommer le garage : c'est un
     // panneau indicateur. L'exemption est bornée à sa seule ligne.
-    const pont = source.split('\n').findIndex((l) => l.includes('<AutreMetier'));
+    const pont = source.split('\n').findIndex((l) => l.includes('pont:'));
     assert.notEqual(pont, -1, "le pont vers la vitrine garage a disparu");
     const fautes = motsEnDur(PAGE)
       .filter((t) => MOTS_DU_GARAGE.test(t.mot))

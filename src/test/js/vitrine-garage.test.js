@@ -11,6 +11,7 @@ const lire = (chemin) => readFileSync(resolve(RACINE, chemin), 'utf8');
 
 const PAGE = 'front/src/garage.jsx';
 const APERCU = 'front/src/composants/apercu-file.jsx';
+const COMPOSANT = 'front/src/composants/page-de-metier.jsx';
 
 /**
  * Le bloc d'une figure, BORNÉ à sa propre déclaration.
@@ -79,12 +80,16 @@ describe('la vitrine garage', () => {
     // d'import, dans `FIGURE_GARAGE` et dans `export function Garage`. Un
     // identifiant compté comme preuve d'un texte lu — le même défaut qu'une
     // ligne d'import comptée comme preuve d'un usage.
+    // Le surtitre est devenu une DONNÉE le jour où les deux pages ont cessé
+    // d'être deux copies : la fenêtre suit donc la clé et non le balisage,
+    // qui vit maintenant dans le composant partagé. Elle reste bornée au
+    // surtitre seul, ce qui était tout l'objet de la leçon ci-dessus.
     const source = sansBruit(lire(PAGE));
-    const ancre = source.indexOf('<p className="mb-4 text-sm text-sur-fond-doux">');
-    assert.notEqual(ancre, -1, "l'accroche du héros n'existe plus");
-    const accroche = source.slice(ancre, source.indexOf('</p>', ancre));
+    const ancre = source.indexOf('kicker:');
+    assert.notEqual(ancre, -1, "le surtitre du héros n'existe plus");
+    const accroche = source.slice(ancre, source.indexOf('\n', ancre));
     assert.match(accroche, /garages?\b/i,
-      `l'accroche ne nomme pas le garage : « ${accroche.slice(0, 120)} »`);
+      `le surtitre ne nomme pas le garage : « ${accroche.slice(0, 120)} »`);
 
     // Et le reste de la page en parle aussi, en TEXTE VISIBLE : `motsEnDur`
     // écarte les identifiants, les routes et les chemins d'import.
@@ -102,7 +107,7 @@ describe('la vitrine garage', () => {
     // c'est un panneau indicateur, et le taire reviendrait à écrire « Attenso
     // existe aussi pour autre chose ». L'exemption est bornée à cette seule
     // ligne, et le test suivant vérifie que le pont y est bien.
-    const pont = source.split('\n').findIndex((l) => l.includes('<AutreMetier'));
+    const pont = source.split('\n').findIndex((l) => l.includes('pont:'));
     assert.notEqual(pont, -1, 'le pont vers la vitrine vétérinaire a disparu');
     const fautes = motsEnDur(PAGE)
       .filter((t) => MOTS_DU_VETERINAIRE.test(t.mot))
@@ -133,21 +138,36 @@ describe('la vitrine garage', () => {
   });
 
   /**
-   * Le partage est la raison pour laquelle cette page ne duplique pas 350
-   * lignes de mise en page : l'en-tête, le pied, la section « Où en est
-   * Attenso » et les tracés d'icônes viennent de la vitrine vétérinaire, avec
-   * les raisons qui y sont commentées. Si le partage se défait, les deux
-   * pages divergeront en silence.
+   * Le partage n'est plus repris : il est STRUCTUREL.
+   *
+   * <p>Les deux pages étaient identiques à 77 % — 225 lignes en double — et
+   * cette garde listait les pièces que la page garage devait « reprendre » de
+   * la vitrine vétérinaire. Elle surveillait une divergence que la
+   * duplication rendait possible. Depuis, les deux pages ne sont plus que
+   * leurs mots : la mise en page vit une seule fois dans `PageDeMetier`, et
+   * la divergence n'est plus surveillée, elle est impossible.
+   *
+   * <p>Ce qui reste à garder, c'est que la page passe bien par le composant
+   * au lieu d'avoir reconstitué une copie, et que le composant porte les
+   * pièces partagées.
    */
   it('partage le chrome de la vitrine vétérinaire', () => {
-    const source = lire(PAGE);
-    for (const partage of ['Entete', 'Etat', 'Icone', 'Pied', 'ONDE', 'BULLE',
-      'COURBE']) {
-      assert.match(source, new RegExp(`\\b${partage}\\b`),
-        `${partage} n'est plus repris de la vitrine : les deux pages divergeront`);
+    assert.match(lire(PAGE), /<PageDeMetier\b/,
+      'la vitrine garage a repris une copie de la mise en page : les deux '
+      + 'pages peuvent rediverger');
+    const partage = lire(COMPOSANT);
+    for (const piece of ['Entete', 'Etat', 'Icone', 'Pied']) {
+      assert.match(partage, new RegExp(`<${piece}\\b`),
+        `le composant partagé ne rend plus ${piece}`);
     }
-    assert.match(source, /from '\.\/vitrine\.jsx'/,
-      'la page ne reprend plus rien de la vitrine vétérinaire');
+    assert.match(partage, /from '\.\.\/vitrine\.jsx'/,
+      'le composant partagé ne reprend plus rien de la vitrine');
+    // Les tracés d'icônes restent repris PAR LA PAGE : ils voyagent dans ses
+    // données, puisque chaque bénéfice porte le sien.
+    for (const trace of ['ONDE', 'BULLE', 'COURBE']) {
+      assert.match(lire(PAGE), new RegExp(`\\b${trace}\\b`),
+        `${trace} n'est plus repris de la vitrine`);
+    }
   });
 
   /**
@@ -167,13 +187,22 @@ describe('la vitrine garage', () => {
       ['front/src/veterinaire.jsx', '/garage', 'garagiste'],
       [PAGE, '/veterinaire', 'vétérinaire'],
     ];
+    // Le PLACEMENT est garanti une fois pour toutes : la balise vit dans le
+    // héros du composant partagé, donc aucune page ne peut la déposer au pied
+    // de page, où personne ne la lit. La fenêtre s'arrête au premier `<Bande`,
+    // qui ouvre la section suivante.
+    const partage = sansBruit(lire(COMPOSANT));
+    const heros = partage.slice(0, partage.indexOf('<Bande'));
+    assert.notEqual(heros.length, 0, 'le héros partagé est introuvable');
+    assert.match(heros, /<AutreMetier\b[^>]*\/>/,
+      'le héros partagé ne rend plus le pont vers l\'autre vitrine');
+
+    // La DESTINATION reste propre à chaque page : c'est un de ses mots.
     for (const [chemin, cible, qui] of ponts) {
       const source = sansBruit(lire(chemin));
-      const heros = source.slice(0, source.indexOf('<Bande'));
-      assert.notEqual(heros.length, 0, `${chemin} : le héros est introuvable`);
-      const pont = heros.match(/<AutreMetier\b[^>]*\/>/);
-      assert.ok(pont, `${chemin} ne mène pas à l'autre vitrine depuis son héros`);
-      assert.ok(pont[0].includes(`href="${cible}"`),
+      const pont = source.match(/pont:\s*\{[^}]*\}/);
+      assert.ok(pont, `${chemin} ne mène pas à l'autre vitrine`);
+      assert.ok(pont[0].includes(`href: '${cible}'`),
         `${chemin} : le pont ne mène pas à ${cible} — « ${pont[0]} »`);
       assert.ok(pont[0].includes(qui),
         `${chemin} : le pont ne nomme pas à qui il s'adresse`);
@@ -185,10 +214,17 @@ describe('la vitrine garage', () => {
    * s'est trompé de page une fois se trompera deux fois.
    */
   it('emploient le même composant, pour ne pas diverger', () => {
-    assert.match(lire(PAGE), /AutreMetier/,
-      'la vitrine garage a sa propre version du pont');
+    assert.match(lire(COMPOSANT), /<AutreMetier\b/,
+      'le pont a quitté le composant partagé : chaque page peut reprendre sa '
+      + 'propre version');
     assert.match(lire('front/src/vitrine.jsx'), /export function AutreMetier/,
       'le pont n\'est plus partagé entre les deux pages');
+    // Et la page entière, pas seulement le pont : c'est ce qui a remplacé
+    // 225 lignes dupliquées.
+    for (const page of ['front/src/veterinaire.jsx', PAGE]) {
+      assert.match(lire(page), /<PageDeMetier mots=\{MOTS\} \/>/,
+        `${page} ne rend plus la page de métier partagée`);
+    }
   });
 
   /**
