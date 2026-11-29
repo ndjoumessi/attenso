@@ -6,7 +6,7 @@ import {
   ANNEAU, PRESSE,
 } from './composants/formulaire.jsx';
 import { Adresse } from './composants/adresse.jsx';
-import { vitrineDuMetier } from './composants/lexique.js';
+import { avecMetier, vitrineDuMetier } from './composants/lexique.js';
 
 /**
  * Cette page est NEUTRE, et c'est une décision.
@@ -72,6 +72,12 @@ export function Inscription() {
   // écrivait un chemin dans le bandeau — attrapé par la construction, pas
   // par une relecture.
   const [retourVitrine, setRetourVitrine] = useState('/');
+  // Et le lien « Déjà un compte ? », par le même chemin et pour la même
+  // raison. Écrit d'abord en ligne — `avecMetier('/connexion',
+  // metierDeLaVitrine())` dans le JSX —, il lisait `location` PENDANT le
+  // rendu : la garde du bas l'a arrêté, et l'hydratation aurait divergé sur
+  // la page la plus importante du tunnel d'achat.
+  const [lienConnexion, setLienConnexion] = useState('/connexion');
   const [envoi, setEnvoi] = useState(false);
   const [resultat, setResultat] = useState(null);
 
@@ -93,6 +99,7 @@ export function Inscription() {
     // gardé que par la présence d'un jeton dans ce fichier — une ligne
     // ajoutée au-dessus rouvrait la redirection ouverte, suite verte.
     setRetourVitrine(vitrineDuMetier(metier));
+    setLienConnexion(avecMetier('/connexion', metier));
     appel(`/api/inscription/paliers${metier ? `?metier=${encodeURIComponent(metier)}` : ''}`)
       .then((reponse) => {
         const liste = reponse.paliers ?? [];
@@ -176,6 +183,26 @@ export function Inscription() {
                         text-accent-texte underline underline-offset-2 ${ANNEAU}`}>
             contact@attenso.fr
           </a>
+
+          {/* Et les prix, EN LECTURE. Ils viennent de la même réponse que
+              `ouverte`, donc ils sont là même fermée : les taire faisait
+              repartir le prospect avec moins d'information qu'avant d'avoir
+              cliqué, alors que la vitrine d'où il vient annonce « à partir de
+              69 € ». Pas de boutons radio ici — il n'y a rien à choisir, et
+              une case à cocher sans suite est une promesse qu'on ne tient
+              pas. Les noms viennent du serveur : un garagiste lit « Atelier »
+              là où une clinique lit « Clinique ». */}
+          {paliers.length > 0 && (
+            <ul className="mt-5 space-y-1 border-t border-bordure-douce pt-4 text-sm">
+              {paliers.map((palier) => (
+                <li key={palier.nom}>
+                  <strong>{palier.nomAffiche}</strong>
+                  {' — '}{euros(palier.prixCentimes)}/mois, jusqu'à{' '}
+                  {palier.visitesIncluses.toLocaleString('fr-FR')} visites
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
@@ -235,9 +262,9 @@ export function Inscription() {
             ))}
           </div>
           <p className={aide}>
-            La facture suit le nombre de visites, pas le nombre de praticiens.
-            SMS inclus. Au-delà du volume, chaque visite supplémentaire est
-            facturée au tarif affiché.
+            La facture suit le nombre de visites, pas le nombre de personnes
+            qui travaillent chez vous. SMS inclus. Au-delà du volume, chaque
+            visite supplémentaire est facturée au tarif affiché.
           </p>
         </fieldset>
 
@@ -293,9 +320,15 @@ export function Inscription() {
 
       {/* « Déjà un compte ? » : l'autre moitié de la sortie. La connexion mène
           ici depuis sa correction ; l'inverse manquait encore. */}
+      {/* Le métier voyage ici aussi. Sans lui, un garagiste venu de `/garage`
+          qui passe par « Se connecter » retrouve un retour vers le hub : la
+          chaîne se brise exactement là où elle vient d'être réparée. L'autre
+          `/connexion` de ce fichier, dans l'écran de résultat, reste NU — c'est
+          une adresse à noter et à retaper, pas un lien de parcours. */}
       <p className="mt-8 text-center text-sm text-sur-fond-doux">
         Déjà un compte ?{' '}
-        <a href="/connexion" className={`cible-min inline-flex items-center
+        <a href={lienConnexion}
+           className={`cible-min inline-flex items-center
                                         font-semibold text-accent-texte
                                         underline underline-offset-2 ${ANNEAU}`}>
           Se connecter
