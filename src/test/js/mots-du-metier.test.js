@@ -80,7 +80,13 @@ const EXEMPTES = {
  * coquille qui les enveloppe.
  */
 const ENTREES_EXEMPTES = {
-  'front/app/vitrine.html': 'la vitrine vétérinaire nomme son monde',
+  // La raison était « la vitrine vétérinaire nomme son monde », et elle a
+  // survécu au déménagement : `/` est devenue le hub, dont la description
+  // annonce « cliniques vétérinaires, garages » — les DEUX, délibérément.
+  // La garde du bas ne vérifie que la PRÉSENCE d'un mot de métier, jamais
+  // l'exactitude du motif : c'est par là qu'une raison se périme en
+  // silence, et il n'y a pas de garde mécanique pour ça.
+  'front/app/vitrine.html': 'le hub annonce les deux métiers dans sa description',
   'front/app/veterinaire.html': 'sa coquille, qui porte le même titre',
   'front/app/garage.html': 'la vitrine garage nomme le sien',
 };

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { METIERS } from '../../../front/src/composants/lexique.js';
 
 const CONTROLEUR = 'src/main/java/ai/attenso/web/ControleurPages.java';
 const COQUILLE = 'front/sw.js';
@@ -94,11 +95,28 @@ describe('la coquille hors ligne est un miroir fidèle des routes du serveur', (
     }
   });
 
-  it('laisse la vitrine dehors, et le déduit du cache plutôt que de le coder', () => {
-    // La vitrine n'est pas mise en cache — un prospect hors réseau n'existe
-    // pas. La règle ci-dessus l'exclut donc d'elle-même : c'est volontaire, et
-    // ce test le dit explicitement pour qu'on ne la rajoute pas par réflexe.
-    assert.equal(pagesEnCache().has('/app/vitrine.html'), false);
-    assert.equal(miroirDeLaCoquille()('/'), null);
+  it('laisse les pages de vente dehors, et le déduit du cache', () => {
+    // Aucune page de vente n'est mise en cache — un prospect hors réseau
+    // n'existe pas. La règle ci-dessus les exclut d'elles-mêmes : c'est
+    // volontaire, et ce test le dit explicitement pour qu'on ne les rajoute
+    // pas par réflexe.
+    //
+    // TOUTES, et non la seule page d'accueil : le jour où `/` est devenue le
+    // hub, le contenu vétérinaire a déménagé sur `/veterinaire` et le garage
+    // avait déjà la sienne — deux pages qu'aucune moitié de cette garde ne
+    // mentionnait. La liste vient de `METIERS`, dont `lexique.test.js` tient
+    // le miroir avec l'énuméré Java : une troisième vitrine sera couverte
+    // sans que personne y pense.
+    const dehors = ['/', ...METIERS.map((m) => `/${m}`)];
+    assert.ok(dehors.length >= 3, `${dehors.length} pages lues, liste cassée`);
+    const cache = pagesEnCache();
+    const miroir = miroirDeLaCoquille();
+    for (const route of dehors) {
+      const fichier = route === '/' ? '/app/vitrine.html' : `/app${route}.html`;
+      assert.equal(cache.has(fichier), false,
+        `${fichier} est mise en cache : une page de vente servie hors réseau`);
+      assert.equal(miroir(route), null,
+        `la coquille promet ${route}, qui n'est pas dans son cache`);
+    }
   });
 });

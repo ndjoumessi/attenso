@@ -150,16 +150,21 @@ describe("la page d'accueil", () => {
   });
 
   /**
-   * Le hub devient la porte d'entrée du site. Les mentions légales doivent y
-   * être joignables — la loi l'impose, et aucun test ne le vérifiait ailleurs
-   * que sur la vitrine.
+   * Le hub devient la porte d'entrée du site : il porte le chrome.
+   *
+   * <p>Que les mentions légales y soient JOIGNABLES — la loi l'impose — est
+   * tenu par `PagesLegalesIntegrationTest`, qui lit les trois liens dans
+   * `static/app/vitrine.html`, c'est-à-dire dans le hub construit. Le
+   * commentaire d'avant affirmait le contraire (« aucun test ne le vérifiait
+   * ailleurs que sur la vitrine ») et portait une troisième assertion qui
+   * vérifiait l'existence de `BandeLegale` dans `chrome.jsx` : elle ne
+   * pouvait pas rougir à cause du hub, et elle doublait un test qui existait
+   * déjà. Retirée plutôt que rapiécée.
    */
-  it("porte l'en-tête et la bande légale", () => {
+  it("porte l'en-tête et le pied", () => {
     const source = lire(HUB);
     assert.match(source, /<Entete\b/, "le hub n'a pas d'en-tête");
     assert.match(source, /<Pied\b/, 'le hub ne porte pas de pied de page');
-    assert.match(lire('front/src/composants/chrome.jsx'), /export function BandeLegale/,
-      'la bande légale partagée a disparu');
   });
 
   /**

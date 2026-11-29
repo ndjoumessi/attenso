@@ -40,6 +40,8 @@ export const MOTS = {
 
   appel: 'Inscrire mon garage',
 
+  legende: "L'écran que votre comptoir aura sous les doigts.",
+
   figure: FIGURE_GARAGE,
 
   pont: { href: '/veterinaire', qui: 'vétérinaire', quoi: 'les cliniques' },
@@ -103,7 +105,7 @@ export const MOTS = {
   tarifs: [
     { nom: 'Comptoir', prix: '69 €', volume: "Jusqu'à 300 visites par mois", avant: true },
     { nom: 'Atelier', prix: '149 €', volume: "Jusqu'à 800 visites par mois" },
-    { nom: 'Centre', prix: '239 €', volume: "Jusqu'à 1 500 visites par mois" },
+    { nom: 'Centre', prix: '239 €', volume: "Jusqu'à 1\u00a0500 visites par mois" },
   ],
 
   volume: 'Au volume, pas au nombre de ponts : un garage à trois mécaniciens '

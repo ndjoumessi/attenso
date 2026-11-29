@@ -243,4 +243,30 @@ describe('les pages de métier', () => {
       vus.set(montant, chemin);
     }
   });
+
+  /**
+   * La figure porte la légende DE LA PAGE, pas celle par défaut.
+   *
+   * <p>`ApercuFile` a une légende par défaut — « L'écran que votre accueil
+   * aura sous les doigts. » — et le composant partagé l'appelait sans en
+   * passer aucune. Les deux métiers héritaient donc du mot « accueil », sur
+   * une page garage qui dit « votre comptoir » partout ailleurs.
+   *
+   * <p>La garde porte sur le PASSAGE, qui est mécanique, et non sur les mots
+   * de chaque légende, qui ne le sont pas : « accueil » n'est pas du
+   * vocabulaire de clinique — un garage en a un — et la page vétérinaire
+   * emploie « comptoir » de son côté. Une garde qui épinglerait un mot ici
+   * serait arbitraire. Ce qui est vérifiable, c'est que la légende vienne des
+   * mots de la page : la garde de forme ci-dessus oblige alors les deux à la
+   * déclarer, et une légende absente rend « undefined » au lieu de glisser
+   * silencieusement vers celle d'un seul métier.
+   */
+  it('passent leur propre légende à la figure', () => {
+    const source = sansBruit(lire(COMPOSANT));
+    const appel = source.match(/<ApercuFile\b[^>]*\/>/);
+    assert.ok(appel, `${COMPOSANT} : la figure n'est plus rendue`);
+    assert.match(appel[0], /legende=\{mots\.legende\}/,
+      `${COMPOSANT} : la figure garde la légende par défaut — « ${appel[0]} » — `
+      + "donc les deux métiers héritent des mots d'un seul");
+  });
 });
