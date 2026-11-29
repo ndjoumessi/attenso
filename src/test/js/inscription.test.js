@@ -201,4 +201,100 @@ describe("la page d'inscription", () => {
       + "de venir de `vitrineDuMetier` : redirection ouverte sur notre "
       + "propre page d'inscription, offerte à qui sait écrire une URL");
   });
+
+  /**
+   * Elle reste NEUTRE dans ses mots, « praticien » compris.
+   *
+   * <p>La neutralité est une décision écrite en tête du fichier : la page est
+   * pré-rendue, aucun locataire n'existe encore, et lui faire deviner un
+   * métier puis le corriger ferait clignoter le titre de la page la plus
+   * importante du tunnel d'achat. C'est la vitrine d'où l'on arrive qui nomme
+   * le monde.
+   *
+   * <p>Elle disait pourtant « pas le nombre de praticiens » : un garagiste
+   * venu de `/garage` lisait un mot de clinique au moment de choisir sa
+   * formule. La garde transversale ne pouvait pas le voir — « praticien »
+   * n'est pas dans `SOURCES_DES_MOTS`, qui connaît « clinique », « animal »,
+   * « vétérinaire », « consultation » et leurs symétriques de garage.
+   *
+   * <p>La liste est VOLONTAIREMENT locale et non ajoutée à la liste partagée :
+   * `front/contenu/cgv.html` porte le même mot, et c'est de la prose
+   * contractuelle — la changer est une décision de contrat, pas un correctif
+   * de page. Élargir la liste partagée aurait fait rougir la garde de la prose
+   * légale et forcé cette décision en passant.
+   */
+  it('ne nomme aucun métier, « praticien » compris', () => {
+    const MOTS_D_UN_SEUL_METIER =
+      /praticiens?|confr[èe]res?|m[ée]caniciens?|ponts?\b|baies?\b/i;
+    const source = sansCommentaires(lire(INSCRIPTION));
+    const fautes = source.split('\n')
+      .map((ligne, i) => [i + 1, ligne])
+      .filter(([, ligne]) => MOTS_D_UN_SEUL_METIER.test(ligne))
+      .map(([n, ligne]) => `${n}: ${ligne.trim().slice(0, 90)}`);
+    assert.deepEqual(fautes, [],
+      "la page d'inscription emploie le vocabulaire d'un seul métier, alors "
+      + 'que les deux y arrivent et qu\'elle est écrite pour convenir aux deux');
+  });
+
+  /**
+   * Fermée, elle dit quand même CE QU'ELLE VEND.
+   *
+   * <p>Le commentaire de la branche fermée l'affirmait depuis le début — « Les
+   * prix restent affichés plus bas : on dit ce qu'on vend, même quand on ne
+   * peut pas le vendre » — et le code ne le faisait pas : la grille des
+   * paliers vivait DANS le `<form>`, lui-même sous `ouverte === true`. Un
+   * commentaire qui promet un comportement absent est pire qu'un comportement
+   * absent : il décourage de vérifier.
+   *
+   * <p>Ce que ça coûte : un prospect arrive de la vitrine, qui annonce « à
+   * partir de 69 € », trouve une page qui dit « pas encore ouverte » et plus
+   * aucun prix. Il repart avec moins d'information qu'avant d'avoir cliqué.
+   */
+  it('affiche les prix même quand l\'inscription est fermée', () => {
+    const source = sansCommentaires(lire(INSCRIPTION));
+    const grilles = [...source.matchAll(/paliers\.map\(/g)];
+    assert.ok(grilles.length >= 1, 'la grille des paliers a disparu');
+
+    // La propriété : au moins une grille vit HORS du bloc `ouverte === true`.
+    // Bornée sur ce bloc et non sur le formulaire : c'est la condition qui
+    // décide, et un jour le formulaire pourrait ne plus être une balise
+    // `<form>` sans que la propriété change.
+    const ouvre = source.indexOf('{ouverte === true && (');
+    assert.notEqual(ouvre, -1, 'la branche « ouverte » a changé de forme');
+    const dehors = grilles.filter((m) => m.index < ouvre);
+    assert.ok(dehors.length >= 1,
+      `les ${grilles.length} grille(s) de prix vivent toutes sous `
+      + '« ouverte === true » : fermée, la page ne dit plus ce qu\'elle vend, '
+      + "alors que la vitrine d'où l'on vient annonce « à partir de 69 € »");
+  });
+
+  /**
+   * « Déjà un compte ? » emporte le métier, lui aussi.
+   *
+   * <p>Sans lui, un garagiste venu de `/garage` qui passe par ce lien
+   * retrouve une page de connexion dont le retour mène au hub : la chaîne se
+   * brise exactement là où elle vient d'être réparée.
+   *
+   * <p>Cette garde existe parce qu'elle MANQUAIT : retirer
+   * `setLienConnexion(avecMetier(...))` ne faisait rougir aucune des dix
+   * autres gardes de ce fichier. Mesuré.
+   *
+   * <p>L'AUTRE `/connexion` du fichier reste nu, et c'est voulu : l'écran de
+   * résultat l'affiche comme une adresse à noter et à retaper. Un paramètre
+   * de parcours dans une adresse qu'on recopie à la main est du bruit. La
+   * garde ne compte donc que les écritures de l'état, pas les occurrences du
+   * chemin.
+   */
+  it("emporte le métier jusqu'au lien « Déjà un compte ? »", () => {
+    const source = sansCommentaires(lire(INSCRIPTION));
+    const poses = [...source.matchAll(/setLienConnexion\(([^;]*)\)/g)];
+    assert.equal(poses.length, 1,
+      `${poses.length} écriture(s) du lien de connexion `
+      + `(${poses.map((m) => m[1].trim()).join(' | ')}) : il en faut une, et `
+      + 'une seule, sinon la dernière gagne');
+    assert.match(poses[0][1], /^avecMetier\('\/connexion', /,
+      `le lien de connexion est écrit « ${poses[0][1].trim()} » au lieu de `
+      + "venir d'`avecMetier` : le métier se perd, et le retour de la page de "
+      + 'connexion dépose sur le hub');
+  });
 });
