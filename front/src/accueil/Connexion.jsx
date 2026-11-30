@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { appel } from '../../../src/main/resources/static/app/attenso.js';
 import { vider as viderJournal } from '../../../src/main/resources/static/app/journal.js';
@@ -15,6 +16,7 @@ export function Connexion({ surConnexion }) {
   const [erreur, setErreur] = useState(null);
   const [oubliEnvoye, setOubliEnvoye] = useState(false);
   const [envoi, setEnvoi] = useState(false);
+  const [mdpVisible, setMdpVisible] = useState(false);
 
   async function entrer(evenement) {
     evenement.preventDefault();
@@ -129,8 +131,29 @@ export function Connexion({ surConnexion }) {
         </div>
         <div>
           <label className={ETIQUETTE} htmlFor="mdp">Mot de passe</label>
-          <input id="mdp" name="mdp" type="password"
-                 autoComplete="current-password" required className={CHAMP} />
+          {/* On tape ce mot de passe debout, sur une tablette, avec un clavier
+              tactile qui n'affiche pas toujours la dernière lettre. Sans l'oeil,
+              la faute de frappe ne se voit qu'au refus — et le compteur n'en
+              laisse que dix par quart d'heure.
+
+              `top-2 bottom-0` plutôt que `inset-y-0` : `CHAMP` porte `mt-2`,
+              donc la boîte du champ commence 8 px plus bas que l'enveloppe.
+              Avec `inset-y-0` le bouton déborde vers le haut, sur l'étiquette. */}
+          <div className="relative">
+            <input id="mdp" name="mdp" type={mdpVisible ? 'text' : 'password'}
+                   autoComplete="current-password" required
+                   className={`${CHAMP} pr-14`} />
+            <button type="button"
+                    onClick={() => setMdpVisible((visible) => !visible)}
+                    aria-label={mdpVisible ? 'Masquer le mot de passe'
+                      : 'Afficher le mot de passe'}
+                    className={`absolute bottom-0 right-0 top-2 flex items-center
+                                px-4 text-sur-fond-doux ${PRESSE} ${ANNEAU}`}>
+              {mdpVisible
+                ? <EyeOff aria-hidden="true" className="size-5" />
+                : <Eye aria-hidden="true" className="size-5" />}
+            </button>
+          </div>
         </div>
 
         <Erreur>{erreur}</Erreur>
