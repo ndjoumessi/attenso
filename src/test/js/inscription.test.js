@@ -44,6 +44,34 @@ describe("la page d'inscription", () => {
   });
 
   /**
+   * Une note de rédaction rendue à l'écran.
+   *
+   * Trouvée le 2026-11-30 en OUVRANT la page après un vrai paiement, pas en
+   * la relisant : le dernier paragraphe de l'écran de résultat se terminait
+   * par « La page en promettait deux, et le formulaire en demande trois. »
+   * C'est la justification d'un correctif, adressée à qui relit le code — pas
+   * au vétérinaire qui vient de payer et cherche comment se connecter. Son
+   * histoire est consignée dans la documentation du test voisin, qui est sa
+   * place.
+   *
+   * Les commentaires sont retirés AVANT de juger, et ce n'est pas un détail :
+   * ceux de ce fichier parlent légitimement de « ce bloc » et du « défaut »
+   * qu'ils réparent. Sans ce retrait la garde rougirait sur du code juste —
+   * même piège que les lignes d'`import` comptées comme preuve d'un usage.
+   */
+  it("ne rend aucune note de rédaction à l'écran", () => {
+    const source = sansCommentaires(lire(INSCRIPTION));
+    // Des mots qui parlent de la page à qui l'écrit, jamais au client qui la
+    // lit. Liste courte et nommée : « la page » ou « le formulaire » seuls
+    // sont trop communs et feraient de faux rouges.
+    const METALANGAGE = ['en promettait', 'ce paragraphe', 'cette garde',
+      'ce bloc', 'le défaut'];
+    const fautes = METALANGAGE.filter((mot) => source.includes(mot));
+    assert.deepEqual(fautes, [],
+      `${fautes.length} note(s) de rédaction rendue(s) à l'écran`);
+  });
+
+  /**
    * Même cul-de-sac que `/connexion` avant sa correction : on arrive ici
    * depuis la vitrine, et rien n'en ressortait.
    */
