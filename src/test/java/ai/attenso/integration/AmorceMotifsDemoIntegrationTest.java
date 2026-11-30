@@ -58,7 +58,7 @@ class AmorceMotifsDemoIntegrationTest extends SocleIntegration {
 		// connexions de PostgreSQL pour les classes qui suivent.
 		ProprietesAmorce proprietes = new ProprietesAmorce(true, true, "demo",
 				"Clinique de démonstration", "accueil@demo.attenso.test",
-				"mdp-de-demonstration-de-test", null, null, null, false);
+				"mdp-de-demonstration-de-test", null, null, null, false, null);
 		this.amorce = new AmorceClinique(proprietes, tenants, applicatif, motsDePasse, jetons,
 				motifs, agenda, serviceAgenda, carnets, horloge);
 	}

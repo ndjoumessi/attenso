@@ -54,7 +54,7 @@ class ReinitialiserGraceIntegrationTest extends ReinitialisationBase {
 	private ReinitialisationDemonstration avecLaGrace(Integer secondes) {
 		ProprietesAmorce p = new ProprietesAmorce(true, true, "demo", "Clinique de démonstration",
 				"accueil@demo.attenso.test", "mdp-de-demonstration-de-test", null, secondes, null,
-				false);
+				false, null);
 		return new ReinitialisationDemonstration(p, jdbc, amorce, transaction);
 	}
 
