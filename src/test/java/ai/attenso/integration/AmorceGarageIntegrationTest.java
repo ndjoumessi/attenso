@@ -69,7 +69,10 @@ class AmorceGarageIntegrationTest extends SocleIntegration {
 	}
 
 	private List<MotifPriorite> sesMotifs() {
-		return ContexteTenant.avec(tenantId, () -> motifs.tous(tenantId));
+		// L'application ne lit JAMAIS tous() : /api/motifs rend actifs().
+		// Une garde qui lit tous() vérifie un état par une porte que le
+		// produit n'ouvre pas.
+		return ContexteTenant.avec(tenantId, () -> motifs.actifs(tenantId));
 	}
 
 	@Test
@@ -116,5 +119,29 @@ class AmorceGarageIntegrationTest extends SocleIntegration {
 		assertThat(tickets)
 				.as("le garage doit montrer la même richesse que la clinique")
 				.isGreaterThan(10L);
+	}
+
+	@Test
+	@DisplayName("les trois motifs inventés pour la démonstration sont là")
+	void lesTroisMotifsInventesSontLa() {
+		List<String> libelles = sesMotifs().stream().map(MotifPriorite::libelle).toList();
+
+		// Sans cette garde, « aucun mot vétérinaire » et « les défauts du garage
+		// sont là » passent TOUS LES DEUX sur une démonstration qui n'aurait que
+		// ses trois défauts — c'est-à-dire sur une démonstration vide de ce qui
+		// la rend démonstrative. Mesuré en production le 2026-11-30.
+		assertThat(libelles)
+				.as("la démonstration doit montrer une priorité GRADUÉE, pas trois défauts")
+				.contains("Véhicule non roulant sur le parking",
+						"Client sans solution de mobilité",
+						"Reprise après diagnostic court");
+	}
+
+	@Test
+	@DisplayName("le garage a autant de motifs que la clinique")
+	void leGarageAAutantDeMotifsQueLaClinique() {
+		assertThat(sesMotifs())
+				.as("trois défauts de métier plus trois motifs de démonstration")
+				.hasSize(6);
 	}
 }

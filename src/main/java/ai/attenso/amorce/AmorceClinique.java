@@ -151,6 +151,14 @@ public class AmorceClinique implements ApplicationRunner {
 		motifs.ajouter(tenantId, mots.motifHaut(), (short) 8, ordre++);
 		motifs.ajouter(tenantId, mots.motifAppele(), RANG_MOTIF_APPELE, ordre++);
 		motifs.ajouter(tenantId, mots.motifBas(), (short) 3, ordre);
+		// Journalisé parce que l'inverse a coûté cher : le 2026-11-30, une
+		// démonstration de production montrait ses seuls défauts de métier, et
+		// rien dans les journaux ne permettait de dire si ces trois motifs
+		// avaient été posés. Une ligne ici tranche en une lecture ce qui a
+		// demandé une demi-heure de déduction.
+		JOURNAL.info("motifs de démonstration posés pour « {} » ({}) : {}, {}, {}",
+				proprietes.slug(), proprietes.metierInstalle().valeurBase(),
+				mots.motifHaut(), mots.motifAppele(), mots.motifBas());
 	}
 
 	/** Un ticket tel qu'il est posé en base : l'état et les instants qui vont avec. */
