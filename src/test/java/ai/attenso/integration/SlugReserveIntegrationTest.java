@@ -45,28 +45,31 @@ class SlugReserveIntegrationTest extends SocleIntegration {
 				"un-mot-de-passe-assez-long", Palier.COMPTOIR.name(), false, true, metier));
 	}
 
+	/**
+	 * Sur {@code RESERVES} et non sur une liste recopiée : une démonstration
+	 * ajoutée plus tard est gardée sans qu'on y pense. C'est la leçon du
+	 * {@code demo-atelier} ajouté en décembre — le slug vivait dans une
+	 * variable d'exploitation, la réservation dans le code, et rien ne les
+	 * reliait.
+	 */
 	@Test
-	@DisplayName("un garage nommé « Demo Garage » n'obtient pas le slug de la démonstration")
-	void unGarageNommeDemoGarageNObtientPasLeSlugReserve() {
-		// Sans réservation, Slug.depuis rend exactement le slug que la
-		// réinitialisation vide. C'est ce que ce test interdit.
-		assertThat(Slug.depuis("Demo Garage"))
-				.as("le nom dérive bien vers le slug réservé : c'est tout le problème")
-				.isEqualTo("demo-garage");
+	@DisplayName("aucun slug réservé n'est servi à l'inscription")
+	void aucunSlugReserveNEstServiALInscription() {
+		for (String reserve : Slug.RESERVES) {
+			// Le nom qui dérive vers ce slug. Sans réservation, Slug.depuis le
+			// rend exactement : c'est tout le problème, et c'est ce que la
+			// première assertion établit avant de l'interdire.
+			String nom = reserve.replace('-', ' ');
 
-		ReponseInscription reponse = inscrire("Demo Garage", "garage");
+			assertThat(Slug.depuis(nom))
+					.as("« %s » dérive bien vers le slug réservé", nom)
+					.isEqualTo(reserve);
 
-		assertThat(reponse.slug())
-				.as("un vrai locataire ne doit jamais porter un slug effaçable")
-				.isNotEqualTo("demo-garage");
-	}
-
-	@Test
-	@DisplayName("une clinique nommée « Demo » n'obtient pas le slug de la démonstration")
-	void uneCliniqueNommeeDemoNObtientPasLeSlugReserve() {
-		ReponseInscription reponse = inscrire("Demo", null);
-
-		assertThat(reponse.slug()).isNotEqualTo("demo");
+			assertThat(inscrire(nom, "garage").slug())
+					.as("un vrai locataire ne doit jamais porter le slug effaçable « %s »",
+							reserve)
+					.isNotEqualTo(reserve);
+		}
 	}
 
 	@Test

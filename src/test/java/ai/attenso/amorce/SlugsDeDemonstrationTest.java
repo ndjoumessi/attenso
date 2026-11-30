@@ -21,10 +21,11 @@ import org.junit.jupiter.api.Test;
 class SlugsDeDemonstrationTest {
 
 	@Test
-	@DisplayName("les deux démonstrations sont acceptées")
-	void lesDeuxDemonstrationsSontAcceptees() {
+	@DisplayName("les démonstrations installées sont acceptées")
+	void lesDemonstrationsInstalleesSontAcceptees() {
 		assertThat(ReinitialisationDemonstration.estUneDemonstration("demo")).isTrue();
 		assertThat(ReinitialisationDemonstration.estUneDemonstration("demo-garage")).isTrue();
+		assertThat(ReinitialisationDemonstration.estUneDemonstration("demo-atelier")).isTrue();
 	}
 
 	@Test
