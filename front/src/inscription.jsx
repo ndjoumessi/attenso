@@ -421,12 +421,18 @@ function Resultat({ reponse }) {
         que vos clients ouvrent depuis le QR code.
       </p>
 
+      {/* « Trois » et non deux : le formulaire de connexion demande
+          l'établissement, l'adresse ET le mot de passe. La page promettait
+          autrefois les deux derniers seulement, et on arrivait devant un champ
+          qu'on ne savait pas remplir. Ce pourquoi se lit ici et dans
+          `inscription.test.js` — il n'a jamais eu sa place dans le paragraphe
+          lui-même, qui s'adresse à qui vient de payer. */}
       <p className={aide}>
         Une fois le paiement confirmé, votre tableau d'accueil s'ouvre sur{' '}
         <a href="/connexion" className={`text-accent-texte underline ${ANNEAU}`}>/connexion</a>,
         avec <strong className="text-sur-fond">trois</strong> choses&nbsp;:
         l'identifiant ci-dessus, votre adresse et le mot de passe que vous venez
-        de choisir. La page en promettait deux, et le formulaire en demande trois.
+        de choisir.
       </p>
     </main>
   );
