@@ -1,6 +1,7 @@
 package ai.attenso.amorce;
 
 import ai.attenso.tenant.ContexteTenant;
+import ai.attenso.inscription.Slug;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,10 +33,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <li>{@code attenso.amorce.demonstration} doit être vrai aussi. Ce n'est PAS
  *     une condition de classe, donc ce {@code if} est vivant : le bean existe
  *     bien avec {@code demonstration} à faux.</li>
- * <li>La clinique visée doit se nommer {@value #SLUG_DE_LA_DEMONSTRATION}, lu
- *     <em>en base</em> sur la ligne qu'on s'apprête à vider, et pas seulement
- *     dans la configuration : {@code slug=cerisiers} avec les deux autres
- *     verrous posés ne vide pas une vraie clinique.</li>
+ * <li>Le slug visé doit appartenir aux démonstrations connues, lu <em>en base</em>
+ *     sur la ligne qu'on s'apprête à vider, et pas seulement dans la
+ *     configuration : {@code slug=cerisiers} avec les deux autres verrous posés
+ *     ne vide pas une vraie clinique. Voir
+ *     {@link #estUneDemonstration(String)}.</li>
  * </ol>
  *
  * <p>Chaque refus est journalisé en {@code WARN} avec sa raison, et ne touche
@@ -59,8 +61,26 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class ReinitialisationDemonstration implements ApplicationRunner {
 
-	/** Le seul slug que cette commande accepte de vider. */
-	static final String SLUG_DE_LA_DEMONSTRATION = "demo";
+	/**
+	 * Les seuls slugs que cette commande accepte de vider.
+	 *
+	 * <p>Volontairement la MÊME liste que {@link Slug#RESERVES}, et non une
+	 * copie : ce qui est effaçable ici doit être exactement ce que l'inscription
+	 * refuse de distribuer. Deux listes jumelles finiraient par diverger, et la
+	 * divergence ne se verrait qu'au moment où un vrai client perdrait ses
+	 * données.
+	 *
+	 * <p>Une liste CLOSE, et jamais un préfixe. Un {@code demo-%} ferait passer
+	 * un vrai locataire nommé {@code demo-dupont} pour une démonstration.
+	 * Ajouter un métier, c'est ajouter une ligne dans {@code Slug} — pas
+	 * assouplir le test.
+	 */
+	static final java.util.Set<String> SLUGS_DE_DEMONSTRATION = Slug.RESERVES;
+
+	/** Si ce slug désigne une démonstration, et donc s'il est effaçable. */
+	static boolean estUneDemonstration(String slug) {
+		return Slug.estReserve(slug);
+	}
 
 	/** La bande de {@code tenant_delai_grace_positif} (V1__socle.sql). */
 	static final int GRACE_MIN_SECONDES = 0;
@@ -138,9 +158,9 @@ public class ReinitialisationDemonstration implements ApplicationRunner {
 		}
 		Map<String, Object> clinique = lignes.get(0);
 		String enBase = (String) clinique.get("slug");
-		if (!SLUG_DE_LA_DEMONSTRATION.equals(enBase)) {
-			refuser("la clinique « " + enBase + " » n'est pas « " + SLUG_DE_LA_DEMONSTRATION
-					+ " » : une vraie clinique ne se réinitialise pas");
+		if (!estUneDemonstration(enBase)) {
+			refuser("la clinique « " + enBase + " » n'est pas une démonstration connue "
+					+ SLUGS_DE_DEMONSTRATION + " : une vraie clinique ne se réinitialise pas");
 			return;
 		}
 

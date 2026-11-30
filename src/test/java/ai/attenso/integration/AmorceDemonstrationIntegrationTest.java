@@ -96,7 +96,7 @@ class AmorceDemonstrationIntegrationTest extends SocleIntegration {
 	private AmorceClinique amorce(Instant instant, boolean active, boolean demonstration) {
 		ProprietesAmorce proprietes = new ProprietesAmorce(active, demonstration, "demo",
 				"Clinique de démonstration", "accueil@demo.attenso.test",
-				"mdp-de-demonstration-de-test", null, null, null, false);
+				"mdp-de-demonstration-de-test", null, null, null, false, null);
 		return new AmorceClinique(proprietes, tenants, applicatif, motsDePasse, jetons, motifs,
 				agenda, serviceAgenda, carnets, Clock.fixed(instant, PARIS));
 	}

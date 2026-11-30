@@ -84,9 +84,43 @@ public class AmorceClinique implements ApplicationRunner {
 		this.horloge = horloge;
 	}
 
-	private static final String MOTIF_CHAT_EN_CAISSE = "Chat stressé en caisse";
+	/**
+	 * Les mots que la démonstration emprunte au métier installé.
+	 *
+	 * <p>Seuls les LIBELLÉS changent d'un métier à l'autre. Les rangs, les
+	 * instants, les statuts et la veille chiffrée restent communs : ce sont des
+	 * nombres et des états, pas du vocabulaire, et c'est ce qui permet au garage
+	 * d'avoir la même richesse que la clinique sans dupliquer cette classe.
+	 *
+	 * @param motifHaut   le motif le plus prioritaire, rang 8 : ce qui justifie
+	 *        d'isoler ou de traiter avant tout le monde.
+	 * @param motifAppele le motif porté par le ticket appelé de la file, rang 7.
+	 * @param motifBas    un motif de confort sous les défauts, rang 3 : il passe
+	 *        devant la file normale sans doubler quelqu'un de plus pressé.
+	 * @param rendezVous  trois libellés d'agenda, dans l'ordre où ils sont posés.
+	 */
+	private record MotsDeLaDemo(String motifHaut, String motifAppele, String motifBas,
+			List<String> rendezVous) {
+	}
 
-	private static final short RANG_CHAT_EN_CAISSE = 7;
+	private static final MotsDeLaDemo MOTS_VETERINAIRE = new MotsDeLaDemo(
+			"Animal potentiellement contagieux", "Chat stressé en caisse",
+			"Contrôle post-opératoire court",
+			List.of("Rappel de vaccin annuel", "Contrôle post-opératoire : retrait des fils",
+					"Boiterie depuis trois jours"));
+
+	private static final MotsDeLaDemo MOTS_GARAGE = new MotsDeLaDemo(
+			"Véhicule non roulant sur le parking", "Client sans solution de mobilité",
+			"Reprise après diagnostic court",
+			List.of("Révision des 30 000 km", "Changement des plaquettes avant",
+					"Contrôle avant départ en vacances"));
+
+	/** Les mots du métier installé. */
+	private MotsDeLaDemo mots() {
+		return proprietes.metierInstalle() == Metier.GARAGE ? MOTS_GARAGE : MOTS_VETERINAIRE;
+	}
+
+	private static final short RANG_MOTIF_APPELE = 7;
 
 	/**
 	 * Motifs propres à la clinique de démonstration, en plus des deux défauts.
@@ -112,10 +146,11 @@ public class AmorceClinique implements ApplicationRunner {
 		// « Contrôle post-opératoire » en dessous des défauts : c'est du confort,
 		// pas une dégradation, il passe devant la file normale sans doubler personne
 		// de plus pressé.
-		short ordre = (short) (MotifDao.defauts(Metier.VETERINAIRE).size() + 1);
-		motifs.ajouter(tenantId, "Animal potentiellement contagieux", (short) 8, ordre++);
-		motifs.ajouter(tenantId, MOTIF_CHAT_EN_CAISSE, RANG_CHAT_EN_CAISSE, ordre++);
-		motifs.ajouter(tenantId, "Contrôle post-opératoire court", (short) 3, ordre);
+		MotsDeLaDemo mots = mots();
+		short ordre = (short) (MotifDao.defauts(proprietes.metierInstalle()).size() + 1);
+		motifs.ajouter(tenantId, mots.motifHaut(), (short) 8, ordre++);
+		motifs.ajouter(tenantId, mots.motifAppele(), RANG_MOTIF_APPELE, ordre++);
+		motifs.ajouter(tenantId, mots.motifBas(), (short) 3, ordre);
 	}
 
 	/** Un ticket tel qu'il est posé en base : l'état et les instants qui vont avec. */
@@ -162,7 +197,12 @@ public class AmorceClinique implements ApplicationRunner {
 			semerLaFileDuJour(tenantId, aujourdhui);
 			semerLaVeille(tenantId, dernierJourOuvre(aujourdhui));
 			semerLAgenda(tenantId, aujourdhui);
-			semerLesCarnets(tenantId, aujourdhui);
+			// Le carnet de santé est une notion vétérinaire. On n'en invente pas
+			// l'équivalent pour le garage : un carnet d'entretien serait un
+			// produit à concevoir, pas une démonstration à semer.
+			if (proprietes.metierInstalle() == Metier.VETERINAIRE) {
+				semerLesCarnets(tenantId, aujourdhui);
+			}
 		});
 	}
 
@@ -279,11 +319,11 @@ public class AmorceClinique implements ApplicationRunner {
 				// Les deux passages prioritaires arrivent APRÈS l'appel du ticket
 				// précédent : appelé avant eux alors qu'ils attendaient, il leur
 				// aurait doublé la file, ce que la priorité interdit.
-				new TicketDemo(Statut.APPELE, Origine.ACCUEIL, RANG_CHAT_EN_CAISSE,
-						MOTIF_CHAT_EN_CAISSE, ilYa.apply(13), ilYa.apply(1),
+				new TicketDemo(Statut.APPELE, Origine.ACCUEIL, RANG_MOTIF_APPELE,
+						mots().motifAppele(), ilYa.apply(13), ilYa.apply(1),
 						ilYa.apply(1).plus(delaiGrace(tenantId)), null, null),
 				new TicketDemo(Statut.PREVENU, Origine.ACCUEIL, Priorite.PRIORITAIRE,
-						MotifDao.defauts(Metier.VETERINAIRE).get(0), ilYa.apply(11),
+						MotifDao.defauts(proprietes.metierInstalle()).get(0), ilYa.apply(11),
 						null, null, null, null),
 				enFile(Statut.EN_ATTENTE, Origine.COMPTOIR, ilYa.apply(6)));
 		poserLesTickets(tenantId, jour, file);
@@ -394,11 +434,10 @@ public class AmorceClinique implements ApplicationRunner {
 		serviceAgenda.genererDepuis(tenantId, aujourdhui);
 		LocalDate demain = prochainJourOuvre(aujourdhui);
 		LocalDate apresDemain = prochainJourOuvre(demain);
-		poserUnRendezVous(tenantId, demain, LocalTime.of(9, 30), "Rappel de vaccin annuel");
-		poserUnRendezVous(tenantId, demain, LocalTime.of(11, 0),
-				"Contrôle post-opératoire : retrait des fils");
-		poserUnRendezVous(tenantId, apresDemain, LocalTime.of(10, 30),
-				"Boiterie depuis trois jours");
+		List<String> libelles = mots().rendezVous();
+		poserUnRendezVous(tenantId, demain, LocalTime.of(9, 30), libelles.get(0));
+		poserUnRendezVous(tenantId, demain, LocalTime.of(11, 0), libelles.get(1));
+		poserUnRendezVous(tenantId, apresDemain, LocalTime.of(10, 30), libelles.get(2));
 	}
 
 	private static LocalDate prochainJourOuvre(LocalDate jour) {
@@ -475,12 +514,12 @@ public class AmorceClinique implements ApplicationRunner {
 		String jetonEcran = proprietes.avecEcran() ? jetons.suivante() : null;
 		jdbc.update("""
 				INSERT INTO tenant (id, slug, nom, fuseau, delai_grace_secondes,
-				                    seuil_prevenir, actif, expediteur_sms, jeton_ecran)
-				VALUES (?, ?, ?, 'Europe/Paris', ?, ?, true, ?, ?)
+				                    seuil_prevenir, actif, expediteur_sms, jeton_ecran, metier)
+				VALUES (?, ?, ?, 'Europe/Paris', ?, ?, true, ?, ?, ?)
 				""", tenantId, proprietes.slug(), proprietes.nom(),
 				(int) delaiGraceConfigure().toSeconds(),
 				proprietes.seuilPrevenir() == null ? 2 : proprietes.seuilPrevenir(), expediteur,
-				jetonEcran);
+				jetonEcran, proprietes.metierInstalle().valeurBase());
 
 		// La table « utilisateur » EST soumise au RLS : sans tenant lié, la
 		// politique refuserait l'insertion (WITH CHECK compare à NULL). Il faut
@@ -496,7 +535,7 @@ public class AmorceClinique implements ApplicationRunner {
 		// du métier installé. La clinique les renomme, les désactive ou en
 		// ajoute ensuite.
 		ContexteTenant.executer(tenantId,
-				() -> motifs.poserLesDefauts(tenantId, Metier.VETERINAIRE));
+				() -> motifs.poserLesDefauts(tenantId, proprietes.metierInstalle()));
 
 		// La démonstration (file, rendez-vous, carnets, mesure et motifs inventés)
 		// n'est posée que sur demande expresse : « active » ne suffit pas, c'est
