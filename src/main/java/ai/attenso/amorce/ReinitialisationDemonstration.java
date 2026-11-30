@@ -1,6 +1,7 @@
 package ai.attenso.amorce;
 
 import ai.attenso.tenant.ContexteTenant;
+import ai.attenso.inscription.Slug;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -63,17 +64,22 @@ public class ReinitialisationDemonstration implements ApplicationRunner {
 	/**
 	 * Les seuls slugs que cette commande accepte de vider.
 	 *
+	 * <p>Volontairement la MÊME liste que {@link Slug#RESERVES}, et non une
+	 * copie : ce qui est effaçable ici doit être exactement ce que l'inscription
+	 * refuse de distribuer. Deux listes jumelles finiraient par diverger, et la
+	 * divergence ne se verrait qu'au moment où un vrai client perdrait ses
+	 * données.
+	 *
 	 * <p>Une liste CLOSE, et jamais un préfixe. Un {@code demo-%} ferait passer
-	 * un vrai locataire nommé {@code demo-dupont} pour une démonstration, et
-	 * cette commande viderait son activité sans rien signaler d'anormal.
-	 * Ajouter un métier, c'est ajouter une ligne ici — pas assouplir le test.
+	 * un vrai locataire nommé {@code demo-dupont} pour une démonstration.
+	 * Ajouter un métier, c'est ajouter une ligne dans {@code Slug} — pas
+	 * assouplir le test.
 	 */
-	static final java.util.Set<String> SLUGS_DE_DEMONSTRATION =
-			java.util.Set.of("demo", "demo-garage");
+	static final java.util.Set<String> SLUGS_DE_DEMONSTRATION = Slug.RESERVES;
 
 	/** Si ce slug désigne une démonstration, et donc s'il est effaçable. */
 	static boolean estUneDemonstration(String slug) {
-		return slug != null && SLUGS_DE_DEMONSTRATION.contains(slug);
+		return Slug.estReserve(slug);
 	}
 
 	/** La bande de {@code tenant_delai_grace_positif} (V1__socle.sql). */

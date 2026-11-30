@@ -16,6 +16,27 @@ public final class Slug {
 	/** Assez pour rester lisible, assez court pour tenir dans un QR dense. */
 	public static final int LONGUEUR_MAX = 40;
 
+	/**
+	 * Les slugs qu'aucune inscription ne peut obtenir.
+	 *
+	 * <p>Ce sont ceux des démonstrations, que la commande de réinitialisation
+	 * accepte de VIDER. Le slug est dérivé du nom saisi : sans cette
+	 * réservation, un garage inscrit sous « Demo Garage » porterait
+	 * {@code demo-garage}, et la première réinitialisation effacerait ses
+	 * tickets, son agenda et sa veille — en journalisant une réussite.
+	 *
+	 * <p>Une liste CLOSE, jamais un préfixe : {@code demo-dupont} est un nom de
+	 * client parfaitement légitime, et le renommer d'office serait un défaut à
+	 * son tour.
+	 */
+	public static final java.util.Set<String> RESERVES =
+			java.util.Set.of("demo", "demo-garage");
+
+	/** Si ce slug est réservé aux démonstrations, et donc interdit à l'inscription. */
+	public static boolean estReserve(String slug) {
+		return slug != null && RESERVES.contains(slug);
+	}
+
 	private Slug() {
 	}
 

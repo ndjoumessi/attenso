@@ -184,12 +184,15 @@ public class ServiceInscription {
 		// Sans tenir compte des cliniques INACTIVES, une inscription en attente
 		// de paiement laisserait son adresse paraître libre, et la suivante du
 		// même nom buterait sur l'index unique au milieu de son inscription.
-		if (!tenants.existsBySlug(base)) {
+		// Un slug réservé est traité comme PRIS, même si aucune clinique ne le
+		// porte encore : la démonstration peut n'être pas installée sur cette
+		// instance, et c'est justement le moment où l'inscription le donnerait.
+		if (!tenants.existsBySlug(base) && !Slug.estReserve(base)) {
 			return base;
 		}
 		for (int suffixe = 2; suffixe <= SUFFIXES_ESSAYES; suffixe++) {
 			String candidat = base + "-" + suffixe;
-			if (!tenants.existsBySlug(candidat)) {
+			if (!tenants.existsBySlug(candidat) && !Slug.estReserve(candidat)) {
 				return candidat;
 			}
 		}
