@@ -68,6 +68,18 @@ Palliatif en place : la garde d'inscription boucle sur `RESERVES` plutôt que su
 une liste recopiée, donc un slug ajouté au code est gardé sans qu'on y pense. Il
 reste à ne pas oublier de l'ajouter.
 
+## L'envoi de courriel est asynchrone, et le diagnostic doit l'être aussi
+
+`ServiceReinitialisation.demander` remet tout à un fil d'exécution — y compris
+la recherche de la clinique — pour que la requête reparte en temps constant et
+ne trahisse pas, au chronomètre, l'existence d'un compte. Conséquence pour qui
+diagnostique : **un journal lu dans la foulée de la requête ne montre rien
+encore.** Mesuré le 2026-12-01 : l'échec d'authentification est arrivé six
+secondes après le `204`, et une lecture immédiate avait conclu au succès.
+
+Les trois chemins parlent désormais — lien envoyé, clinique inconnue, compte
+inconnu — mais il faut toujours **attendre** avant de lire.
+
 ## Mineurs de la refonte de la page d'accueil
 
 Tous encore vrais :
