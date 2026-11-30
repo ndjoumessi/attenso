@@ -1,5 +1,6 @@
 package ai.attenso.web;
 
+import ai.attenso.paiement.ChargeIllisible;
 import ai.attenso.paiement.ProprietesPaiement;
 import ai.attenso.paiement.ServicePaiement;
 import com.stripe.exception.SignatureVerificationException;
@@ -57,10 +58,21 @@ public class ControleurPaiement {
 		catch (SignatureVerificationException fausse) {
 			return refus("signature de webhook invalide");
 		}
-		paiements.traiter(evenement);
+		try {
+			paiements.traiter(evenement);
+		}
+		catch (ChargeIllisible illisible) {
+			// La SEULE erreur qu'on renvoie à Stripe, et elle est délibérée :
+			// l'événement nous CONCERNE mais nous est illisible, donc il faut
+			// qu'il revienne. L'ERREUR est déjà au journal, côté service.
+			return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+					.body("charge illisible");
+		}
 		// 200 même quand l'événement ne nous concerne pas : une erreur ferait
 		// rejouer Stripe indéfiniment pour un événement qu'on ne traitera
 		// jamais, et finirait par faire désactiver le point de terminaison.
+		// Un événement qu'on traite mais qu'on ne sait pas lire est l'autre
+		// cas, traité juste au-dessus.
 		return ResponseEntity.ok("reçu");
 	}
 
