@@ -190,3 +190,141 @@ describe('la connexion ne doit pas être un cul-de-sac', () => {
     assert.match(source, /\/t\//, "l'aide ne renvoie pas à l'adresse du comptoir");
   });
 });
+
+describe("l'oeil du mot de passe", () => {
+  /**
+   * Le bloc du champ de mot de passe, et lui seul.
+   *
+   * Borné de son étiquette au repère suivant : sans cette borne, « type=
+   * "button" » serait trouvé sur le bouton « Mot de passe oublié ? », qui est
+   * dix lignes plus bas et le porte déjà. La garde passerait sur une page où
+   * l'œil n'existe pas.
+   */
+  const champMotDePasse = (source) => {
+    const debut = source.indexOf('htmlFor="mdp"');
+    // Jusqu'à l'étiquette SUIVANTE, et non jusqu'à `<Erreur>` : la case à
+    // cocher s'intercale entre les deux, et une fenêtre qui l'engloberait
+    // ferait passer les gardes de l'oeil sur les attributs de la case.
+    const suivante = source.indexOf('htmlFor=', debut + 1);
+    const fin = suivante > 0 ? suivante : source.indexOf('<Erreur>', debut);
+    assert.ok(debut > 0 && fin > debut, 'le champ du mot de passe a changé de forme');
+    return source.slice(debut, fin);
+  };
+
+  /**
+   * On tape un mot de passe à l'aveugle sur une tablette, debout, au comptoir,
+   * souvent avec un clavier tactile qui n'affiche pas la dernière lettre. L'œil
+   * est ce qui évite le troisième essai — et le compteur à dix tentatives.
+   *
+   * Masqué PAR DÉFAUT : la valeur par défaut est la seule qui compte, puisque
+   * c'est celle que la page a quand quelqu'un passe derrière le comptoir.
+   */
+  it('masque le mot de passe par défaut et le révèle par un état', () => {
+    const source = sansCommentaires(lire(CONNEXION));
+    const bloc = champMotDePasse(source);
+
+    assert.match(bloc, /type=\{[^}]*mdpVisible[^}]*\}/,
+      "le type du champ ne dépend d'aucun état : rien ne peut le révéler");
+    assert.match(bloc, /'password'/,
+      'le champ ne retombe jamais sur « password »');
+    assert.match(source, /\[mdpVisible, setMdpVisible\] = useState\(false\)/,
+      'le mot de passe est visible dès l\'ouverture de la page');
+  });
+
+  /**
+   * `type="button"` n'est pas un détail de style : dans un `<form>`, un bouton
+   * sans type vaut `submit`. L'œil enverrait donc le formulaire — à chaque clic,
+   * avec un mot de passe à moitié tapé, et le compteur de tentatives tombe à
+   * dix par dix minutes.
+   */
+  it("l'œil ne soumet pas le formulaire", () => {
+    const bloc = champMotDePasse(sansCommentaires(lire(CONNEXION)));
+
+    assert.match(bloc, /<button[^>]*type="button"/,
+      'le bouton de révélation soumet le formulaire à chaque clic');
+  });
+
+  /**
+   * Une icône seule n'a pas de nom. Et le nom doit SUIVRE l'état : « Afficher »
+   * sur un mot de passe déjà affiché envoie à l'inverse de ce qui va se passer.
+   */
+  it("l'œil dit ce qu'il fait, dans les deux états", () => {
+    const bloc = champMotDePasse(sansCommentaires(lire(CONNEXION)));
+
+    assert.match(bloc, /aria-label=/, "le bouton n'a aucun nom accessible");
+    assert.match(bloc, /Afficher le mot de passe/,
+      'le nom ne couvre pas l\'état masqué');
+    assert.match(bloc, /Masquer le mot de passe/,
+      'le nom ne couvre pas l\'état révélé');
+  });
+});
+
+describe('ce que la page de connexion repropose', () => {
+  const SESSION = 'front/src/accueil/session.js';
+
+  /**
+   * Le comptoir retape chaque matin trois champs dont deux ne changent jamais :
+   * la session dure douze heures (`attenso.jeton.duree-personnel=PT12H`).
+   */
+  it("reprend l'établissement et l'adresse du dernier succès", () => {
+    const source = sansCommentaires(lire(CONNEXION));
+
+    const slug = source.slice(source.indexOf('id="slug"'),
+      source.indexOf('aide-slug'));
+    const email = source.slice(source.indexOf('id="email"'),
+      source.indexOf('htmlFor="mdp"'));
+
+    assert.match(slug, /defaultValue=/,
+      "l'établissement n'est jamais repris : le comptoir le retape chaque matin");
+    assert.match(email, /defaultValue=/, "l'adresse n'est jamais reprise");
+  });
+
+  /**
+   * Écrite au SUCCÈS seulement. Retenir un établissement refusé reproposerait
+   * chaque matin la valeur qui ne marche pas.
+   */
+  it('ne retient qu\'après un succès, et oublie quand la case est décochée', () => {
+    const source = sansCommentaires(lire(CONNEXION));
+    const appel = source.indexOf("appel('/api/connexion'");
+    const retenir = source.indexOf('retenirLaConnexion(');
+    const oublier = source.indexOf('oublierLaConnexion(');
+
+    assert.ok(retenir > appel && appel > 0,
+      'la mémoire est écrite avant de savoir si la connexion a réussi');
+    assert.ok(oublier > appel,
+      'décocher la case ne supprime rien : la mémoire survit au refus');
+  });
+
+  /**
+   * GARDE D'ABSENCE, accompagnée de la garde de présence ci-dessus — seule,
+   * elle passerait d'autant mieux que plus rien ne serait retenu.
+   *
+   * Le mot de passe est effacé du champ dès qu'il est parti, délibérément. Le
+   * ranger dans le stockage reviendrait sur ce choix, en clair, sur une
+   * tablette posée sur un comptoir public — et l'oeil l'afficherait en un clic.
+   */
+  it('ne range jamais le mot de passe', () => {
+    const source = sansCommentaires(lire(CONNEXION));
+    const debut = source.indexOf('retenirLaConnexion(');
+    const appelRetenir = source.slice(debut, source.indexOf(')', debut) + 1);
+
+    assert.ok(debut > 0, 'rien ne retient plus rien');
+    assert.doesNotMatch(appelRetenir, /mdp|motDePasse|password/,
+      'le mot de passe entre dans le stockage : ' + appelRetenir);
+  });
+
+  /**
+   * Se déconnecter n'est pas oublier sur quel comptoir on travaille. Si
+   * `oublierSession` emportait cette clé, la case serait vidée à chaque 401 et
+   * ne servirait à rien.
+   */
+  it('garde la mémoire quand la session est oubliée', () => {
+    const source = sansCommentaires(lire(SESSION));
+    const corps = source.slice(source.indexOf('export function oublierSession'),
+      source.indexOf('export function oublierSession') + 400);
+
+    assert.match(source, /CLE_MEMOIRE/, 'la clé de mémoire n\'existe pas');
+    assert.doesNotMatch(corps, /CLE_MEMOIRE/,
+      'la déconnexion efface aussi ce que la page repropose');
+  });
+});

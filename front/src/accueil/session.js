@@ -17,6 +17,41 @@ export const CLE_METIER = 'attenso.metier';
 // seul : sans ça, la confirmation disparaîtrait avec la page qui l'a demandée.
 export const CLE_MDP_CHANGE = 'attenso.mdp-change';
 
+/**
+ * Ce que la page de connexion REPROPOSE, et qui n'est pas une session.
+ *
+ * <p>L'établissement et l'adresse, JAMAIS le mot de passe : celui-ci est
+ * effacé du champ dès qu'il est parti — choix délibéré de `Connexion.jsx` —
+ * et le ranger ici y reviendrait, en clair, sur une tablette posée sur un
+ * comptoir public.
+ *
+ * <p>Survit à {@link oublierSession}, et c'est voulu : se déconnecter n'est
+ * pas oublier sur quel comptoir on travaille. Sans ça la case serait vidée au
+ * premier 401 et ne servirait à rien.
+ */
+export const CLE_MEMOIRE = 'attenso.memoire-connexion';
+
+/**
+ * L'établissement et l'adresse du dernier succès, ou `null`.
+ *
+ * <p>Illisible — version antérieure, écriture interrompue — vaut `null` : une
+ * valeur abîmée ne doit pas empêcher de se connecter.
+ */
+export function memoireDeConnexion() {
+  try {
+    const brut = localStorage.getItem(CLE_MEMOIRE);
+    return brut ? JSON.parse(brut) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function retenirLaConnexion(slug, email) {
+  localStorage.setItem(CLE_MEMOIRE, JSON.stringify({ slug, email }));
+}
+
+export const oublierLaConnexion = () => localStorage.removeItem(CLE_MEMOIRE);
+
 export const jetonCourant = () => localStorage.getItem(CLE_JETON);
 
 export const entete = (jeton) => ({ Authorization: `Bearer ${jeton}` });

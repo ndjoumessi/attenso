@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { appel } from '../../../src/main/resources/static/app/attenso.js';
 import { vider as viderJournal } from '../../../src/main/resources/static/app/journal.js';
@@ -8,13 +9,22 @@ import { BandeLegale, Retour } from '../composants/chrome.jsx';
 import {
   AIDE, ANNEAU, CHAMP, ETIQUETTE, Erreur, Info, PRESSE, Principal,
 } from '../composants/formulaire.jsx';
-import { CLE_CLINIQUE, CLE_JETON, CLE_METIER, CLE_SLUG } from './session.js';
+import {
+  CLE_CLINIQUE, CLE_JETON, CLE_METIER, CLE_SLUG,
+  memoireDeConnexion, oublierLaConnexion, retenirLaConnexion,
+} from './session.js';
 import { MOTS_NEUTRES, le, vitrineDuMetier } from '../composants/lexique.js';
 
 export function Connexion({ surConnexion }) {
   const [erreur, setErreur] = useState(null);
   const [oubliEnvoye, setOubliEnvoye] = useState(false);
   const [envoi, setEnvoi] = useState(false);
+  const [mdpVisible, setMdpVisible] = useState(false);
+  // Lu au PREMIER rendu, sans effet ni scintillement : `accueil.html` n'est
+  // pas pré-rendu — voir la liste `PAGES` de `prerender.mjs`. Une page
+  // pré-rendue ne pourrait pas, et devrait passer par un effet.
+  const [memoire] = useState(memoireDeConnexion);
+  const [seSouvenir, setSeSouvenir] = useState(memoire !== null);
 
   async function entrer(evenement) {
     evenement.preventDefault();
@@ -43,6 +53,14 @@ export function Connexion({ surConnexion }) {
       // Le métier est rangé ICI, et pas seulement lu de `/api/compte` : le
       // tableau s'affiche avant d'avoir réussi un appel.
       localStorage.setItem(CLE_METIER, reponse.metier);
+      // Au SUCCÈS seulement, et le slug tel que le SERVEUR l'orthographie :
+      // retenir ce qui a été tapé reproposerait chaque matin une casse ou une
+      // espace que la connexion a corrigée.
+      if (seSouvenir) {
+        retenirLaConnexion(reponse.slug, f.email.value.trim().toLowerCase());
+      } else {
+        oublierLaConnexion();
+      }
       // Le mot de passe quitte la mémoire de la page dès qu'il est parti.
       f.mdp.value = '';
       surConnexion(reponse.jeton);
@@ -108,6 +126,7 @@ export function Connexion({ surConnexion }) {
         <div>
           <label className={ETIQUETTE} htmlFor="slug">Établissement</label>
           <input id="slug" name="slug" autoComplete="organization" required
+                 defaultValue={memoire?.slug ?? ''}
                  aria-describedby="aide-slug" className={CHAMP} />
           {/* « Clinique » seul laissait le choix entre le nom de
               l'établissement et son identifiant — et celui-ci n'est pas
@@ -125,12 +144,48 @@ export function Connexion({ surConnexion }) {
         <div>
           <label className={ETIQUETTE} htmlFor="email">Adresse</label>
           <input id="email" name="email" type="email" autoComplete="username"
-                 required className={CHAMP} />
+                 required defaultValue={memoire?.email ?? ''} className={CHAMP} />
         </div>
         <div>
           <label className={ETIQUETTE} htmlFor="mdp">Mot de passe</label>
-          <input id="mdp" name="mdp" type="password"
-                 autoComplete="current-password" required className={CHAMP} />
+          {/* On tape ce mot de passe debout, sur une tablette, avec un clavier
+              tactile qui n'affiche pas toujours la dernière lettre. Sans l'oeil,
+              la faute de frappe ne se voit qu'au refus — et le compteur n'en
+              laisse que dix par quart d'heure.
+
+              `top-2 bottom-0` plutôt que `inset-y-0` : `CHAMP` porte `mt-2`,
+              donc la boîte du champ commence 8 px plus bas que l'enveloppe.
+              Avec `inset-y-0` le bouton déborde vers le haut, sur l'étiquette. */}
+          <div className="relative">
+            <input id="mdp" name="mdp" type={mdpVisible ? 'text' : 'password'}
+                   autoComplete="current-password" required
+                   className={`${CHAMP} pr-14`} />
+            <button type="button"
+                    onClick={() => setMdpVisible((visible) => !visible)}
+                    aria-label={mdpVisible ? 'Masquer le mot de passe'
+                      : 'Afficher le mot de passe'}
+                    className={`absolute bottom-0 right-0 top-2 flex items-center
+                                px-4 text-sur-fond-doux ${PRESSE} ${ANNEAU}`}>
+              {mdpVisible
+                ? <EyeOff aria-hidden="true" className="size-5" />
+                : <Eye aria-hidden="true" className="size-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* L'établissement et l'adresse, jamais le mot de passe : la session
+            dure douze heures, donc le comptoir retape chaque matin trois
+            champs dont deux ne changent jamais. Le troisième reste à taper —
+            le gestionnaire du navigateur sait le remplir, les attributs
+            `autoComplete` sont là pour ça. */}
+        <div className="flex items-center gap-3">
+          <input id="memoire" name="memoire" type="checkbox"
+                 checked={seSouvenir}
+                 onChange={(e) => setSeSouvenir(e.currentTarget.checked)}
+                 className={`size-5 shrink-0 accent-accent ${ANNEAU}`} />
+          <label htmlFor="memoire" className="cible-min flex items-center">
+            Se souvenir de cet établissement
+          </label>
         </div>
 
         <Erreur>{erreur}</Erreur>
