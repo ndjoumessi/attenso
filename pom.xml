@@ -129,7 +129,7 @@
 		<dependency>
 			<groupId>com.stripe</groupId>
 			<artifactId>stripe-java</artifactId>
-			<version>34.1.0</version>
+			<version>34.2.0</version>
 		</dependency>
 
 		<!-- EF-307 : Web Push (VAPID + chiffrement aes128gcm du contenu). Le
