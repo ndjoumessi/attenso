@@ -28,9 +28,16 @@ public final class Slug {
 	 * <p>Une liste CLOSE, jamais un préfixe : {@code demo-dupont} est un nom de
 	 * client parfaitement légitime, et le renommer d'office serait un défaut à
 	 * son tour.
+	 *
+	 * <p><strong>Elle doit suivre les variables d'amorçage, et rien ne l'y
+	 * oblige.</strong> Le slug d'une démonstration vit dans
+	 * {@code ATTENSO_AMORCE_SLUG}, côté exploitation ; sa réservation vit ici,
+	 * côté code. Installer une démonstration sans l'ajouter à cette liste la
+	 * laisse distribuable à l'inscription et refusée par la réinitialisation,
+	 * qui lit la même liste. Les deux se posent ensemble ou pas du tout.
 	 */
 	public static final java.util.Set<String> RESERVES =
-			java.util.Set.of("demo", "demo-garage");
+			java.util.Set.of("demo", "demo-garage", "demo-atelier");
 
 	/** Si ce slug est réservé aux démonstrations, et donc interdit à l'inscription. */
 	public static boolean estReserve(String slug) {

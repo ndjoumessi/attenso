@@ -53,6 +53,21 @@ il faut l'ajouter à la main depuis le produit.
 Ce n'est pas un défaut en soi : la réinitialisation est chirurgicale par conception. Mais
 c'est contre-intuitif, et ça se découvre au mauvais moment.
 
+## Le slug d'une démonstration vit à deux endroits qui ne se parlent pas
+
+Côté exploitation, `ATTENSO_AMORCE_SLUG` décide quel locataire l'amorce
+installe. Côté code, `Slug.RESERVES` décide lequel l'inscription refuse de
+distribuer — et, par le même ensemble, lequel la réinitialisation accepte de
+vider. **Rien ne relie les deux.**
+
+Installer une démonstration en posant la variable sans toucher au code la laisse
+distribuable à un vrai client, et refusée par la commande qui sert à la rejouer.
+Aucun test ne peut l'attraper : la variable n'existe qu'en production.
+
+Palliatif en place : la garde d'inscription boucle sur `RESERVES` plutôt que sur
+une liste recopiée, donc un slug ajouté au code est gardé sans qu'on y pense. Il
+reste à ne pas oublier de l'ajouter.
+
 ## Mineurs de la refonte de la page d'accueil
 
 Tous encore vrais :
