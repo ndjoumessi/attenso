@@ -11,7 +11,7 @@ import {
 import { aujourdhui, jourLong } from '../../src/main/resources/static/app/formats.js';
 import { SidebarInset, SidebarProvider } from '@/ui/sidebar';
 import {
-  AIDE, ANNEAU, CHAMP, ETIQUETTE, Erreur, Info, PRESSE, Principal, attenue,
+  AIDE, ANNEAU, CHAMP, ETIQUETTE, EVITEMENT, Erreur, Info, PRESSE, Principal, attenue,
 } from './composants/formulaire.jsx';
 import { Connexion } from './accueil/Connexion.jsx';
 import { File } from './accueil/File.jsx';
@@ -255,12 +255,7 @@ function Tableau({ jeton, surDeconnexion }) {
           début ; cet écran-ci, celui que l'accueil tient toute la journée, non.
           Invisible tant qu'il n'a pas le focus, premier dans l'ordre du DOM
           pour être atteint avant la barre. */}
-      <a href="#tableau"
-         className={`sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0
-                     focus:z-30 focus:m-3 focus:rounded-[var(--rayon)]
-                     focus:border focus:border-bordure-controle focus:bg-surface
-                     focus:px-4 focus:py-2 focus:font-semibold focus:shadow-1
-                     ${ANNEAU}`}>
+      <a href="#tableau" className={`${EVITEMENT} focus:top-0 focus:left-0`}>
         Aller au tableau
       </a>
       <Barre courriel={courriel} role={role} vueCourante={vue} enFile={tableau?.enFile ?? 0}

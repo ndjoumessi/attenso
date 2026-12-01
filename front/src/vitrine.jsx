@@ -2,7 +2,9 @@ import { ApercuFile, FIGURE_GARAGE, FIGURE_VETERINAIRE } from './composants/aper
 import { BandeLegale } from './composants/chrome.jsx';
 import { Marque } from './composants/marque.jsx';
 import { Appel, Bande, Colonne, Fleche, Mesure, RYTHME } from './composants/base.jsx';
-import { ANNEAU } from './composants/formulaire.jsx';
+import {
+  ANNEAU, EVITEMENT,
+} from './composants/formulaire.jsx';
 import { avecMetier } from './composants/lexique.js';
 
 // Les trois tracés et le chrome de la page sont EXPORTÉS : la vitrine garage
@@ -187,10 +189,7 @@ export function Pied({ promesse, metier = null }) {
 export function Vitrine() {
   return (
     <>
-      <a href="#contenu"
-         className={`sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-3
-                    focus:rounded-[var(--rayon)] focus:bg-accent focus:px-4 focus:py-3
-                    focus:text-sur-accent ${ANNEAU}`}>
+      <a href="#contenu" className={EVITEMENT}>
         Aller au contenu
       </a>
       <Entete />
