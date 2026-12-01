@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,7 +34,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  */
 @SpringBootTest
 @Import({ ai.attenso.paiement.PasserelleFausse.Config.class,
-		ai.attenso.courriel.ResolveurMxFactice.class })
+		ai.attenso.courriel.ResolveurMxFactice.class,
+		TravailSurPlace.class })
 public abstract class SocleIntegration {
 
 	protected static final String ROLE_APPLICATIF = "attenso_app";
@@ -41,6 +43,9 @@ public abstract class SocleIntegration {
 	private static final String MDP_APPLICATIF = "mdp_de_test";
 
 	private static final String JAMAIS = "0 0 5 31 2 *";
+
+	/** Au-delà, ce n'est plus de la contention mais un verrou qui ne lâche pas. */
+	private static final int TENTATIVES_NETTOYAGE = 5;
 
 	/** Secret de signature des webhooks, pour les tests seulement. */
 	protected static final String SECRET_WEBHOOK = "whsec_secret_de_test";
@@ -189,12 +194,71 @@ public abstract class SocleIntegration {
 		ContexteTenant.delier();
 	}
 
+	/**
+	 * Le nettoyage RENONCE et RECOMMENCE plutôt que de mourir en blocage.
+	 *
+	 * <p>Quatre CI rouges le 2026-12-01 sur « deadlock detected », et trois
+	 * corrections avant de comprendre. PostgreSQL nommait pourtant les
+	 * relations par leur oid ; une sonde jetable les a traduites — 16402 est
+	 * {@code tenant}, 16450 {@code ticket}, 16519 {@code journal_acces}.
+	 *
+	 * <p>Deux blocages, deux inversions OPPOSÉES :
+	 *
+	 * <pre>
+	 * TRUNCATE attend ticket   ← l'application tient ticket, veut journal_acces
+	 * TRUNCATE attend ticket   ← l'application tient ticket, veut tenant
+	 * </pre>
+	 *
+	 * <p><strong>Aucun ordre de tables ne peut donc convenir</strong> :
+	 * l'application elle-même n'a pas d'ordre de verrous cohérent — un chemin
+	 * va du ticket vers le journal, un autre du ticket vers le locataire par
+	 * une vérification de clé étrangère. Réordonner la liste ne faisait que
+	 * déplacer le cycle, ce qui a été mesuré et non supposé.
+	 *
+	 * <p>D'où ce traitement, qui est le seul correct ici : un plafond
+	 * d'attente, puis on relâche TOUT et on retente. Relâcher est ce qui
+	 * dénoue le cycle — la transaction applicative finit, et la tentative
+	 * suivante passe. Ce n'est pas un contournement : c'est la façon standard
+	 * de nettoyer une base que quelqu'un d'autre peut encore toucher.
+	 *
+	 * <p>Ce que ça ne répare PAS : la transaction applicative encore ouverte
+	 * au moment du nettoyage. Deux tentatives pour l'éliminer ont échoué —
+	 * les ordonnanceurs, puis le travail différé — et sont consignées dans
+	 * {@code docs/dette-ouverte.md}. Les deux corrigeaient de vrais défauts,
+	 * aucune n'était la cause.
+	 */
 	private void viderLesTables() {
-		proprietaire.execute("""
-				TRUNCATE commande, journal_acces, notification, ticket, utilisateur, tenant
-				CASCADE
-				""");
+		RuntimeException derniere = null;
+		for (int tentative = 1; tentative <= TENTATIVES_NETTOYAGE; tentative++) {
+			try {
+				// UN SEUL execute, et c'est ESSENTIEL : `proprietaire` est bâti
+				// sur un DriverManagerDataSource, qui ouvre une connexion NEUVE
+				// à chaque appel. Deux execute() séparés mettaient donc le
+				// plafond sur une connexion aussitôt refermée, et le TRUNCATE
+				// repartait sans aucune limite. Mesuré le 2026-12-01 contre un
+				// verrou concurrent : séparé 12 042 ms sans panne, groupé
+				// 2 108 ms avec panne. Ne pas redécouper.
+				proprietaire.execute("""
+						SET lock_timeout = '2s';
+						TRUNCATE tenant, utilisateur, ticket, notification,
+						         journal_acces, commande
+						CASCADE
+						""");
+				return;
+			}
+			catch (DataAccessException contention) {
+				// Le `catch` relâche les verrous déjà pris : c'est LUI qui
+				// dénoue le cycle, pas la nouvelle tentative.
+				derniere = contention;
+			}
+		}
+		throw new IllegalStateException(
+				"nettoyage des tables impossible après " + TENTATIVES_NETTOYAGE
+						+ " tentatives : une transaction applicative tient les "
+						+ "verrous durablement, ce n'est plus de la contention",
+				derniere);
 	}
+
 
 	/** Clinique dont l'expéditeur SMS est enregistré : le cas normal. */
 	protected UUID creerClinique(String slug, String nom, int seuilPrevenir,

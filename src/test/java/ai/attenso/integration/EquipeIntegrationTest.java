@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ai.attenso.courriel.ServiceCourriel;
-import ai.attenso.courriel.TravailDiffere;
 import ai.attenso.equipe.MembreEquipe;
 import ai.attenso.equipe.ServiceEquipe;
 import ai.attenso.tenant.ContexteTenant;
@@ -62,12 +61,6 @@ class EquipeIntegrationTest extends SocleIntegration {
 		@Primary
 		Boite boite() {
 			return new Boite();
-		}
-
-		@Bean
-		@Primary
-		TravailDiffere surPlace() {
-			return Runnable::run;
 		}
 	}
 
