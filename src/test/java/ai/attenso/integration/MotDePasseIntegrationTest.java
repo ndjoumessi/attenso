@@ -74,21 +74,6 @@ class MotDePasseIntegrationTest extends SocleIntegration {
 				return new PosteFactice();
 			}
 
-			/**
-			 * Un exécuteur qui exécute sur place.
-			 *
-			 * <p>La demande d'oubli travaille hors du fil de la requête — c'est
-			 * ce qui rend son temps de réponse constant, donc muet sur
-			 * l'existence du compte. Les tests, eux, ont besoin de savoir que
-			 * c'est fini pour regarder la boîte aux lettres : les laisser
-			 * attendre introduirait une course et des échecs aléatoires, qui
-			 * finissent toujours par être relancés plutôt que lus.
-			 */
-			@Bean
-			@Primary
-			ai.attenso.courriel.TravailDiffere travailSurPlace() {
-				return Runnable::run;
-			}
 
 			/**
 			 * Une horloge qu'on avance à la main.

@@ -33,7 +33,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  */
 @SpringBootTest
 @Import({ ai.attenso.paiement.PasserelleFausse.Config.class,
-		ai.attenso.courriel.ResolveurMxFactice.class })
+		ai.attenso.courriel.ResolveurMxFactice.class,
+		TravailSurPlace.class })
 public abstract class SocleIntegration {
 
 	protected static final String ROLE_APPLICATIF = "attenso_app";
