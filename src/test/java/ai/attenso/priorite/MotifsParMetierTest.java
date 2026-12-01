@@ -101,6 +101,25 @@ class MotifsParMetierTest {
 	 * atelier. Ce qui manquait au garage n'était pas de perdre ces deux-là,
 	 * c'était d'avoir en plus le motif de son métier.
 	 */
+	/**
+	 * Le motif que ce métier seul justifie.
+	 *
+	 * <p>19,3 % des véhicules repassent en contre-visite, d'après le bilan
+	 * annuel VL 2025 de l'UTAC-OTC. Un client qui revient une seconde fois
+	 * passe devant : c'est la règle que la démonstration raconte.
+	 *
+	 * <p>Cette assertion est nécessaire PARCE QUE le repli masque le défaut :
+	 * sans entrée dans {@code PAR_METIER}, {@code defauts()} rend la liste du
+	 * vétérinaire, qui porte déjà les deux motifs de personne — donc
+	 * {@code lesMotifsDePersonneValentPartout} reste verte sur un métier non
+	 * posé. Seule la clé manquante le trahit.
+	 */
+	@Test
+	@DisplayName("le contrôle technique priorise la contre-visite")
+	void leControleTechniquePrioriseLaContreVisite() {
+		assertThat(MotifDao.defauts(Metier.CONTROLE_TECHNIQUE)).contains("Contre-visite");
+	}
+
 	@Test
 	@DisplayName("les motifs qui nomment une personne valent pour tous les métiers")
 	void lesMotifsDePersonneValentPartout() {
