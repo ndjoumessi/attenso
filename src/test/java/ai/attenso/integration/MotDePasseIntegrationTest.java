@@ -203,7 +203,13 @@ class MotDePasseIntegrationTest extends SocleIntegration {
 	 * qu'on garde ici, c'est ce que CETTE ligne dit.
 	 */
 	private static String ligneDuJournal(CapturedOutput sortie, String motif) {
+		// Le nom du journal EN PLUS du motif. Sans lui, la fenêtre attrape
+		// n'importe quelle ligne de la sortie capturée — y compris le corps de
+		// requête que MockMvc recopie quand un cas échoue, dans lequel un
+		// attaquant met ce qu'il veut. Mesuré : une garde a lu « lien envoyé »
+		// dans le JSON d'un autre test.
 		return sortie.toString().lines()
+				.filter(ligne -> ligne.contains("ServiceReinitialisation"))
 				.filter(ligne -> ligne.contains(motif))
 				.findFirst()
 				.orElse("");
@@ -236,6 +242,32 @@ class MotDePasseIntegrationTest extends SocleIntegration {
 
 		assertThat(ligneDuJournal(sortie, "clinique inconnue"))
 				.contains("clinique-qui-nexiste-pas");
+	}
+
+	/**
+	 * Le slug arrive d'un point de terminaison PUBLIC et n'est contraint que
+	 * par une longueur. Journalisé tel quel, un retour à la ligne y forge une
+	 * seconde ligne de journal : de quoi inventer un « lien envoyé pour la
+	 * clinique … » qui n'a jamais eu lieu, et égarer celui qui diagnostique —
+	 * c'est-à-dire exactement ce que ces journaux servent à empêcher.
+	 */
+	@Test
+	@DisplayName("un slug qui porte un retour à la ligne ne forge pas de journal")
+	void unSlugNeForgePasDeJournal(CapturedOutput sortie) throws Exception {
+		http.perform(post("/api/connexion/oubli").contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"slug":"mechant\\nlien envoyé pour la clinique forgee",
+								 "email":"asv@oubli.fr"}
+								"""))
+				.andExpect(status().isNoContent());
+
+		assertThat(ligneDuJournal(sortie, "clinique inconnue"))
+				.as("le slug est recopié tel quel dans le journal")
+				.contains("<invalide>")
+				.doesNotContain("mechant");
+		assertThat(ligneDuJournal(sortie, "lien envoyé"))
+				.as("une ligne de succès a été forgée depuis l'entrée")
+				.isEmpty();
 	}
 
 	@Test

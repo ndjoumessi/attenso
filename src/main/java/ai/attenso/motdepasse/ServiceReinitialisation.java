@@ -1,6 +1,7 @@
 package ai.attenso.motdepasse;
 
 import ai.attenso.courriel.ServiceCourriel;
+import ai.attenso.inscription.Slug;
 import ai.attenso.courriel.TravailDiffere;
 import ai.attenso.securite.GenerateurReference;
 import ai.attenso.tenant.ContexteTenant;
@@ -134,10 +135,23 @@ public class ServiceReinitialisation {
 	 * de tout cela ne sort vers l'appelant, qui reçoit la même réponse dans
 	 * tous les cas.
 	 */
+	/**
+	 * Ce qu'on accepte de recopier dans le journal.
+	 *
+	 * <p>Un slug inconnu est une chaîne d'appelant, bornée par une longueur et
+	 * rien d'autre. Un retour à la ligne y forgerait une seconde ligne de
+	 * journal, et le journal est justement ce sur quoi on s'appuie pour
+	 * diagnostiquer.
+	 */
+	private static String pourLeJournal(String slug) {
+		return Slug.bienForme(slug) ? slug : "<invalide>";
+	}
+
 	private void traiter(String slug, String email) {
 		Optional<Tenant> clinique = tenants.findBySlugAndActifTrue(slug);
 		if (clinique.isEmpty()) {
-			JOURNAL.info("demande de réinitialisation : clinique inconnue « {} »", slug);
+			JOURNAL.info("demande de réinitialisation : clinique inconnue « {} »",
+					pourLeJournal(slug));
 			return;
 		}
 		UUID tenantId = clinique.get().id();
@@ -145,8 +159,10 @@ public class ServiceReinitialisation {
 		ContexteTenant.executer(tenantId, () -> {
 			Optional<UUID> utilisateurId = dao.utilisateurActif(tenantId, email);
 			if (utilisateurId.isEmpty()) {
+				// Le slug du LOCATAIRE, pas celui qu'on a reçu : il vient de
+				// la base, donc il a forcément la bonne forme.
 				JOURNAL.info("demande de réinitialisation : compte inconnu dans « {} »",
-						slug);
+						clinique.get().slug());
 				return;
 			}
 			envoyer(clinique.get(), utilisateurId.get());
