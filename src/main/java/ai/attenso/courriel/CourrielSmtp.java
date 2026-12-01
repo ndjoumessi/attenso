@@ -2,25 +2,35 @@ package ai.attenso.courriel;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 /**
- * Envoi par SMTP, et rien d'autre.
+ * Envoi par SMTP. Transport par défaut, et le seul qui ne nomme aucun
+ * prestataire.
  *
- * <p>SMTP plutôt que l'API d'un prestataire : le choix du serveur d'envoi
- * reste à l'exploitant, qui peut en prendre un européen sans que ce dépôt ait à
- * le connaître. La politique de confidentialité promet qu'aucun prestataire
- * hors Union européenne n'est appelé pour faire fonctionner le service ; lier
- * le code à une API américaine l'aurait démentie.
+ * <p>SMTP laisse le choix du serveur d'envoi à l'exploitant, qui peut en
+ * prendre un européen sans que ce dépôt ait à le connaître. La politique de
+ * confidentialité promet qu'aucun prestataire hors Union européenne n'est
+ * appelé pour faire fonctionner le service ; lier le code à une API américaine
+ * l'aurait démentie. Cette propriété reste la raison de garder ce transport.
+ *
+ * <p><strong>Il ne suffit plus.</strong> Mesuré en production le 2026-12-01 :
+ * l'hébergeur bloque le SMTP sortant, port 2525 compris. Là où c'est le cas,
+ * {@link CourrielBrevo} prend le relais sur le port 443 — au prix de nommer un
+ * prestataire dans la politique. Le transport se choisit par
+ * {@code attenso.courriel.transport}.
  *
  * <p>Éteint par défaut, comme le push et la souscription : une installation
  * sans courriel fonctionne, elle perd seulement la récupération de mot de
  * passe — et le démarrage le dit.
  */
 @Component
+@ConditionalOnProperty(name = "attenso.courriel.transport", havingValue = "smtp",
+		matchIfMissing = true)
 public class CourrielSmtp implements ServiceCourriel {
 
 	private static final Logger JOURNAL = LoggerFactory.getLogger(CourrielSmtp.class);
