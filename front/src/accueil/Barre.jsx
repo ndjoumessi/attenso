@@ -22,7 +22,7 @@ import {
  * l'infobulle qui remplace le libellé — sont donc toutes écartées, et
  * `navigation.test.js` monte la garde pour qu'elles ne reviennent pas.
  */
-export function Barre({ identite, vueCourante, enFile, surChangement }) {
+export function Barre({ courriel, role, vueCourante, enFile, surChangement }) {
   const { isMobile, setOpenMobile } = useSidebar();
 
   // Sur un tiroir, le clic doit AUSSI refermer : laisser le tiroir ouvert sur
@@ -88,8 +88,16 @@ export function Barre({ identite, vueCourante, enFile, surChangement }) {
       <SidebarSeparator />
       <SidebarFooter className="px-3 py-3">
         {/* Qui est connecté, sur une tablette de comptoir partagée. Le départ
-            reste dans l'en-tête de l'écran, avec son avertissement. */}
-        <p className="text-sm text-sur-barre-doux">{identite}</p>
+            reste dans l'en-tête de l'écran, avec son avertissement.
+
+            DEUX LIGNES VOULUES, et non une qui déborde. « courriel · rôle »
+            faisait 34 caractères pour 231 px de large : elle se repliait de
+            sept pixels, et le repli jetait le RÔLE seul sur la seconde ligne.
+            Or c'est lui qui dit ce qu'on a le droit de faire ici. Il passe
+            donc en tête et en gras ; le courriel, qui ne sert qu'à lever un
+            doute, passe dessous et tient sur une ligne. */}
+        <p className="text-sm font-semibold leading-tight text-sur-barre">{role}</p>
+        <p className="text-xs leading-tight text-sur-barre-doux">{courriel}</p>
         {/* La seule sortie du tableau était « Se déconnecter » : pour aller
             voir le site, il fallait fermer sa session. Un LIEN, donc, et
             surtout pas un bouton qui quitte — les gestes en attente de rejeu

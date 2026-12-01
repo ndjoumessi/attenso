@@ -83,6 +83,25 @@ export const PRESSE = 'transition-transform duration-[var(--duree-courte)] '
  * <p>Il était recopié à l'octet près dans `Mesure`, `Sections` et
  * `Exploitation`. Trois copies divergent ; celle-ci n'est qu'à un endroit.
  */
+/**
+ * Le lien d'évitement : invisible tant qu'il n'a pas le focus, premier dans
+ * l'ordre du DOM, et la toute première chose qu'un clavier rencontre.
+ *
+ * <p>UN SEUL endroit, parce qu'il y en avait TROIS, écrits différemment — deux
+ * en aplat d'accent, un en surface bordée. Un même élément à trois apparences.
+ *
+ * <p>Et sa hauteur ne venait d'aucun jeton : elle sortait de `focus:py-2` plus
+ * la hauteur de ligne. Mesuré en production le 2026-12-01 : **42 px** sur le
+ * tableau, deux sous le plancher de 44. Les deux autres, en `focus:py-3`,
+ * tombaient juste par accident. Le plancher vient désormais de `cible-min`, et
+ * `inline-flex` centre le libellé dedans — une hauteur minimale ne le fait pas
+ * toute seule.
+ */
+export const EVITEMENT = 'sr-only focus:not-sr-only focus:absolute focus:z-30 '
+  + 'focus:m-3 focus:inline-flex focus:items-center focus:cible-min '
+  + 'focus:rounded-[var(--rayon)] focus:bg-accent focus:px-4 '
+  + `focus:font-semibold focus:text-sur-accent focus:shadow-1 ${ANNEAU}`;
+
 export const SECONDAIRE = `cible rounded-[var(--rayon)] border `
   + `border-bordure-controle bg-surface px-4 font-semibold `
   + `hover:bg-surface-douce disabled:opacity-50 ${PRESSE} ${ANNEAU}`;

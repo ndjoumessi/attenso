@@ -710,8 +710,14 @@ describe('le tableau se traverse au clavier', () => {
     const source = sansCommentaires(lire(ACCUEIL));
     const lien = source.match(/<a href="#([\w-]+)"[\s\S]{0,400}?<\/a>/);
     assert.ok(lien, 'aucun lien d\'évitement : onze tabulations avant la file');
-    assert.match(lien[0], /sr-only focus:not-sr-only/,
-      'le lien d\'évitement est visible en permanence, ou jamais');
+    // La classe a déménagé dans `EVITEMENT` : on vérifie l'USAGE ici, et la
+    // PROPRIÉTÉ là où elle vit désormais. Lire `sr-only` au point d'appel ne
+    // prouverait plus rien, puisqu'il n'y est plus écrit.
+    assert.match(lien[0], /\$\{EVITEMENT\}|\{EVITEMENT\}/,
+      "le lien d'évitement n'emploie pas la classe partagée");
+    assert.match(sansCommentaires(lire('front/src/composants/formulaire.jsx')),
+      /EVITEMENT = 'sr-only focus:not-sr-only/,
+      "le lien d'évitement est visible en permanence, ou jamais");
     // La cible doit exister, sinon le lien ne mène nulle part — c'est le
     // défaut qu'on vient de corriger sur la page de confidentialité.
     assert.match(source, new RegExp(`id="${lien[1]}"`),
@@ -743,3 +749,59 @@ describe('le d\'égagement de la croix reste dans le tiroir', () => {
       + 'en-tête de 256 px là où il n\'y a aucune croix à dégager');
   });
 });
+
+/**
+ * Les liens d'évitement, premier élément que rencontre un clavier.
+ *
+ * <p>Mesuré en production le 2026-12-01 : celui du tableau rendait **42 px**
+ * au focus, deux sous le plancher de 44. Sa hauteur ne venait d'aucun jeton
+ * mais d'une arithmétique — `focus:py-2` plus la hauteur de ligne. Les deux
+ * autres, écrits `focus:py-3`, tombaient juste par accident. Trois liens, trois
+ * calculs, aucune garantie.
+ *
+ * <p>La garde de la barre, juste au-dessus, est bornée aux contrôles que le
+ * TABLEAU introduit : les liens d'évitement lui échappaient, et c'est ainsi que
+ * les 42 px sont passés.
+ *
+ * <p>Jetons EXACTS et non motifs, pour la raison déjà apprise ici : `\bcible\b`
+ * correspond aussi à la sous-chaîne de `w-(--cible-min)`.
+ */
+describe("les liens d'évitement tiennent le plancher tactile", () => {
+  const PAGES = [
+    ['front/src/accueil.jsx', '#tableau'],
+    ['front/src/vitrine.jsx', '#contenu'],
+    ['front/src/composants/page-de-metier.jsx', '#contenu'],
+  ];
+  const HAUTEUR = ['focus:cible', 'focus:cible-min', 'cible', 'cible-min'];
+
+  it('la classe partagée pose le plancher par un JETON, pas par une marge', () => {
+    const source = sansCommentaires(lire('front/src/composants/formulaire.jsx'));
+    const debut = source.indexOf('export const EVITEMENT');
+    assert.notEqual(debut, -1, 'EVITEMENT introuvable');
+    const bloc = source.slice(debut, source.indexOf(';', debut));
+    const jetons = bloc.split(/[\s'`+]+/);
+
+    assert.ok(jetons.some((j) => HAUTEUR.includes(j)),
+      'la hauteur ne vient d\'aucun jeton : elle dépendrait d\'une marge interne, '
+      + 'et c\'est ainsi qu\'elle est tombée à 42 px sur le tableau');
+    // Une hauteur minimale ne centre pas son libellé toute seule.
+    assert.ok(jetons.includes('focus:inline-flex') && jetons.includes('focus:items-center'),
+      'la hauteur est posée mais le libellé ne serait pas centré dedans');
+    // Un plancher sans marge interne colle le libellé aux bords.
+    assert.ok(jetons.some((j) => /^focus:px-\d/.test(j)),
+      'le libellé touche les bords de sa cible');
+  });
+
+  for (const [fichier, ancre] of PAGES) {
+    it(`${fichier} mène à ${ancre} par la classe partagée`, () => {
+      const source = sansCommentaires(lire(fichier));
+      const debut = source.indexOf(`<a href="${ancre}"`);
+      assert.notEqual(debut, -1, `lien d'évitement vers ${ancre} introuvable`);
+      const balise = source.slice(debut, source.indexOf('>', debut));
+      assert.match(balise, /EVITEMENT/,
+        'ce lien réécrit ses classes à la main : il y en avait trois, et deux '
+        + 'tombaient juste par accident');
+    });
+  }
+});
+

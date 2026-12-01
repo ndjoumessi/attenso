@@ -11,7 +11,7 @@ import {
 import { aujourdhui, jourLong } from '../../src/main/resources/static/app/formats.js';
 import { SidebarInset, SidebarProvider } from '@/ui/sidebar';
 import {
-  AIDE, ANNEAU, CHAMP, ETIQUETTE, Erreur, Info, PRESSE, Principal, attenue,
+  AIDE, ANNEAU, CHAMP, ETIQUETTE, EVITEMENT, Erreur, Info, PRESSE, Principal, attenue,
 } from './composants/formulaire.jsx';
 import { Connexion } from './accueil/Connexion.jsx';
 import { File } from './accueil/File.jsx';
@@ -80,7 +80,10 @@ function Tableau({ jeton, surDeconnexion }) {
   const [info, setInfo] = useState(null);
   const [infoCompte, setInfoCompte] = useState(null);
   const [journalAbsent, setJournalAbsent] = useState(false);
-  const [identite, setIdentite] = useState('');
+  // Le RÔLE à part, et non fondu dans une chaîne d'affichage : sur une
+  // tablette de comptoir partagée, c'est lui qui dit ce qu'on a le droit de
+  // faire, et la barre a besoin de le mettre en avant seul.
+  const [role, setRole] = useState('');
   // Le courriel BRUT, en plus de la chaîne affichée : le formulaire de
   // changement de mot de passe en a besoin pour dire au navigateur QUEL
   // compte il met à jour.
@@ -158,7 +161,7 @@ function Tableau({ jeton, surDeconnexion }) {
       // sans — mais l'échec est retenu et dit là où il a une conséquence.
       appel('/api/compte', { headers: entete(jeton) })
         .then((c) => {
-          setIdentite(`${c.email} · ${c.role === 'GERANT' ? 'gérant' : 'accueil'}`);
+          setRole(c.role === 'GERANT' ? 'gérant' : 'accueil');
           setCourriel(c.email ?? '');
           // Le métier est RAFRAÎCHI ici, et pas seulement posé à la
           // connexion : une tablette déjà ouverte au moment du déploiement
@@ -252,15 +255,10 @@ function Tableau({ jeton, surDeconnexion }) {
           début ; cet écran-ci, celui que l'accueil tient toute la journée, non.
           Invisible tant qu'il n'a pas le focus, premier dans l'ordre du DOM
           pour être atteint avant la barre. */}
-      <a href="#tableau"
-         className={`sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0
-                     focus:z-30 focus:m-3 focus:rounded-[var(--rayon)]
-                     focus:border focus:border-bordure-controle focus:bg-surface
-                     focus:px-4 focus:py-2 focus:font-semibold focus:shadow-1
-                     ${ANNEAU}`}>
+      <a href="#tableau" className={`${EVITEMENT} focus:top-0 focus:left-0`}>
         Aller au tableau
       </a>
-      <Barre identite={identite} vueCourante={vue} enFile={tableau?.enFile ?? 0}
+      <Barre courriel={courriel} role={role} vueCourante={vue} enFile={tableau?.enFile ?? 0}
              surChangement={allerA} />
       <SidebarInset>
         {/* HORS du commutateur, et c'est la décision : le bandeau hors réseau
@@ -276,6 +274,7 @@ function Tableau({ jeton, surDeconnexion }) {
                          ${LARGEURS[vue] ?? COLONNE_DE_LECTURE}`}>
           <OuvreLaBarre />
           <Entete titre={libellePour(vue)} vue={tableau} commandes={commandes}
+                  avecDate={vue !== 'affiche'}
                   surDeconnexion={surDeconnexion} />
 
           <div className="mt-4 space-y-3">
@@ -351,7 +350,7 @@ function Bandeaux({ horsReseau, journalAbsent, derniereVue, restantes }) {
   );
 }
 
-function Entete({ titre, vue, commandes, surDeconnexion }) {
+function Entete({ titre, vue, commandes, surDeconnexion, avecDate = true }) {
   // On retient le NOMBRE averti, pas un simple « déjà averti » : sinon, une
   // personne avertie une fois puis qui continue de travailler hors réseau
   // repartirait plus tard sans un mot, en abandonnant des gestes plus récents
@@ -382,9 +381,17 @@ function Entete({ titre, vue, commandes, surDeconnexion }) {
           {/* Le titre de la VUE, pas le nom de la clinique : celui-ci est en
               haut de la barre, et le répéter ici ne dirait pas où l'on est. */}
           <h1 className="text-2xl font-bold tracking-tight">{titre}</h1>
-          <p className="text-sm text-sur-fond-doux">
-            {vue ? jourLong(vue.jour) : ''}
-          </p>
+          {/* La date dit « ce que tu regardes porte sur AUJOURD'HUI ». Vrai de
+              la file, des rendez-vous, de la mesure. FAUX de l'affiche, dont la
+              page jumelle promet l'inverse en toutes lettres : « le code reste
+              valable, il porte l'adresse de votre établissement, pas celle
+              d'une journée ». Dater un QR permanent invite à le réimprimer
+              chaque matin. */}
+          {avecDate && (
+            <p className="text-sm text-sur-fond-doux">
+              {vue ? jourLong(vue.jour) : ''}
+            </p>
+          )}
         </div>
         {/* « Qui suis-je » est passé au pied de la barre ; « comment je m'en
             vais » reste sur l'écran, parce que son avertissement sur les

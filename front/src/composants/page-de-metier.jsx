@@ -1,6 +1,8 @@
 import { ApercuFile } from './apercu-file.jsx';
 import { Appel, Bande, Colonne, Fleche, Mesure, RYTHME } from './base.jsx';
-import { ANNEAU } from './formulaire.jsx';
+import {
+  ANNEAU, EVITEMENT,
+} from './formulaire.jsx';
 import { AutreMetier, Entete, Etat, Icone, Pied } from '../vitrine.jsx';
 
 /**
@@ -42,10 +44,7 @@ import { AutreMetier, Entete, Etat, Icone, Pied } from '../vitrine.jsx';
 export function PageDeMetier({ mots }) {
   return (
     <>
-      <a href="#contenu"
-         className={`sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-3
-                    focus:rounded-[var(--rayon)] focus:bg-accent focus:px-4 focus:py-3
-                    focus:text-sur-accent ${ANNEAU}`}>
+      <a href="#contenu" className={EVITEMENT}>
         Aller au contenu
       </a>
       <Entete metier={mots.metier} />
