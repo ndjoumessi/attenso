@@ -83,6 +83,27 @@ describe('le fragment désigne la vue', () => {
   });
 
   /**
+   * Le carnet est une notion du vétérinaire, et `VueCarnets.jsx` est
+   * exemptée de la garde des mots en dur parce qu'elle dit légitimement
+   * « animal ». Un centre de contrôle technique qui la verrait lirait donc
+   * un écran au vocabulaire animalier.
+   *
+   * <p>Et le retrait est écrit comme un RETRAIT, nommant les métiers sans
+   * carnet : ne rien faire n'aurait pas été neutre, cela aurait ACCORDÉ le
+   * carnet au métier neuf.
+   */
+  it('masque aussi les carnets pour un centre de contrôle technique', () => {
+    const chezLeVeto = vuesPour('veterinaire').map((v) => v.cle);
+    const chezLeControleur = vuesPour('controle-technique').map((v) => v.cle);
+    assert.ok(!chezLeControleur.includes('carnets'),
+      'un centre de contrôle technique lirait un écran au vocabulaire animalier');
+    assert.deepEqual(chezLeControleur, chezLeVeto.filter((c) => c !== 'carnets'),
+      'le contrôle technique perd autre chose que les carnets');
+    assert.ok(chezLeVeto.includes('carnets'),
+      'le vétérinaire a cédé son carnet');
+  });
+
+  /**
    * Le fragment est tapé à la main et survit à un marque-page : `#carnets`
    * sur un garage doit retomber sur la file, pas rendre un écran qui parle
    * d'animaux.
