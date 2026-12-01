@@ -39,6 +39,26 @@ public final class Slug {
 	public static final java.util.Set<String> RESERVES =
 			java.util.Set.of("demo", "demo-garage", "demo-atelier");
 
+	/**
+	 * La forme qu'un slug produit par {@link #depuis} peut avoir, et aucune
+	 * autre : minuscules latines, chiffres, traits d'union.
+	 */
+	private static final java.util.regex.Pattern FORME =
+			java.util.regex.Pattern.compile("[a-z0-9-]{1,40}");
+
+	/**
+	 * Si cette chaîne a la forme d'un slug.
+	 *
+	 * <p>Sert à décider ce qu'on JOURNALISE. Le slug d'une demande d'oubli
+	 * arrive d'un point de terminaison public et n'est borné que par une
+	 * longueur : recopié tel quel dans le journal, un retour à la ligne y
+	 * forge une seconde ligne — par exemple un « lien envoyé » qui n'a jamais
+	 * eu lieu, ce qui égare précisément celui qui diagnostique.
+	 */
+	public static boolean bienForme(String slug) {
+		return slug != null && FORME.matcher(slug).matches();
+	}
+
 	/** Si ce slug est réservé aux démonstrations, et donc interdit à l'inscription. */
 	public static boolean estReserve(String slug) {
 		return slug != null && RESERVES.contains(slug);

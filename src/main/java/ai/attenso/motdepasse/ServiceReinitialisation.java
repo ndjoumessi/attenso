@@ -1,6 +1,7 @@
 package ai.attenso.motdepasse;
 
 import ai.attenso.courriel.ServiceCourriel;
+import ai.attenso.inscription.Slug;
 import ai.attenso.courriel.TravailDiffere;
 import ai.attenso.securite.GenerateurReference;
 import ai.attenso.tenant.ContexteTenant;
@@ -122,15 +123,50 @@ public class ServiceReinitialisation {
 		});
 	}
 
+	/**
+	 * <p>Les deux sorties sans suite sont JOURNALISÉES. Muettes, elles
+	 * laissaient trois chemins — clinique inconnue, compte inconnu, message
+	 * parti — derrière un seul et même silence : impossible, en exploitation,
+	 * de distinguer « le lien n'arrive pas » de « le lien n'est jamais parti ».
+	 *
+	 * <p>L'adresse n'y figure pas, seulement le slug. Le slug est public, il
+	 * est imprimé sur le QR du comptoir ; l'adresse est celle d'un client, et
+	 * un journal finit souvent ailleurs que sur la machine qui l'a écrit. Rien
+	 * de tout cela ne sort vers l'appelant, qui reçoit la même réponse dans
+	 * tous les cas.
+	 */
+	/**
+	 * Ce qu'on accepte de recopier dans le journal.
+	 *
+	 * <p>Un slug inconnu est une chaîne d'appelant, bornée par une longueur et
+	 * rien d'autre. Un retour à la ligne y forgerait une seconde ligne de
+	 * journal, et le journal est justement ce sur quoi on s'appuie pour
+	 * diagnostiquer.
+	 */
+	private static String pourLeJournal(String slug) {
+		return Slug.bienForme(slug) ? slug : "<invalide>";
+	}
+
 	private void traiter(String slug, String email) {
 		Optional<Tenant> clinique = tenants.findBySlugAndActifTrue(slug);
 		if (clinique.isEmpty()) {
+			JOURNAL.info("demande de réinitialisation : clinique inconnue « {} »",
+					pourLeJournal(slug));
 			return;
 		}
 		UUID tenantId = clinique.get().id();
 		lier(tenantId);
-		ContexteTenant.executer(tenantId, () -> dao.utilisateurActif(tenantId, email)
-				.ifPresent(utilisateurId -> envoyer(clinique.get(), utilisateurId)));
+		ContexteTenant.executer(tenantId, () -> {
+			Optional<UUID> utilisateurId = dao.utilisateurActif(tenantId, email);
+			if (utilisateurId.isEmpty()) {
+				// Le slug du LOCATAIRE, pas celui qu'on a reçu : il vient de
+				// la base, donc il a forcément la bonne forme.
+				JOURNAL.info("demande de réinitialisation : compte inconnu dans « {} »",
+						clinique.get().slug());
+				return;
+			}
+			envoyer(clinique.get(), utilisateurId.get());
+		});
 	}
 
 	/**
@@ -198,7 +234,12 @@ public class ServiceReinitialisation {
 		String lien = baseUrl + "/reinitialisation/" + jeton;
 		boolean parti = courriels.envoyer(dao.emailDe(utilisateurId), sujet,
 				modele.formatted(clinique.nom(), lien));
-		if (!parti) {
+		if (parti) {
+			// Le SUCCÈS parle, lui aussi. Sans cette ligne, le seul journal de
+			// ce chemin était celui de l'échec, et son absence ne prouvait rien.
+			JOURNAL.info("lien envoyé pour la clinique {}", clinique.slug());
+		}
+		else {
 			// On garde la demande ouverte : l'exploitant peut encore dépanner,
 			// et l'échec n'est pas la faute du client.
 			JOURNAL.error("lien non envoyé pour la clinique {}", clinique.slug());

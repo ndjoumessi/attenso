@@ -14,8 +14,11 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -32,6 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @AutoConfigureMockMvc
 @Import(MotDePasseIntegrationTest.PosteFactice.Config.class)
+@ExtendWith(OutputCaptureExtension.class)
 class MotDePasseIntegrationTest extends SocleIntegration {
 
 	/** Une boîte aux lettres en mémoire : les tests n'envoient rien. */
@@ -188,6 +192,92 @@ class MotDePasseIntegrationTest extends SocleIntegration {
 		demander("clinique-qui-nexiste-pas", "asv@oubli.fr");
 
 		assertThat(poste.boite()).isEmpty();
+	}
+
+	/**
+	 * La ligne du journal qui porte ce motif, et rien qu'elle.
+	 *
+	 * <p>Bornée à UNE ligne : « le journal contient le slug » et « le journal
+	 * ne contient pas l'adresse » sont deux affirmations sur tout le flux, et
+	 * la seconde casserait au premier appel qui journalise une requête. Ce
+	 * qu'on garde ici, c'est ce que CETTE ligne dit.
+	 */
+	private static String ligneDuJournal(CapturedOutput sortie, String motif) {
+		// Le nom du journal EN PLUS du motif. Sans lui, la fenêtre attrape
+		// n'importe quelle ligne de la sortie capturée — y compris le corps de
+		// requête que MockMvc recopie quand un cas échoue, dans lequel un
+		// attaquant met ce qu'il veut. Mesuré : une garde a lu « lien envoyé »
+		// dans le JSON d'un autre test.
+		return sortie.toString().lines()
+				.filter(ligne -> ligne.contains("ServiceReinitialisation"))
+				.filter(ligne -> ligne.contains(motif))
+				.findFirst()
+				.orElse("");
+	}
+
+	/**
+	 * Un envoi réussi ne disait RIEN, et deux sorties muettes le précédaient :
+	 * clinique introuvable, puis compte introuvable. Trois chemins, un seul
+	 * journal — celui de l'échec. Qui diagnostique ne peut donc pas distinguer
+	 * « le message est parti et n'arrive pas » de « le message n'est jamais
+	 * parti ». Mesuré le 2026-12-01, en production : des heures.
+	 */
+	@Test
+	@DisplayName("le journal dit que le lien est parti, sans l'adresse")
+	void leJournalDitQueLeLienEstParti(CapturedOutput sortie) throws Exception {
+		demander("clinique-oubli", "asv@oubli.fr");
+
+		assertThat(ligneDuJournal(sortie, "lien envoyé"))
+				.as("rien ne distingue un envoi parti d'une demande sans suite")
+				.contains("clinique-oubli")
+				// L'adresse est celle d'un client, et un journal finit souvent
+				// ailleurs que sur la machine qui l'a écrit.
+				.doesNotContain("asv@oubli.fr");
+	}
+
+	@Test
+	@DisplayName("le journal nomme la clinique inconnue")
+	void leJournalNommeLaCliniqueInconnue(CapturedOutput sortie) throws Exception {
+		demander("clinique-qui-nexiste-pas", "asv@oubli.fr");
+
+		assertThat(ligneDuJournal(sortie, "clinique inconnue"))
+				.contains("clinique-qui-nexiste-pas");
+	}
+
+	/**
+	 * Le slug arrive d'un point de terminaison PUBLIC et n'est contraint que
+	 * par une longueur. Journalisé tel quel, un retour à la ligne y forge une
+	 * seconde ligne de journal : de quoi inventer un « lien envoyé pour la
+	 * clinique … » qui n'a jamais eu lieu, et égarer celui qui diagnostique —
+	 * c'est-à-dire exactement ce que ces journaux servent à empêcher.
+	 */
+	@Test
+	@DisplayName("un slug qui porte un retour à la ligne ne forge pas de journal")
+	void unSlugNeForgePasDeJournal(CapturedOutput sortie) throws Exception {
+		http.perform(post("/api/connexion/oubli").contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"slug":"mechant\\nlien envoyé pour la clinique forgee",
+								 "email":"asv@oubli.fr"}
+								"""))
+				.andExpect(status().isNoContent());
+
+		assertThat(ligneDuJournal(sortie, "clinique inconnue"))
+				.as("le slug est recopié tel quel dans le journal")
+				.contains("<invalide>")
+				.doesNotContain("mechant");
+		assertThat(ligneDuJournal(sortie, "lien envoyé"))
+				.as("une ligne de succès a été forgée depuis l'entrée")
+				.isEmpty();
+	}
+
+	@Test
+	@DisplayName("le journal signale le compte inconnu, sans l'adresse")
+	void leJournalSignaleLeCompteInconnu(CapturedOutput sortie) throws Exception {
+		demander("clinique-oubli", "inconnu@ailleurs.fr");
+
+		assertThat(ligneDuJournal(sortie, "compte inconnu"))
+				.contains("clinique-oubli")
+				.doesNotContain("inconnu@ailleurs.fr");
 	}
 
 	@Test
