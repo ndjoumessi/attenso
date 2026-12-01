@@ -190,9 +190,37 @@ public abstract class SocleIntegration {
 		ContexteTenant.delier();
 	}
 
+	/**
+	 * L'ordre de cette liste N'EST PAS cosmétique : il suit celui dans lequel
+	 * l'APPLICATION prend ses verrous, et c'est ce qui empêche le blocage
+	 * mortel.
+	 *
+	 * <p>PostgreSQL l'a dit lui-même, le 2026-12-01 :
+	 *
+	 * <pre>
+	 * Process 1033 waits for AccessExclusiveLock on relation 16450; blocked by 1027.
+	 * Process 1027 waits for RowExclusiveLock  on relation 16519; blocked by 1033.
+	 * </pre>
+	 *
+	 * <p>16450 est {@code ticket}, 16519 est {@code journal_acces}. Or
+	 * {@code ControleurSuivi.jarrive()} écrit d'abord le ticket, puis le
+	 * journal d'accès — tandis que l'ancienne liste prenait
+	 * {@code journal_acces} en DEUXIÈME et {@code ticket} en QUATRIÈME.
+	 * L'ordre inverse, donc le cycle, donc « deadlock detected ».
+	 *
+	 * <p>Les tables sont désormais listées des parents vers les enfants, dans
+	 * l'ordre où le produit les écrit. Une transaction applicative encore
+	 * ouverte fera désormais ATTENDRE le nettoyage au lieu de le faire
+	 * échouer — une attente se résout, un blocage mortel jamais.
+	 *
+	 * <p>Deux fausses pistes ont précédé celle-ci, et elles sont consignées
+	 * dans {@code docs/dette-ouverte.md} : les ordonnanceurs, puis le travail
+	 * différé asynchrone. Toutes deux étaient de vrais défauts, corrigés
+	 * depuis ; aucune n'était la cause.
+	 */
 	private void viderLesTables() {
 		proprietaire.execute("""
-				TRUNCATE commande, journal_acces, notification, ticket, utilisateur, tenant
+				TRUNCATE tenant, utilisateur, ticket, notification, journal_acces, commande
 				CASCADE
 				""");
 	}
