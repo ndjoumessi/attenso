@@ -32,7 +32,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * la main, pour que les tests ne dépendent pas d'un délai.
  */
 @SpringBootTest
-@Import(ai.attenso.paiement.PasserelleFausse.Config.class)
+@Import({ ai.attenso.paiement.PasserelleFausse.Config.class,
+		ai.attenso.courriel.ResolveurMxFactice.class })
 public abstract class SocleIntegration {
 
 	protected static final String ROLE_APPLICATIF = "attenso_app";
