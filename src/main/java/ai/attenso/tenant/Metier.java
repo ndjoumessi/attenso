@@ -17,21 +17,30 @@ import java.util.Locale;
 public enum Metier {
 
 	VETERINAIRE,
-	GARAGE;
-
-	/** Ce que la base et l'API portent. */
-	public String valeurBase() {
-		return name().toLowerCase(Locale.ROOT);
-	}
+	GARAGE,
+	CONTROLE_TECHNIQUE;
 
 	/**
-	 * Le métier d'une valeur stockée.
+	 * Ce que la base et l'API portent, avec un TIRET et jamais un souligné.
 	 *
-	 * @throws IllegalArgumentException si la valeur n'est pas un métier connu.
-	 *         Volontaire : une valeur inconnue en base est une anomalie, pas
-	 *         un cas à absorber en silence. La contrainte de la table est
-	 *         censée l'avoir déjà interdite.
+	 * <p>Ce n'est pas cosmétique. La route d'une vitrine est liée au nom de la
+	 * constante : {@code lexique.test.js} exige
+	 * {@code vitrineDuMetier(metier) === '/' + metier}, en dérivant les noms de
+	 * cet énuméré. Un souligné donnerait donc l'adresse publique
+	 * {@code /controle_technique}, que tout prospect verrait. Et trois
+	 * extracteurs de gardes — {@code hub.test.js} sur les routes servies et sur
+	 * les portes du héros, {@code RetourDuMetierTest} sur les {@code href} —
+	 * lisent {@code [a-z-]*} et ne reconnaîtraient pas le souligné : la porte du
+	 * nouveau métier leur serait invisible.
+	 *
+	 * <p>Rendre le tiret ici laisse ces trois extracteurs intacts. L'alternative
+	 * — les élargir au souligné — touchait trois fichiers de gardes pour obtenir
+	 * une URL moins propre.
 	 */
+	public String valeurBase() {
+		return name().toLowerCase(Locale.ROOT).replace('_', '-');
+	}
+
 	/**
 	 * Le métier d'une valeur, ou rien.
 	 *
@@ -53,7 +62,27 @@ public enum Metier {
 		}
 	}
 
+	/**
+	 * Le métier d'une valeur stockée, dans sa SEULE orthographe.
+	 *
+	 * <p>Compare à {@link #valeurBase()} plutôt que de refaire le remplacement
+	 * en sens inverse. Un {@code valueOf(valeur.toUpperCase().replace('-', '_'))}
+	 * accepterait aussi {@code controle_technique} : deux orthographes pour une
+	 * même valeur, strictement refusée côté front — où la liste blanche de
+	 * {@code vitrineDuMetier} ne connaît que la forme à tiret — et tolérée côté
+	 * serveur. Une seule orthographe canonique, et pas de dérive silencieuse.
+	 *
+	 * @throws IllegalArgumentException si la valeur n'est pas un métier connu.
+	 *         Volontaire : une valeur inconnue en base est une anomalie, pas
+	 *         un cas à absorber en silence. La contrainte de la table est
+	 *         censée l'avoir déjà interdite.
+	 */
 	public static Metier depuisBase(String valeur) {
-		return valueOf(valeur.toUpperCase(Locale.ROOT));
+		for (Metier metier : values()) {
+			if (metier.valeurBase().equals(valeur)) {
+				return metier;
+			}
+		}
+		throw new IllegalArgumentException("métier inconnu : " + valeur);
 	}
 }

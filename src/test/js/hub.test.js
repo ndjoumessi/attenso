@@ -25,7 +25,11 @@ function metiersDeLEnumere() {
   const corps = source.slice(source.indexOf('enum Metier'));
   const constantes = corps.slice(0, corps.indexOf(';')).match(/\b[A-Z][A-Z_]+\b/g) ?? [];
   assert.ok(constantes.length >= 2, `énuméré Metier illisible : ${constantes}`);
-  return constantes.map((c) => c.toLowerCase());
+  // Le `replace` RECOPIE `Metier.valeurBase()`, qui rend un tiret et jamais un
+  // souligné : la route d'une vitrine est liée au nom de la constante, et les
+  // extracteurs de ce dépôt lisent `[a-z-]*`. Ce n'est donc pas un
+  // assouplissement de la garde, c'est le miroir exact de la production.
+  return constantes.map((c) => c.toLowerCase().replace(/_/g, '-'));
 }
 
 /**

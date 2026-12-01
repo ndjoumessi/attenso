@@ -31,7 +31,11 @@ function metiersDeLEnumere() {
     .match(/\b[A-Z][A-Z_]+\b/g) ?? [];
   assert.ok(constantes.length >= 2,
     `l'énuméré Metier n'a pas été relu correctement : ${constantes}`);
-  return constantes.map((c) => c.toLowerCase());
+  // Le `replace` RECOPIE `Metier.valeurBase()`, qui rend un tiret et jamais un
+  // souligné : la route d'une vitrine est liée au nom de la constante, et les
+  // extracteurs de ce dépôt lisent `[a-z-]*`. Ce n'est donc pas un
+  // assouplissement de la garde, c'est le miroir exact de la production.
+  return constantes.map((c) => c.toLowerCase().replace(/_/g, '-'));
 }
 
 const METIERS = metiersDeLEnumere();
