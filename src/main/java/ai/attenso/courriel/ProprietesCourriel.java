@@ -16,7 +16,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record ProprietesCourriel(String expediteur, String hote) {
 
 	/**
-	 * Vrai quand un courriel peut réellement partir.
+	 * Vrai quand un courriel peut réellement partir <em>par SMTP</em>.
 	 *
 	 * <p>L'hôte SMTP vient de {@code spring.mail.host} et est recopié ici par
 	 * la configuration : sans lui, Spring enverrait vers « localhost » et
@@ -24,7 +24,19 @@ public record ProprietesCourriel(String expediteur, String hote) {
 	 * quelqu'un a vraiment perdu son mot de passe.
 	 */
 	public boolean actif() {
-		return rempli(expediteur) && rempli(hote);
+		return expediteurFourni() && rempli(hote);
+	}
+
+	/**
+	 * Vrai quand une adresse d'expédition est posée.
+	 *
+	 * <p>Isolé de {@link #actif()} parce que le transport HTTP a besoin de
+	 * cette moitié de la condition sans l'autre : il n'a pas d'hôte SMTP, et
+	 * l'exiger éteindrait l'API au motif que le transport qu'elle remplace
+	 * n'est pas configuré.
+	 */
+	public boolean expediteurFourni() {
+		return rempli(expediteur);
 	}
 
 	private static boolean rempli(String valeur) {
