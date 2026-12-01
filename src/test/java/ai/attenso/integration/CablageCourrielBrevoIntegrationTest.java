@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.attenso.courriel.CourrielBrevo;
 import ai.attenso.courriel.CourrielSmtp;
 import ai.attenso.courriel.ServiceCourriel;
+import ai.attenso.courriel.VeilleCleBrevo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,9 @@ import org.springframework.test.context.TestPropertySource;
 		"attenso.courriel.transport=brevo",
 		"attenso.courriel.expediteur=accueil@attenso.test",
 		"attenso.brevo.cle=cle-de-test",
+		// 31 février : la sonde ne part jamais pendant un test, où
+		// elle appellerait le vrai Brevo.
+		"attenso.brevo.cron-veille=0 0 5 31 2 *",
 })
 class CablageCourrielBrevoIntegrationTest extends SocleIntegration {
 
@@ -46,6 +50,14 @@ class CablageCourrielBrevoIntegrationTest extends SocleIntegration {
 				.as("les deux transports ne doivent jamais coexister")
 				.isEmpty();
 		assertThat(contexte.getBeansOfType(ServiceCourriel.class)).hasSize(1);
+	}
+
+	@Test
+	@DisplayName("la veille de la clé est câblée avec le transport Brevo")
+	void laVeilleEstCablee() {
+		assertThat(contexte.getBeansOfType(VeilleCleBrevo.class))
+				.as("sans elle, la clé meurt après 90 jours sans envoi")
+				.hasSize(1);
 	}
 
 	@Test
