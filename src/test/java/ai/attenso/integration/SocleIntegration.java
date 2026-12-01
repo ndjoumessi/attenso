@@ -96,7 +96,27 @@ public abstract class SocleIntegration {
 
 		registre.add("attenso.file.periode-tick", () -> 3_600_000);
 		registre.add("attenso.sms.periode-balayage", () -> 3_600_000);
+		// Oubliée, et ça coûtait des CI rouges : `Surveillance.controler()`
+		// interroge `notification` et `ticket`, deux des six tables que
+		// `viderLesTables` tronque. Toutes les 60 s elle prenait un verrou
+		// partagé pendant qu'un TRUNCATE demandait l'exclusif sur les six —
+		// « deadlock detected », deux fois en une heure le 2026-12-01, sur
+		// deux PR et deux classes différentes.
+		registre.add("attenso.supervision.periode", () -> 3_600_000);
 		registre.add("attenso.file.cron-purge", () -> JAMAIS);
+		// Les cinq autres, trouvés par `OrdonnanceursMuetsTest` à son premier
+		// passage. Ce sont des crons à HEURE FIXE : la suite n'aurait déraillé
+		// qu'à 3 h 15, 9 h 30 ou 18 h — une instabilité qui dépend de l'heure
+		// du jour, c'est-à-dire la pire à diagnostiquer.
+		registre.add("attenso.facturation.cron", () -> JAMAIS);
+		registre.add("attenso.agenda.cron-generation", () -> JAMAIS);
+		registre.add("attenso.agenda.cron-rappel", () -> JAMAIS);
+		registre.add("attenso.carnet.cron-rappel", () -> JAMAIS);
+		// Celle-ci est née aujourd'hui, et elle n'appelle pas la base mais le
+		// VRAI Brevo : neutralisée dans son test de câblage, elle ne l'était
+		// pas ici. Un lundi à 5 h, la suite d'intégration aurait appelé le
+		// prestataire.
+		registre.add("attenso.brevo.cron-veille", () -> JAMAIS);
 
 		// Stripe est configuré POUR DE BON côté secret de webhook : la
 		// vérification de signature est le seul rempart de cette route, et la
