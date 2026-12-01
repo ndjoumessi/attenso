@@ -76,7 +76,11 @@ public class CourrielBrevo implements ServiceCourriel {
 		}
 
 		Map<String, Object> charge = Map.of(
-				"sender", Map.of("email", courriel.expediteur()),
+				// Le NOM compte plus que l'adresse ici : sans domaine
+				// authentifié, Brevo réécrit le domaine en « brevosend.com »,
+				// et le destinataire ne voit qu'un sous-domaine numérique.
+				// Le nom est la seule part de l'identité qu'on maîtrise.
+				"sender", nomEtAdresse(),
 				"to", List.of(Map.of("email", destinataire)),
 				"subject", sujet,
 				// Texte seul : l'interface ne promet pas de HTML, et un
@@ -106,6 +110,14 @@ public class CourrielBrevo implements ServiceCourriel {
 			JOURNAL.error("envoi de courriel en échec : {}", panne.getMessage());
 			return false;
 		}
+	}
+
+	/** Brevo accepte un nom à côté de l'adresse ; on le pose s'il existe. */
+	private Map<String, String> nomEtAdresse() {
+		String nom = courriel.nom();
+		return (nom == null || nom.isBlank())
+				? Map.of("email", courriel.expediteur())
+				: Map.of("email", courriel.expediteur(), "name", nom.trim());
 	}
 
 	/**

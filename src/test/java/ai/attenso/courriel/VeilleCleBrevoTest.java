@@ -42,7 +42,7 @@ class VeilleCleBrevoTest {
 		ProprietesBrevo proprietes = new ProprietesBrevo(RACINE, cle,
 				Duration.ofSeconds(5), Duration.ofSeconds(10));
 		CourrielBrevo poste = new CourrielBrevo(client,
-				new ProprietesCourriel("accueil@attenso.test", ""), proprietes);
+				new ProprietesCourriel("accueil@attenso.test", "Attenso", ""), proprietes);
 		return new VeilleCleBrevo(client, poste);
 	}
 
