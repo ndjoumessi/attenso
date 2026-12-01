@@ -36,6 +36,17 @@ const MOTS = {
     identite: mot('modèle', 'm'),
     priseEnCharge: mot('intervention', 'f'),
   },
+  // La CLÉ porte un tiret parce que `Metier.valeurBase()` le rend : c'est elle
+  // que `METIERS` expose, et donc la route de la vitrine. Voir le javadoc de
+  // `valeurBase()`, qui dit pourquoi le souligné était exclu.
+  'controle-technique': {
+    etablissement: mot('centre', 'm'),
+    professionnel: mot('contrôleur', 'm'),
+    objet: mot('véhicule', 'm'),
+    objets: mot('véhicules', 'm'),
+    identite: mot('modèle', 'm'),
+    priseEnCharge: mot('contrôle', 'm'),
+  },
 };
 
 /**
@@ -69,6 +80,15 @@ const PHRASES = {
     // le tableau d'un garage pour de vrai — aucune garde ne lisait ce
     // libellé, et notre propre vitrine garage promettait déjà « Au comptoir »
     // dans sa figure.
+    compteurPresents: 'Au comptoir',
+  },
+  'controle-technique': {
+    suiviEnCours: 'Votre véhicule est en contrôle.',
+    ecranEnCours: 'contrôle en cours',
+    fileEnCours: 'en contrôle',
+    // « Au comptoir » comme chez le garagiste, et pour la même raison : les
+    // clients d'un centre attendent au comptoir ou sur le parc, pas dans une
+    // salle. « En salle » ne voudrait rien dire.
     compteurPresents: 'Au comptoir',
   },
 };

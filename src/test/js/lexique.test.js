@@ -157,6 +157,22 @@ describe('la vitrine d\'un métier', () => {
   });
 
   /**
+   * Point de vigilance n° 1 du plan : une seule orthographe, et la liste
+   * blanche tient face à un tiret.
+   *
+   * <p>Le tiret est la forme canonique depuis `Metier.valeurBase()`. Une
+   * valeur qui RESSEMBLE à un métier sans en être un — un suffixe, une
+   * double barre — doit retomber sur le hub, sinon la redirection est
+   * ouverte.
+   */
+  it("refuse ce qui ressemble à un métier sans en être un", () => {
+    assert.equal(vitrineDuMetier('controle-technique'), '/controle-technique');
+    assert.equal(vitrineDuMetier('controle-technique-bis'), '/');
+    assert.equal(vitrineDuMetier('controle_technique'), '/');
+    assert.equal(vitrineDuMetier('//ailleurs.example'), '/');
+  });
+
+  /**
    * Tout le reste retombe sur le hub, et la propriété gardée est la
    * DESTINATION, pas la syntaxe.
    *
