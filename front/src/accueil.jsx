@@ -80,7 +80,10 @@ function Tableau({ jeton, surDeconnexion }) {
   const [info, setInfo] = useState(null);
   const [infoCompte, setInfoCompte] = useState(null);
   const [journalAbsent, setJournalAbsent] = useState(false);
-  const [identite, setIdentite] = useState('');
+  // Le RÔLE à part, et non fondu dans une chaîne d'affichage : sur une
+  // tablette de comptoir partagée, c'est lui qui dit ce qu'on a le droit de
+  // faire, et la barre a besoin de le mettre en avant seul.
+  const [role, setRole] = useState('');
   // Le courriel BRUT, en plus de la chaîne affichée : le formulaire de
   // changement de mot de passe en a besoin pour dire au navigateur QUEL
   // compte il met à jour.
@@ -158,7 +161,7 @@ function Tableau({ jeton, surDeconnexion }) {
       // sans — mais l'échec est retenu et dit là où il a une conséquence.
       appel('/api/compte', { headers: entete(jeton) })
         .then((c) => {
-          setIdentite(`${c.email} · ${c.role === 'GERANT' ? 'gérant' : 'accueil'}`);
+          setRole(c.role === 'GERANT' ? 'gérant' : 'accueil');
           setCourriel(c.email ?? '');
           // Le métier est RAFRAÎCHI ici, et pas seulement posé à la
           // connexion : une tablette déjà ouverte au moment du déploiement
@@ -260,7 +263,7 @@ function Tableau({ jeton, surDeconnexion }) {
                      ${ANNEAU}`}>
         Aller au tableau
       </a>
-      <Barre identite={identite} vueCourante={vue} enFile={tableau?.enFile ?? 0}
+      <Barre courriel={courriel} role={role} vueCourante={vue} enFile={tableau?.enFile ?? 0}
              surChangement={allerA} />
       <SidebarInset>
         {/* HORS du commutateur, et c'est la décision : le bandeau hors réseau
