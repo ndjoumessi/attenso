@@ -66,7 +66,7 @@ class CourrielBrevoTest {
 				.defaultHeader("api-key", cle == null ? "" : cle);
 		this.brevo = MockRestServiceServer.bindTo(constructeur).build();
 		return new CourrielBrevo(constructeur.build(),
-				new ProprietesCourriel(expediteur, ""),
+				new ProprietesCourriel(expediteur, "Attenso", ""),
 				new ProprietesBrevo(RACINE, cle, Duration.ofSeconds(5),
 						Duration.ofSeconds(10)));
 	}
@@ -94,6 +94,70 @@ class CourrielBrevoTest {
 
 		assertThat(parti).isTrue();
 		brevo.verify();
+	}
+
+	/**
+	 * Le nom d'expéditeur, et pourquoi il compte plus que l'adresse ici.
+	 *
+	 * <p>Sans domaine authentifié, Brevo réécrit SILENCIEUSEMENT le domaine
+	 * d'expédition en « brevosend.com » : le destinataire ne voit qu'un
+	 * sous-domaine numérique inconnu, la signature visuelle d'un hameçonnage.
+	 * Constaté sur un courriel réellement reçu le 2026-12-01. Le nom est la
+	 * seule part de l'identité d'expéditeur qui nous reste, et la plupart des
+	 * clients de messagerie l'affichent AVANT l'adresse.
+	 */
+	@Test
+	@DisplayName("l'envoi porte le nom d'expéditeur à côté de l'adresse")
+	void lEnvoiPorteLeNom() {
+		brevo.expect(requestTo(URL))
+				.andExpect(jsonPath("$.sender.name").value("Attenso"))
+				.andExpect(jsonPath("$.sender.email").value("accueil@attenso.test"))
+				.andRespond(withStatus(HttpStatus.CREATED)
+						.contentType(MediaType.APPLICATION_JSON)
+						.body("{\"messageId\":\"<x@smtp-brevo.com>\"}"));
+
+		poste.envoyer(DESTINATAIRE, "Sujet", "Corps");
+
+		brevo.verify();
+	}
+
+	/** Un nom vide n'est pas un nom : l'envoyer afficherait « <> » chez Brevo. */
+	@Test
+	@DisplayName("sans nom posé, la charge ne porte aucun champ de nom")
+	void sansNomAucunChamp() {
+		RestClient.Builder constructeur = RestClient.builder()
+				.baseUrl(RACINE).defaultHeader("api-key", "cle-de-test");
+		MockRestServiceServer serveur = MockRestServiceServer.bindTo(constructeur).build();
+		CourrielBrevo sansNom = new CourrielBrevo(constructeur.build(),
+				new ProprietesCourriel("accueil@attenso.test", "  ", ""),
+				new ProprietesBrevo(RACINE, "cle-de-test", Duration.ofSeconds(5),
+						Duration.ofSeconds(10)));
+
+		serveur.expect(requestTo(URL))
+				.andExpect(jsonPath("$.sender.name").doesNotExist())
+				.andExpect(jsonPath("$.sender.email").value("accueil@attenso.test"))
+				.andRespond(withStatus(HttpStatus.CREATED)
+						.contentType(MediaType.APPLICATION_JSON)
+						.body("{\"messageId\":\"<x@smtp-brevo.com>\"}"));
+
+		sansNom.envoyer(DESTINATAIRE, "Sujet", "Corps");
+
+		serveur.verify();
+	}
+
+	/**
+	 * La forme RFC 5322, partagée avec le transport SMTP : les deux transports
+	 * doivent présenter la MÊME identité, sinon elle dépend du chemin pris.
+	 */
+	@Test
+	@DisplayName("l'expéditeur affiché est « Nom <adresse> », et l'adresse seule sans nom")
+	void expediteurAffiche() {
+		assertThat(new ProprietesCourriel("a@b.test", "Attenso", "").expediteurAffiche())
+				.isEqualTo("Attenso <a@b.test>");
+		assertThat(new ProprietesCourriel("a@b.test", "  ", "").expediteurAffiche())
+				.isEqualTo("a@b.test");
+		assertThat(new ProprietesCourriel("a@b.test", null, "").expediteurAffiche())
+				.isEqualTo("a@b.test");
 	}
 
 	@Test
@@ -183,7 +247,7 @@ class CourrielBrevoTest {
 	@Test
 	@DisplayName("l'API reste active alors que l'hôte SMTP est vide")
 	void actifSansHoteSmtp() {
-		ProprietesCourriel sansHote = new ProprietesCourriel("accueil@attenso.test", "");
+		ProprietesCourriel sansHote = new ProprietesCourriel("accueil@attenso.test", "Attenso", "");
 
 		assertThat(sansHote.actif())
 				.as("décor du test : l'hôte SMTP doit bien être vide")

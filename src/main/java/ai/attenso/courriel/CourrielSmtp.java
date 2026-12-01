@@ -57,7 +57,7 @@ public class CourrielSmtp implements ServiceCourriel {
 			return false;
 		}
 		SimpleMailMessage message = new SimpleMailMessage();
-		message.setFrom(proprietes.expediteur());
+		message.setFrom(proprietes.expediteurAffiche());
 		message.setTo(destinataire);
 		message.setSubject(sujet);
 		message.setText(corps);

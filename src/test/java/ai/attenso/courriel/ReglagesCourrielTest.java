@@ -73,6 +73,27 @@ class ReglagesCourrielTest {
 	}
 
 	/**
+	 * Le nom d'expéditeur a un DÉFAUT, et c'est le point : il doit fonctionner
+	 * sans que personne ait à poser une variable. Sans domaine authentifié,
+	 * c'est la seule part de l'identité d'expéditeur qu'on maîtrise.
+	 */
+	@Test
+	@DisplayName("le nom d'expéditeur a un défaut non vide")
+	void leNomDExpediteurAUnDefaut() throws Exception {
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+				"^attenso\\.courriel\\.nom=\\$\\{[A-Z_]+:([^}]*)}$",
+				java.util.regex.Pattern.MULTILINE).matcher(lire(REGLAGES));
+
+		assertThat(m.find())
+				.as("ligne « attenso.courriel.nom » introuvable : le motif est cassé")
+				.isTrue();
+		assertThat(m.group(1).trim())
+				.as("un défaut vide laisserait les courriels partir sans nom, "
+						+ "donc sous un sous-domaine numérique de brevosend.com")
+				.isNotEmpty();
+	}
+
+	/**
 	 * Bornée à la liste des destinataires, délibérément : « Brevo » présent
 	 * n'importe où dans la page ne prouverait pas qu'il est déclaré comme
 	 * destinataire des données.
