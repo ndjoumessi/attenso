@@ -276,6 +276,7 @@ function Tableau({ jeton, surDeconnexion }) {
                          ${LARGEURS[vue] ?? COLONNE_DE_LECTURE}`}>
           <OuvreLaBarre />
           <Entete titre={libellePour(vue)} vue={tableau} commandes={commandes}
+                  avecDate={vue !== 'affiche'}
                   surDeconnexion={surDeconnexion} />
 
           <div className="mt-4 space-y-3">
@@ -351,7 +352,7 @@ function Bandeaux({ horsReseau, journalAbsent, derniereVue, restantes }) {
   );
 }
 
-function Entete({ titre, vue, commandes, surDeconnexion }) {
+function Entete({ titre, vue, commandes, surDeconnexion, avecDate = true }) {
   // On retient le NOMBRE averti, pas un simple « déjà averti » : sinon, une
   // personne avertie une fois puis qui continue de travailler hors réseau
   // repartirait plus tard sans un mot, en abandonnant des gestes plus récents
@@ -382,9 +383,17 @@ function Entete({ titre, vue, commandes, surDeconnexion }) {
           {/* Le titre de la VUE, pas le nom de la clinique : celui-ci est en
               haut de la barre, et le répéter ici ne dirait pas où l'on est. */}
           <h1 className="text-2xl font-bold tracking-tight">{titre}</h1>
-          <p className="text-sm text-sur-fond-doux">
-            {vue ? jourLong(vue.jour) : ''}
-          </p>
+          {/* La date dit « ce que tu regardes porte sur AUJOURD'HUI ». Vrai de
+              la file, des rendez-vous, de la mesure. FAUX de l'affiche, dont la
+              page jumelle promet l'inverse en toutes lettres : « le code reste
+              valable, il porte l'adresse de votre établissement, pas celle
+              d'une journée ». Dater un QR permanent invite à le réimprimer
+              chaque matin. */}
+          {avecDate && (
+            <p className="text-sm text-sur-fond-doux">
+              {vue ? jourLong(vue.jour) : ''}
+            </p>
+          )}
         </div>
         {/* « Qui suis-je » est passé au pied de la barre ; « comment je m'en
             vais » reste sur l'écran, parce que son avertissement sur les
