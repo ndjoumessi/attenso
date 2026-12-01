@@ -4,6 +4,8 @@ import ai.attenso.tenant.ContexteTenant;
 import ai.attenso.utilisateur.Role;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -250,6 +252,7 @@ public abstract class SocleIntegration {
 				// Le `catch` relâche les verrous déjà pris : c'est LUI qui
 				// dénoue le cycle, pas la nouvelle tentative.
 				derniere = contention;
+				nommerLesTransactionsOuvertes(tentative, contention);
 			}
 		}
 		throw new IllegalStateException(
@@ -258,6 +261,64 @@ public abstract class SocleIntegration {
 						+ "verrous durablement, ce n'est plus de la contention",
 				derniere);
 	}
+
+
+	/**
+	 * SONDE — nomme QUI tenait les verrous, au moment précis où la contention
+	 * se produit.
+	 *
+	 * <p>Elle ne regarde pas avant le nettoyage, et c'est voulu : une sonde
+	 * préalable a tourné sur toute la suite locale sans rien trouver, ce qui
+	 * est cohérent — en local rien n'est en vol au nettoyage, et le local ne
+	 * bloque jamais. La panne est une RENCONTRE, donc seule la photo prise à
+	 * l'instant de la rencontre a une valeur.
+	 *
+	 * <p>Elle ne coûte rien quand tout va bien : elle ne s'exécute que dans le
+	 * {@code catch}. À retirer quand le coupable sera nommé.
+	 */
+	private void nommerLesTransactionsOuvertes(int tentative, DataAccessException cause) {
+		System.out.println("[SONDE] " + getClass().getSimpleName() + " tentative "
+				+ tentative + " refusée : "
+				+ String.valueOf(cause.getMostSpecificCause().getMessage())
+						.replace('\n', ' '));
+		try {
+			List<Map<String, Object>> vues = proprietaire.queryForList("""
+					SELECT a.pid,
+					       a.state,
+					       coalesce(a.wait_event_type, '-') AS attente,
+					       round(extract(epoch FROM (now() - a.xact_start)) * 1000) AS age_ms,
+					       left(regexp_replace(coalesce(a.query, ''), '\s+', ' ', 'g'), 200)
+					           AS requete,
+					       coalesce(string_agg(DISTINCT c.relname || ':' || l.mode, ', '), '-')
+					           AS verrous
+					FROM pg_stat_activity a
+					LEFT JOIN pg_locks l ON l.pid = a.pid AND l.locktype = 'relation'
+					LEFT JOIN pg_class c ON c.oid = l.relation AND c.relkind = 'r'
+					WHERE a.datname = current_database()
+					  AND a.pid <> pg_backend_pid()
+					  AND a.xact_start IS NOT NULL
+					GROUP BY a.pid, a.state, a.wait_event_type, a.xact_start, a.query
+					ORDER BY a.xact_start
+					""");
+			if (vues.isEmpty()) {
+				System.out.println("[SONDE]   aucune autre transaction ouverte — "
+						+ "le tenant des verrous avait déjà fini");
+				return;
+			}
+			for (Map<String, Object> ligne : vues) {
+				System.out.println("[SONDE]   pid=" + ligne.get("pid")
+						+ " état=" + ligne.get("state")
+						+ " attente=" + ligne.get("attente")
+						+ " âge=" + ligne.get("age_ms") + "ms"
+						+ "\n[SONDE]     verrous : " + ligne.get("verrous")
+						+ "\n[SONDE]     requête : " + ligne.get("requete"));
+			}
+		}
+		catch (DataAccessException illisible) {
+			System.out.println("[SONDE]   illisible : " + illisible.getMessage());
+		}
+	}
+
 
 
 	/** Clinique dont l'expéditeur SMS est enregistré : le cas normal. */
