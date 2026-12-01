@@ -120,4 +120,53 @@ class PalierTest {
 		assertThat(Palier.COMPTOIR.nomAffiche(Metier.GARAGE)).isEqualTo("Comptoir");
 		assertThat(Palier.CENTRE.nomAffiche(Metier.GARAGE)).isEqualTo("Centre");
 	}
+
+	/**
+	 * Le palier du milieu ET le palier haut changent pour ce métier.
+	 *
+	 * <p>Le javadoc de {@code nomAffiche} affirmait que « Comptoir » et
+	 * « Centre » conviennent aux deux métiers, « ni l'un ni l'autre ne
+	 * nommant un monde ». Le contrôle technique rend cette phrase fausse :
+	 * son établissement EST un centre, et un tarif « palier Centre » devient
+	 * ambigu face à « votre centre ».
+	 *
+	 * <p>« Multisite » et non « Réseau » : le segment visé est les 1 289
+	 * centres NON rattachés à un réseau, d'après le bilan UTAC-OTC cité par la
+	 * spec. Leur vendre le palier haut sous le nom de ce qu'ils ne sont pas
+	 * répéterait la faute du « palier Clinique » montré à un garagiste.
+	 */
+	@Test
+	@DisplayName("un centre de contrôle technique ne lit ni « Clinique » ni un « Centre » ambigu")
+	void unCentreDeControleTechniqueLitCentreEtMultisite() {
+		assertThat(Palier.COMPTOIR.nomAffiche(Metier.CONTROLE_TECHNIQUE))
+				.isEqualTo("Comptoir");
+		assertThat(Palier.CLINIQUE.nomAffiche(Metier.CONTROLE_TECHNIQUE))
+				.isEqualTo("Centre");
+		assertThat(Palier.CENTRE.nomAffiche(Metier.CONTROLE_TECHNIQUE))
+				.isEqualTo("Multisite");
+	}
+
+	@Test
+	@DisplayName("les deux métiers installés gardent leurs noms de palier")
+	void lesDeuxMetiersInstallesGardentLeursNoms() {
+		assertThat(Palier.CLINIQUE.nomAffiche(Metier.VETERINAIRE)).isEqualTo("Clinique");
+		assertThat(Palier.CLINIQUE.nomAffiche(Metier.GARAGE)).isEqualTo("Atelier");
+		assertThat(Palier.CENTRE.nomAffiche(Metier.GARAGE)).isEqualTo("Centre");
+		assertThat(Palier.CENTRE.nomAffiche(Metier.VETERINAIRE)).isEqualTo("Centre");
+	}
+
+	/** Aucun métier ne doit lire deux paliers du même nom. */
+	@Test
+	@DisplayName("les trois paliers portent trois noms distincts, dans chaque métier")
+	void lesTroisPaliersPortentTroisNomsDistincts() {
+		for (Metier metier : Metier.values()) {
+			assertThat(java.util.Arrays.stream(Palier.values())
+					.map((palier) -> palier.nomAffiche(metier))
+					.distinct()
+					.count())
+					.as("les paliers de « %s » ne sont pas tous nommés différemment",
+							metier.valeurBase())
+					.isEqualTo(Palier.values().length);
+		}
+	}
 }
