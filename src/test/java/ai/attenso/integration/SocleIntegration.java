@@ -231,8 +231,15 @@ public abstract class SocleIntegration {
 		RuntimeException derniere = null;
 		for (int tentative = 1; tentative <= TENTATIVES_NETTOYAGE; tentative++) {
 			try {
-				proprietaire.execute("SET lock_timeout = '2s'");
+				// UN SEUL execute, et c'est ESSENTIEL : `proprietaire` est bâti
+				// sur un DriverManagerDataSource, qui ouvre une connexion NEUVE
+				// à chaque appel. Deux execute() séparés mettaient donc le
+				// plafond sur une connexion aussitôt refermée, et le TRUNCATE
+				// repartait sans aucune limite. Mesuré le 2026-12-01 contre un
+				// verrou concurrent : séparé 12 042 ms sans panne, groupé
+				// 2 108 ms avec panne. Ne pas redécouper.
 				proprietaire.execute("""
+						SET lock_timeout = '2s';
 						TRUNCATE tenant, utilisateur, ticket, notification,
 						         journal_acces, commande
 						CASCADE
