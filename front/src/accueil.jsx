@@ -20,6 +20,7 @@ import { Titre } from './accueil/Sections.jsx';
 import { VueRendezVous } from './accueil/vues/VueRendezVous.jsx';
 import { VueCarnets } from './accueil/vues/VueCarnets.jsx';
 import { Affiche } from './accueil/vues/Affiche.jsx';
+import { Demonstration } from './accueil/vues/Demonstration.jsx';
 import { Gestes } from './accueil/Gestes.jsx';
 import { Compteurs, Comptes, Exploitation } from './accueil/Exploitation.jsx';
 import { Mesure } from './accueil/Mesure.jsx';
@@ -94,6 +95,12 @@ function Tableau({ jeton, surDeconnexion }) {
   // pas enregistrer le nouveau mot de passe. Son échec dégradait donc en
   // silence le correctif qui rend cet enregistrement possible.
   const [echecCompte, setEchecCompte] = useState(false);
+  // Cette clinique est-elle une démonstration ? Rendu par `/api/compte`, et
+  // pas déduit du slug rangé dans le navigateur : la liste des slugs réservés
+  // vit côté serveur, et c'est le seul endroit où elle doit vivre. Faux par
+  // défaut, donc une réponse en échec cache le bouton plutôt que de l'offrir à
+  // une vraie clinique.
+  const [demonstration, setDemonstration] = useState(false);
   const liaison = useRef(null);
   const actions = useRef(null);
 
@@ -170,6 +177,7 @@ function Tableau({ jeton, surDeconnexion }) {
           // cette ligne elle garderait les mots du vétérinaire — et l'entrée
           // « Carnets de santé » — jusqu'à ce que quelqu'un se reconnecte.
           if (c.metier) localStorage.setItem(CLE_METIER, c.metier);
+          setDemonstration(c.demonstration === true);
           setEchecCompte(false);
         })
         .catch(() => setEchecCompte(true));
@@ -313,8 +321,19 @@ function Tableau({ jeton, surDeconnexion }) {
           {vue === 'comptes' && <Comptes jeton={jeton} titre={false} />}
           {vue === 'affiche' && <Affiche jeton={jeton} titre={false} />}
           {vue === 'compte' && (
-            <MotDePasse jeton={jeton} courriel={courriel} echecCompte={echecCompte}
-                        titre={false} />
+            <>
+              <MotDePasse jeton={jeton} courriel={courriel} echecCompte={echecCompte}
+                          titre={false} />
+              {/* Rangé sous « Mon compte » et pas à côté de la file : le geste
+                  REMPLACE la file, et un bouton destructeur n'a rien à faire
+                  dans la vue qu'on manipule toute la journée. Il n'apparaît
+                  que sur une démonstration — ailleurs le serveur le refuse. */}
+              {demonstration && (
+                <div className="mt-10 border-t border-bordure-douce pt-8">
+                  <Demonstration jeton={jeton} />
+                </div>
+              )}
+            </>
           )}
         </div>
       </SidebarInset>
