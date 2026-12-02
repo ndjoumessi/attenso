@@ -484,13 +484,14 @@ class AmorceDemonstrationIntegrationTest extends SocleIntegration {
 		// au secours de la garde. Si elle manque, les compteurs doublent.
 		UUID tenantId = clinique();
 		amorce(MI_JOURNEE.plus(java.time.Duration.ofDays(7)), true)
-				.semerLaDemonstration(tenantId);
+				.semerLaDemonstration(tenantId, Metier.VETERINAIRE);
 		assertThat(compter("ticket")).isEqualTo(tickets);
 		assertThat(compter("rendez_vous")).isEqualTo(rendezVous);
 		assertThat(compter("animal")).isEqualTo(animaux);
 
 		// Et à la même date : la base refuserait, mais le semis ne doit même pas essayer.
-		assertThatCode(() -> amorce.semerLaDemonstration(tenantId)).doesNotThrowAnyException();
+		assertThatCode(() -> amorce.semerLaDemonstration(tenantId, Metier.VETERINAIRE))
+				.doesNotThrowAnyException();
 		assertThat(compter("ticket")).isEqualTo(tickets);
 	}
 

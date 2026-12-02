@@ -115,9 +115,48 @@ public class AmorceClinique implements ApplicationRunner {
 			List.of("Révision des 30 000 km", "Changement des plaquettes avant",
 					"Contrôle avant départ en vacances"));
 
-	/** Les mots du métier installé. */
-	private MotsDeLaDemo mots() {
-		return proprietes.metierInstalle() == Metier.GARAGE ? MOTS_GARAGE : MOTS_VETERINAIRE;
+	/**
+	 * Les mots du contrôle technique, et pourquoi ils ne pouvaient pas manquer.
+	 *
+	 * <p>Le premier jet de {@code mots(metier)} était un ternaire : garage, ou
+	 * vétérinaire pour tout le reste. Un centre de contrôle technique aurait donc
+	 * reçu « Chat stressé en caisse » et « Rappel de vaccin annuel » — le défaut
+	 * exact déjà corrigé sur les vitrines, à ceci près qu'il se serait montré
+	 * dans la file de démonstration. Et ce n'était pas théorique : le rejeu
+	 * quotidien lit le métier de CHAQUE démonstration, {@code demo-atelier}
+	 * comprise, qu'une installation peut créer en contrôle technique.
+	 *
+	 * <p>Aucun de ces trois libellés ne reprend un défaut de
+	 * {@code MotifDao.PAR_METIER} (« Contre-visite », « Professionnel ») : ils
+	 * s'ajoutent aux défauts, un doublon n'apprendrait rien.
+	 */
+	private static final MotsDeLaDemo MOTS_CONTROLE_TECHNIQUE = new MotsDeLaDemo(
+			"Véhicule immobilisé sur la voie de contrôle",
+			"Validité du contrôle expirée aujourd'hui",
+			"Reprise après réglage court",
+			List.of("Contrôle périodique", "Contre-visite après réparation",
+					"Contrôle volontaire avant achat"));
+
+	/**
+	 * Les mots du métier de la clinique SEMÉE.
+	 *
+	 * <p>Le métier est un paramètre et non plus {@code proprietes.metierInstalle()},
+	 * parce que le semis ne sert plus seulement à l'installation : le rejeu
+	 * quotidien rejoue des cliniques que la configuration ne désigne pas. Lu dans
+	 * la configuration, il aurait planté des motifs vétérinaires et des carnets de
+	 * santé dans la démonstration du garage — exactement le défaut « Chat stressé
+	 * en caisse » déjà corrigé sur les vitrines.
+	 */
+	private static MotsDeLaDemo mots(Metier metier) {
+		// Un switch SANS défaut, et c'est la garde : ajouter un métier à
+		// l'énuméré casse la compilation ici, au lieu de lui servir en silence
+		// le vocabulaire du vétérinaire. Même intention que la garde du haut de
+		// MotifDao, mais tenue par le compilateur et non par un test.
+		return switch (metier) {
+			case GARAGE -> MOTS_GARAGE;
+			case CONTROLE_TECHNIQUE -> MOTS_CONTROLE_TECHNIQUE;
+			case VETERINAIRE -> MOTS_VETERINAIRE;
+		};
 	}
 
 	private static final short RANG_MOTIF_APPELE = 7;
@@ -146,7 +185,7 @@ public class AmorceClinique implements ApplicationRunner {
 		// « Contrôle post-opératoire » en dessous des défauts : c'est du confort,
 		// pas une dégradation, il passe devant la file normale sans doubler personne
 		// de plus pressé.
-		MotsDeLaDemo mots = mots();
+		MotsDeLaDemo mots = mots(proprietes.metierInstalle());
 		short ordre = (short) (MotifDao.defauts(proprietes.metierInstalle()).size() + 1);
 		motifs.ajouter(tenantId, mots.motifHaut(), (short) 8, ordre++);
 		motifs.ajouter(tenantId, mots.motifAppele(), RANG_MOTIF_APPELE, ordre++);
@@ -193,7 +232,7 @@ public class AmorceClinique implements ApplicationRunner {
 	 *
 	 * @param tenantId la clinique à garnir, déjà créée.
 	 */
-	public void semerLaDemonstration(UUID tenantId) {
+	public void semerLaDemonstration(UUID tenantId, Metier metier) {
 		ContexteTenant.executer(tenantId, () -> {
 			Long dejaLa = jdbc.queryForObject(
 					"SELECT count(*) FROM ticket WHERE tenant_id = ?", Long.class, tenantId);
@@ -202,13 +241,13 @@ public class AmorceClinique implements ApplicationRunner {
 				return;
 			}
 			LocalDate aujourdhui = LocalDate.now(horloge);
-			semerLaFileDuJour(tenantId, aujourdhui);
+			semerLaFileDuJour(tenantId, aujourdhui, metier);
 			semerLaVeille(tenantId, dernierJourOuvre(aujourdhui));
-			semerLAgenda(tenantId, aujourdhui);
+			semerLAgenda(tenantId, aujourdhui, metier);
 			// Le carnet de santé est une notion vétérinaire. On n'en invente pas
 			// l'équivalent pour le garage : un carnet d'entretien serait un
 			// produit à concevoir, pas une démonstration à semer.
-			if (proprietes.metierInstalle() == Metier.VETERINAIRE) {
+			if (metier == Metier.VETERINAIRE) {
 				semerLesCarnets(tenantId, aujourdhui);
 			}
 		});
@@ -306,7 +345,7 @@ public class AmorceClinique implements ApplicationRunner {
 	 * le chat en caisse (rang 7) passe avant la personne âgée (rang 5), qui passe
 	 * avant la file normale. Le rang 7 est celui qu'on appelle.
 	 */
-	private void semerLaFileDuJour(UUID tenantId, LocalDate jour) {
+	private void semerLaFileDuJour(UUID tenantId, LocalDate jour, Metier metier) {
 		Instant reference = momentDeLaFile(jour);
 		java.util.function.IntFunction<Instant> ilYa =
 				minutes -> reference.minus(Duration.ofMinutes(minutes));
@@ -328,10 +367,10 @@ public class AmorceClinique implements ApplicationRunner {
 				// précédent : appelé avant eux alors qu'ils attendaient, il leur
 				// aurait doublé la file, ce que la priorité interdit.
 				new TicketDemo(Statut.APPELE, Origine.ACCUEIL, RANG_MOTIF_APPELE,
-						mots().motifAppele(), ilYa.apply(13), ilYa.apply(1),
+						mots(metier).motifAppele(), ilYa.apply(13), ilYa.apply(1),
 						ilYa.apply(1).plus(delaiGrace(tenantId)), null, null),
 				new TicketDemo(Statut.PREVENU, Origine.ACCUEIL, Priorite.PRIORITAIRE,
-						MotifDao.defauts(proprietes.metierInstalle()).get(0), ilYa.apply(11),
+						MotifDao.defauts(metier).get(0), ilYa.apply(11),
 						null, null, null, null),
 				enFile(Statut.EN_ATTENTE, Origine.COMPTOIR, ilYa.apply(6)));
 		poserLesTickets(tenantId, jour, file);
@@ -420,7 +459,7 @@ public class AmorceClinique implements ApplicationRunner {
 	 * jours ouvrés, tous le matin : un créneau d'après-midi tomberait un samedi
 	 * hors des plages.
 	 */
-	private void semerLAgenda(UUID tenantId, LocalDate aujourdhui) {
+	private void semerLAgenda(UUID tenantId, LocalDate aujourdhui, Metier metier) {
 		for (DayOfWeek jour : DayOfWeek.values()) {
 			if (jour == DayOfWeek.SUNDAY) {
 				continue;
@@ -442,7 +481,7 @@ public class AmorceClinique implements ApplicationRunner {
 		serviceAgenda.genererDepuis(tenantId, aujourdhui);
 		LocalDate demain = prochainJourOuvre(aujourdhui);
 		LocalDate apresDemain = prochainJourOuvre(demain);
-		List<String> libelles = mots().rendezVous();
+		List<String> libelles = mots(metier).rendezVous();
 		poserUnRendezVous(tenantId, demain, LocalTime.of(9, 30), libelles.get(0));
 		poserUnRendezVous(tenantId, demain, LocalTime.of(11, 0), libelles.get(1));
 		poserUnRendezVous(tenantId, apresDemain, LocalTime.of(10, 30), libelles.get(2));
@@ -551,7 +590,7 @@ public class AmorceClinique implements ApplicationRunner {
 		// la propriété de toute installation, y compris d'une vraie clinique.
 		if (proprietes.demonstration()) {
 			ContexteTenant.executer(tenantId, () -> poserLesMotifsDeDemonstration(tenantId));
-			semerLaDemonstration(tenantId);
+			semerLaDemonstration(tenantId, proprietes.metierInstalle());
 		}
 
 		JOURNAL.info("clinique « {} » installée — comptoir : /t/{}",

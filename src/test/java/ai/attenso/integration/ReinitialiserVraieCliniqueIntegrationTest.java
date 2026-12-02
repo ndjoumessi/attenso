@@ -54,7 +54,7 @@ class ReinitialiserVraieCliniqueIntegrationTest extends ReinitialisationBase {
 		try {
 			reinitialisation.run(new DefaultApplicationArguments(new String[0]));
 			assertThat(messages(collecteur)).anyMatch(
-					m -> m.contains("REFUSÉE") && m.contains("cerisiers"));
+					m -> m.contains("REFUSÉ") && m.contains("cerisiers"));
 		}
 		finally {
 			cesserDEcouter(collecteur);

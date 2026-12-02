@@ -124,6 +124,10 @@ public abstract class SocleIntegration {
 		// pas ici. Un lundi à 5 h, la suite d'intégration aurait appelé le
 		// prestataire.
 		registre.add("attenso.brevo.cron-veille", () -> JAMAIS);
+		// Le rejeu quotidien des démonstrations EFFACE : lâché pendant la suite,
+		// il viderait les cliniques que les tests viennent de semer. Les tests
+		// qui l'éprouvent appellent la méthode directement.
+		registre.add("attenso.amorce.cron-rejeu", () -> JAMAIS);
 
 		// Stripe est configuré POUR DE BON côté secret de webhook : la
 		// vérification de signature est le seul rempart de cette route, et la

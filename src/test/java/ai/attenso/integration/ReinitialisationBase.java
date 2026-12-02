@@ -134,8 +134,12 @@ abstract class ReinitialisationBase extends SocleIntegration {
 
 	/** Branche un collecteur sur le journal de la commande, pour lire ses refus. */
 	ListAppender<ILoggingEvent> ecouterLeJournal() {
-		Logger journal = (Logger) LoggerFactory
-				.getLogger(ai.attenso.amorce.ReinitialisationDemonstration.class);
+		// Le PAQUET, et non la seule commande : depuis que la mécanique vit dans
+		// RejeuDemonstration, deux de ses trois refus portent le journal du
+		// service. Écouter une seule classe rendrait ces tests verts par
+		// accident — ils ne verraient plus aucun message, et n'en attendent
+		// qu'un seul.
+		Logger journal = (Logger) LoggerFactory.getLogger("ai.attenso.amorce");
 		ListAppender<ILoggingEvent> collecteur = new ListAppender<>();
 		collecteur.start();
 		journal.addAppender(collecteur);
@@ -143,8 +147,7 @@ abstract class ReinitialisationBase extends SocleIntegration {
 	}
 
 	void cesserDEcouter(ListAppender<ILoggingEvent> collecteur) {
-		((Logger) LoggerFactory.getLogger(ai.attenso.amorce.ReinitialisationDemonstration.class))
-				.detachAppender(collecteur);
+		((Logger) LoggerFactory.getLogger("ai.attenso.amorce")).detachAppender(collecteur);
 	}
 
 	List<String> messages(ListAppender<ILoggingEvent> collecteur) {

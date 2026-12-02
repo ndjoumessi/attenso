@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.attenso.amorce.AmorceClinique;
 import ai.attenso.amorce.ReinitialisationDemonstration;
+import ai.attenso.amorce.TacheRejeuDemonstration;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -36,5 +37,15 @@ class ReinitialiserParDefautIntegrationTest extends ReinitialisationBase {
 				.isEmpty();
 		// Le reste de l'amorce, lui, est bien là : c'est la propriété seule qui manque.
 		assertThat(conteneur.getBeanNamesForType(AmorceClinique.class)).hasSize(1);
+	}
+
+	@Test
+	@DisplayName("sans attenso.amorce.rejeu-quotidien, la tâche de nuit n'existe pas non plus")
+	void laTacheDeNuitNExistePas() {
+		// Elle EFFACE. Sans ce verrou, un poste de développement ou une base de
+		// recette viderait ses démonstrations la nuit sans que personne l'ait
+		// demandé — et cette configuration-ci est exactement celle de Railway
+		// avant qu'on y pose le drapeau.
+		assertThat(conteneur.getBeanNamesForType(TacheRejeuDemonstration.class)).isEmpty();
 	}
 }
