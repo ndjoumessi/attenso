@@ -1,0 +1,33 @@
+-- Les trois démonstrations reçoivent une grâce de trente minutes.
+--
+-- POURQUOI une ligne de données, et non du code. Le semis de la démonstration
+-- appelle son ticket une minute avant l'instant de la file, et `TacheGrace`
+-- passe ABSENT tout ticket appelé dont la grâce est échue, toutes les cinq
+-- secondes, sur tous les locataires actifs. Avec les 180 s du produit,
+-- l'échéance tombait deux minutes après le semis : la ligne « appelé »
+-- s'effaçait du tableau au milieu de la démonstration. `AmorceClinique` pose
+-- désormais 1800 s à l'INSTALLATION d'une démonstration, mais les trois
+-- lignes déjà en place portent la valeur de leur propre installation — rien
+-- dans le produit ne les corrigerait, puisque remettre une file à l'heure ne
+-- reconfigure pas une clinique (voir le javadoc de
+-- `RejeuDemonstration.rejouer`). D'où cette correction, une fois.
+--
+-- LA LISTE EST CLOSE, et c'est le point délicat. Ce sont exactement les trois
+-- slugs de `Slug.RESERVES`, et surtout PAS un `LIKE 'demo%'` : il existe en
+-- production un `demo-essai` qui est une vraie inscription, et lui donner une
+-- demi-heure de grâce serait un défaut facturé — sur un vrai comptoir,
+-- personne n'attend une demi-heure qu'un absent se présente. Une démonstration
+-- ajoutée plus tard à `Slug.RESERVES` n'a pas besoin qu'on revienne ici : elle
+-- naîtra avec la bonne grâce. Cette migration ne rattrape que l'existant.
+--
+-- Inconditionnelle, et non « seulement si la valeur est encore 180 ». La
+-- valeur d'une démonstration ne vient de personne : c'est ce que portait
+-- `attenso.amorce.delai-grace-secondes` le jour de l'installation, pas un
+-- réglage qu'un gérant aurait pesé.
+--
+-- Réversible : reposer 180 s sur les mêmes trois lignes. Rien d'autre n'en
+-- dépend — les tickets déjà semés gardent leur échéance jusqu'au rejeu
+-- suivant, qui les refait depuis la valeur en base.
+UPDATE tenant
+   SET delai_grace_secondes = 1800
+ WHERE slug IN ('demo', 'demo-garage', 'demo-atelier');

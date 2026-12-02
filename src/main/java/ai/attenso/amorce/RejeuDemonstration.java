@@ -78,6 +78,30 @@ public class RejeuDemonstration {
 	static final int GRACE_MAX_SECONDES = 3600;
 
 	/**
+	 * La grâce qu'une démonstration porte, faute de valeur configurée : trente
+	 * minutes.
+	 *
+	 * <p><strong>Pourquoi une démonstration n'a pas la grâce du produit.</strong>
+	 * {@code TacheGrace} passe ABSENT tout ticket appelé dont la grâce est
+	 * échue — toutes les cinq secondes, sur tous les locataires actifs. Une
+	 * démonstration n'y échappe pas, et ne doit pas y échapper : c'est le
+	 * produit qu'on montre. Or le semis appelle son ticket une minute avant
+	 * l'instant de la file, donc avec les 180 s du produit l'échéance tombe deux
+	 * minutes après le semis : la ligne « appelé » disparaît du tableau au
+	 * milieu de la démonstration. Ce n'est pas un réglage de confort, c'est ce
+	 * qui rend la file montrable.
+	 *
+	 * <p>Elle ne s'applique qu'aux SLUGS de {@link #SLUGS_DE_DEMONSTRATION}, et
+	 * non à toute installation portant {@code attenso.amorce.demonstration}. Une
+	 * vraie clinique qu'on sème pour un pilote doit garder les 180 s du produit :
+	 * sur un vrai comptoir, personne n'attend une demi-heure qu'un absent se
+	 * présente, et une demi-heure de grâce y serait un défaut facturé. Le pire
+	 * que l'autre sens produise est une démonstration de développement dont la
+	 * ligne appelée s'efface — un agacement, pas une facture.
+	 */
+	public static final int GRACE_DEMONSTRATION_SECONDES = 1800;
+
+	/**
 	 * Ce qu'on efface, dans l'ordre : les enfants avant leurs parents. Chaque
 	 * requête porte {@code tenant_id} en plus du RLS : la première barrière, au
 	 * cas où la seconde serait contournée (rôle propriétaire).
