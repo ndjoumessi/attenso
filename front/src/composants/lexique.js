@@ -135,7 +135,7 @@ export const METIERS = Object.keys(MOTS);
  * Un lien interne qui emporte le métier, quand il est connu.
  *
  * <p>Les pages publiques de destination — la connexion et les trois pages
- * légales — sont les MÊMES pour les deux métiers : rien dans la page ne peut
+ * légales — sont les MÊMES pour tous les métiers : rien dans la page ne peut
  * dire d'où l'on vient. Sans ce paramètre, un garagiste qui va sur `/garage`,
  * clique « Se connecter » puis « ← Attenso » atterrit sur le hub : il a perdu
  * son monde en deux clics, sur le chemin le plus emprunté d'une page de vente.

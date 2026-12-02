@@ -93,15 +93,6 @@ class MotifsParMetierTest {
 	}
 
 	/**
-	 * Les motifs qui nomment une PERSONNE restent partout.
-	 *
-	 * <p>Ils avaient l'air d'être du vocabulaire de clinique, et c'est ce qui
-	 * avait fait croire qu'il fallait les remplacer chez le garagiste. Ils n'en
-	 * sont pas : une personne âgée ou handicapée attend aussi au comptoir d'un
-	 * atelier. Ce qui manquait au garage n'était pas de perdre ces deux-là,
-	 * c'était d'avoir en plus le motif de son métier.
-	 */
-	/**
 	 * Le motif que ce métier seul justifie.
 	 *
 	 * <p>19,3 % des véhicules repassent en contre-visite, d'après le bilan
@@ -120,6 +111,15 @@ class MotifsParMetierTest {
 		assertThat(MotifDao.defauts(Metier.CONTROLE_TECHNIQUE)).contains("Contre-visite");
 	}
 
+	/**
+	 * Les motifs qui nomment une PERSONNE restent partout.
+	 *
+	 * <p>Ils avaient l'air d'être du vocabulaire de clinique, et c'est ce qui
+	 * avait fait croire qu'il fallait les remplacer chez le garagiste. Ils n'en
+	 * sont pas : une personne âgée ou handicapée attend aussi au comptoir d'un
+	 * atelier. Ce qui manquait au garage n'était pas de perdre ces deux-là,
+	 * c'était d'avoir en plus le motif de son métier.
+	 */
 	@Test
 	@DisplayName("les motifs qui nomment une personne valent pour tous les métiers")
 	void lesMotifsDePersonneValentPartout() {

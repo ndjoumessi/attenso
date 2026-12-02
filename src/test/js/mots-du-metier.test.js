@@ -42,9 +42,9 @@ function ecrans() {
  */
 const EXEMPTES = {
   'front/src/composants/lexique.js':
-    "c'est le lexique : les mots des deux métiers y vivent, c'est son objet",
+    "c'est le lexique : les mots de tous les métiers y vivent, c'est son objet",
   'front/src/vitrine.jsx':
-    "la page d'accueil nomme les DEUX métiers, et c'est son objet : elle "
+    "la page d'accueil nomme TOUS les métiers, et c'est son objet : elle "
     + 'montre que le logiciel parle celui de son client, et ouvre une porte '
     + 'vers chacun. `hub.test.js` vérifie qu\'elle les nomme tous les deux, '
     + "et seulement ceux de l'énuméré",
@@ -55,13 +55,13 @@ const EXEMPTES = {
   'front/src/garage.jsx':
     'la vitrine garage NOMME son monde, pour la même raison que la '
     + 'vétérinaire : une vitrine qui ne nomme personne ne convainc aucun des '
-    + 'deux métiers',
+    + 'métiers',
   'front/src/controle-technique.jsx':
     'la vitrine du contrôle technique NOMME son monde, pour la même raison '
     + 'que les deux autres : une vitrine qui ne nomme personne ne convainc '
     + 'aucun des trois métiers',
   'front/src/composants/apercu-file.jsx':
-    'porte les deux figures dessinées, une par métier, et leurs motifs sont '
+    'porte les figures dessinées, une par métier, et leurs motifs sont '
     + "ce qui fait attendre dans chaque monde — `vitrine-garage.test.js` "
     + 'vérifie que la figure du garage ne parle pas de vétérinaire',
   'front/src/carnet.jsx':
@@ -86,7 +86,7 @@ const EXEMPTES = {
 const ENTREES_EXEMPTES = {
   // La raison était « la vitrine vétérinaire nomme son monde », et elle a
   // survécu au déménagement : `/` est devenue le hub, dont la description
-  // annonce « cliniques vétérinaires, garages » — les DEUX, délibérément.
+  // annonce les trois mondes — TOUS, délibérément.
   // La garde du bas ne vérifie que la PRÉSENCE d'un mot de métier, jamais
   // l'exactitude du motif : c'est par là qu'une raison se périme en
   // silence, et il n'y a pas de garde mécanique pour ça.
@@ -150,7 +150,7 @@ const PROSE_ADMISE = [
   'une intervention technique est nécessaire',
 ];
 
-describe('la prose légale vaut pour les deux métiers', () => {
+describe('la prose légale vaut pour tous les métiers', () => {
   it('aucune phrase non admise ne nomme un métier', () => {
     const fautes = [];
     for (const nom of readdirSync(resolve(RACINE, 'front/contenu'))

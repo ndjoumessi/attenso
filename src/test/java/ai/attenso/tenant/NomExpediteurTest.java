@@ -115,7 +115,7 @@ class NomExpediteurTest {
 	 * rayer des deux côtés est la seule réponse juste.
 	 */
 	@Test
-	@DisplayName("les formes juridiques sont rayées dans les deux métiers")
+	@DisplayName("les formes juridiques sont rayées dans tous les métiers")
 	void lesFormesJuridiquesSontCommunes() {
 		// Même exigence : la forme juridique doit être plus longue, ou aussi
 		// longue, que le mot distinctif — à longueur égale c'est le premier
@@ -137,10 +137,12 @@ class NomExpediteurTest {
 	 * qu'elle les couvre tous. Un métier ajouté sans entrée faisait un
 	 * NullPointerException au DÉMARRAGE, dans `ControleExpediteurs`, pour tous
 	 * les locataires — et aucun test ne l'aurait vu, puisque tous les tests
-	 * existants nommaient leurs deux métiers à la main.
+	 * existants nommaient leurs métiers à la main.
 	 *
 	 * <p>La propriété est écrite sur l'énuméré et non sur une liste recopiée :
-	 * c'est ce qui la rend vraie du troisième métier, qui n'existe pas encore.
+	 * c'est ce qui l'a rendue vraie du troisième métier le jour où il est
+	 * arrivé — le 2026-12-02 — sans que personne y touche. Elle vaudra pour le
+	 * quatrième.
 	 */
 	@Test
 	@DisplayName("chaque métier de l'énuméré raye son propre nom d'enseigne")

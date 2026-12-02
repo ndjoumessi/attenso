@@ -61,7 +61,7 @@ describe('la vitrine vétérinaire', () => {
   it('se suffit à elle-même, pour qui arrive sans passer par le hub', () => {
     assert.match(lire(PAGE), /<PageDeMetier\b/,
       "la page n'emploie plus le composant partagé : elle a repris une copie "
-      + 'de la mise en page, et les deux vitrines peuvent rediverger');
+      + 'de la mise en page, et les vitrines peuvent rediverger');
     const partage = lire(COMPOSANT);
     for (const piece of ['Entete', 'Souscrire', 'Pied']) {
       assert.match(partage, new RegExp(`<${piece}\\b`),

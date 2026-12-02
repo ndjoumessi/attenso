@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  * deux clics, sur le chemin le plus emprunté d'une page de vente. Même chose
  * depuis les trois pages légales du pied.
  *
- * <p>Ces pages de destination sont les MÊMES pour les deux métiers : rien dans
+ * <p>Ces pages de destination sont les MÊMES pour tous les métiers : rien dans
  * la page ne peut dire d'où l'on vient. C'est donc le lien qui doit le porter,
  * et c'est ce que cette garde vérifie — sur le HTML CONSTRUIT, parce que la
  * propriété est ce qui part au navigateur, pas une façon de l'écrire. Un
@@ -32,7 +32,7 @@ class RetourDuMetierTest {
 	private static final Path CONSTRUIT = Path.of("src/main/resources/static/app");
 
 	/**
-	 * Les adresses publiques servies à l'identique aux deux métiers.
+	 * Les adresses publiques servies à l'identique à tous les métiers.
 	 *
 	 * <p>Elles seules ont besoin du paramètre. Une page de métier n'en a pas
 	 * besoin pour pointer l'autre vitrine : son adresse dit déjà le monde.

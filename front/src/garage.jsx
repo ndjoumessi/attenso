@@ -6,7 +6,7 @@ import { BULLE, COURBE, ONDE } from './vitrine.jsx';
  * La vitrine du garage : les mots d'un atelier, posés sur `PageDeMetier`.
  *
  * <p>Une page à part et non une vitrine neutre, et c'est la décision centrale
- * de ce travail : un produit générique ne convainc aucun des deux métiers. La
+ * de ce travail : un produit générique ne convainc aucun métier. La
  * vitrine vétérinaire nomme son monde, celle-ci nomme le sien.
  *
  * <p>Les mots sont écrits POUR un atelier et non transposés de la clinique,
@@ -19,7 +19,7 @@ export const MOTS = {
    *
    * <p>Il voyage dans les liens du chrome — « Se connecter » et les
    * trois pages légales — pour que le retour de ces pages ramène ICI et
-   * non sur le hub. Elles sont les mêmes pour les deux métiers : rien
+   * non sur le hub. Elles sont les mêmes pour tous les métiers : rien
    * dans la page ne peut dire d'où l'on vient, donc le lien le porte.
    */
   metier: 'garage',

@@ -36,12 +36,12 @@ import org.junit.jupiter.api.Test;
 class PrixAfficheTest {
 
 	/**
-	 * Les deux vitrines, chacune avec le métier dont elle porte les noms.
+	 * Chaque vitrine, avec le métier dont elle porte les noms.
 	 *
-	 * <p>Les DEUX, parce qu'un garagiste ne doit pas lire un tarif
-	 * « Clinique ». Ce test n'en lisait qu'une, et une seconde page non gardée
-	 * aurait été exactement le trou qu'il a déjà laissé passer une fois — avec
-	 * « Cabinet » et 400 visites au lieu de 300.
+	 * <p>TOUTES, parce qu'un garagiste ne doit pas lire un tarif « Clinique »
+	 * ni un contrôleur un palier « Centre » ambigu. Ce test n'en lisait qu'une,
+	 * et une page non gardée a déjà été exactement le trou qu'il a laissé
+	 * passer une fois — avec « Cabinet » et 400 visites au lieu de 300.
 	 */
 	private static final Map<Metier, Path> VITRINES = Map.of(
 			Metier.VETERINAIRE, Path.of("src/main/resources/static/app/veterinaire.html"),

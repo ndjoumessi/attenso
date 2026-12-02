@@ -34,23 +34,19 @@ function heros(source) {
 
 describe("la page d'accueil", () => {
   /**
-   * L'anti-but de la conception : le hub a le droit d'être générique À
+   * Une porte par métier de l'énuméré, ni plus ni moins — et chaque porte
+   * mène quelque part.
+   *
+   * <p>L'anti-but de la conception : le hub a le droit d'être générique À
    * CONDITION que chaque visiteur y trouve en deux secondes la porte vers son
    * monde. Un vétérinaire qui atterrit ici et ne voit nulle part sa page est
    * un vétérinaire perdu — et le gain de positionnement se paierait en
    * inscriptions.
-   */
-  it('mène aux deux pages de métier, depuis le héros', () => {
-    const haut = heros(sansBruit(lire(HUB)));
-    for (const route of ['/veterinaire', '/garage']) {
-      assert.ok(haut.includes(`href="${route}"`),
-        `le héros du hub ne mène pas à ${route}`);
-    }
-  });
-
-  /**
-   * Une porte par métier de l'énuméré, ni plus ni moins — et chaque porte
-   * mène quelque part.
+   *
+   * <p>Un test voisin énumérait `['/veterinaire', '/garage']` à la main pour
+   * dire la même chose en plus faible : il ne pouvait pas voir la troisième
+   * porte, celle qu'on venait d'ajouter. Supprimé, son anti-but recueilli
+   * ici.
    *
    * <p>La version d'avant cherchait `href="/(veterinaire|garage)"` : elle ne
    * POUVAIT rendre que ces deux-là. La moitié « les annonce tous » tenait, la
@@ -101,9 +97,19 @@ describe("la page d'accueil", () => {
    * pli, et à y=1232 à 375x667, soit 1,85 écran. La page qui vend la
    * modularité est la dernière qui ait le droit de cacher ses portes.
    */
-  it('ouvre ses portes avant de montrer ses figures', () => {
+  it('ouvre TOUTES ses portes avant de montrer ses figures', () => {
     const haut = heros(sansBruit(lire(HUB)));
-    const porte = haut.search(/<Appel\s+href="\/(veterinaire|garage)"/);
+
+    // La DERNIÈRE porte, et dérivée de l'énuméré. La version d'avant cherchait
+    // la PREMIÈRE parmi `(veterinaire|garage)` : déplacer la troisième porte
+    // sous les figures la laissait verte, et c'est justement la porte qu'on
+    // vient d'ajouter — donc la seule à risque.
+    const portes = metiersDeLEnumere().map((metier) => {
+      const i = haut.search(new RegExp(`<Appel\\s+href="/${metier}"`));
+      assert.notEqual(i, -1, `le héros du hub ne mène pas à /${metier}`);
+      return i;
+    });
+    const porte = Math.max(...portes);
     const figure = haut.indexOf('<ApercuFile');
     assert.notEqual(porte, -1, 'le héros du hub ne porte plus de porte');
     assert.notEqual(figure, -1, 'le héros du hub ne montre plus de figure');

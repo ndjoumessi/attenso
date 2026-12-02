@@ -84,7 +84,7 @@ describe('les pages de métier', () => {
       for (const balise of ['<Bande', '<section', '<main', '<h1', '<h2']) {
         assert.ok(!source.includes(balise),
           `${chemin} reprend ${balise} : la mise en page est redescendue dans `
-          + 'une page, et les deux vitrines peuvent rediverger');
+          + 'une page, et les vitrines peuvent rediverger');
       }
       assert.match(source, /<PageDeMetier mots=\{MOTS\} \/>/,
         `${chemin} ne rend plus la page de métier partagée`);
@@ -250,7 +250,7 @@ describe('les pages de métier', () => {
    *
    * <p>`ApercuFile` a une légende par défaut — « L'écran que votre accueil
    * aura sous les doigts. » — et le composant partagé l'appelait sans en
-   * passer aucune. Les deux métiers héritaient donc du mot « accueil », sur
+   * passer aucune. Les métiers héritaient donc du mot « accueil », sur
    * une page garage qui dit « votre comptoir » partout ailleurs.
    *
    * <p>La garde porte sur le PASSAGE, qui est mécanique, et non sur les mots
@@ -268,7 +268,7 @@ describe('les pages de métier', () => {
     assert.ok(appel, `${COMPOSANT} : la figure n'est plus rendue`);
     assert.match(appel[0], /legende=\{mots\.legende\}/,
       `${COMPOSANT} : la figure garde la légende par défaut — « ${appel[0]} » — `
-      + "donc les deux métiers héritent des mots d'un seul");
+      + "donc les métiers héritent des mots d'un seul");
   });
 });
 

@@ -28,7 +28,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *        écran en salle d'attente (EF-603). Un jeton d'appairage est alors
  *        tiré et l'URL du mur journalisée. Sans lui, aucune route d'écran ne
  *        répond pour cette clinique.
- * @param metier        {@code veterinaire} ou {@code garage}. Vide signifie
+ * @param metier        {@code veterinaire}, {@code garage} ou
+ *                      {@code controle-technique}. Vide signifie
  *        vétérinaire : c'est le produit tel qu'il est né, et le seul métier
  *        que puisse avoir une installation antérieure à cette notion. Une
  *        valeur hors énuméré arrête l'amorçage plutôt que d'installer un

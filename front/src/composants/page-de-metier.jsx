@@ -28,7 +28,7 @@ import { AutreMetier, Entete, Etat, Icone, Pied } from '../vitrine.jsx';
  * d'intercaler la figure entre le titre et les appels à l'action. La seconde
  * leçon venait d'être repayée sur le hub, où les figures intercalées
  * repoussaient les portes à 865 px. Ici, les raisons sont écrites une fois et
- * valent pour les deux métiers.
+ * valent pour tous les métiers.
  *
  * <p>Elle est PRÉ-RENDUE sans hydratation : rien d'interactif, aucun
  * JavaScript chargé, et un prospect sur un réseau médiocre la lit tout de

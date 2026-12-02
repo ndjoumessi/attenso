@@ -40,7 +40,7 @@ export function Valeur({ children }) {
  * La mise en page commune aux trois pages légales.
  *
  * <p>Le retour ramène à la vitrine DU MÉTIER d'où l'on vient. Il déposait sur
- * le hub, et ces trois pages sont les mêmes pour les deux métiers : rien dans
+ * le hub, et ces trois pages sont les mêmes pour tous les métiers : rien dans
  * la page ne peut dire d'où l'on venait, donc la bande légale du chrome écrit
  * le métier dans le lien et cette page le relit.
  *
