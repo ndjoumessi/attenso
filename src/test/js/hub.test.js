@@ -119,16 +119,34 @@ describe("la page d'accueil", () => {
   });
 
   /**
-   * La modularité est MONTRÉE, pas affirmée : deux captures du même écran,
-   * une par métier. Deux fois la même figure « prouverait » la modularité
-   * avec une capture qui ne la montre pas.
+   * La modularité est MONTRÉE, pas affirmée : UNE capture du même écran PAR
+   * MÉTIER. Deux fois la même figure « prouverait » la modularité avec une
+   * capture qui ne la montre pas — et un métier absent de la section de
+   * preuve est pire : la page qui VEND la modularité serait la dernière à la
+   * montrer.
+   *
+   * <p>Dérivée de l'énuméré, et ce n'est pas du zèle : la version d'avant
+   * nommait `FIGURE_VETERINAIRE` et `FIGURE_GARAGE` à la main, donc le
+   * troisième métier est arrivé sans capture sans que rien ne rougisse. Il a
+   * fallu ouvrir la page pour le voir.
    */
-  it('montre deux figures différentes', () => {
+  it('montre une figure par métier, toutes différentes', () => {
     const haut = heros(sansBruit(lire(HUB)));
-    assert.match(haut, /figure=\{FIGURE_VETERINAIRE\}/,
-      'le hub ne montre pas la figure du vétérinaire');
-    assert.match(haut, /figure=\{FIGURE_GARAGE\}/,
-      'le hub ne montre pas celle du garage');
+    const metiers = metiersDeLEnumere();
+
+    for (const metier of metiers) {
+      const figure = `FIGURE_${metier.toUpperCase().replace(/-/g, '_')}`;
+      assert.ok(haut.includes(`figure={${figure}}`),
+        `le hub ne montre pas la capture de « ${metier} » : la page qui vend `
+        + 'la modularité en omet un');
+    }
+
+    const montrees = [...haut.matchAll(/figure=\{(FIGURE_[A-Z_]+)\}/g)]
+      .map((m) => m[1]);
+    assert.equal(new Set(montrees).size, metiers.length,
+      `${montrees.length} capture(s) pour ${metiers.length} métier(s), dont `
+      + `${new Set(montrees).size} distincte(s) : deux fois la même figure ne `
+      + 'prouve rien');
   });
 
   /** Le hub est pré-rendu sans hydratation : le moindre état le rend muet. */
