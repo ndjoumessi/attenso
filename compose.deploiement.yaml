@@ -69,13 +69,13 @@ services:
       # Mentions légales. Pas des secrets, mais hors du dépôt quand même : ce
       # sont des données réelles, et le dépôt est public.
       ATTENSO_EDITEUR_DENOMINATION: ${ATTENSO_EDITEUR_DENOMINATION:-}
-      ATTENSO_EDITEUR_FORME: ${ATTENSO_EDITEUR_FORME:-}
+      ATTENSO_EDITEUR_FORME_JURIDIQUE: ${ATTENSO_EDITEUR_FORME_JURIDIQUE:-}
       ATTENSO_EDITEUR_CAPITAL: ${ATTENSO_EDITEUR_CAPITAL:-}
       ATTENSO_EDITEUR_SIEGE: ${ATTENSO_EDITEUR_SIEGE:-}
       ATTENSO_EDITEUR_SIRET: ${ATTENSO_EDITEUR_SIRET:-}
       ATTENSO_EDITEUR_RCS: ${ATTENSO_EDITEUR_RCS:-}
       ATTENSO_EDITEUR_TVA: ${ATTENSO_EDITEUR_TVA:-}
-      ATTENSO_EDITEUR_DIRECTEUR: ${ATTENSO_EDITEUR_DIRECTEUR:-}
+      ATTENSO_EDITEUR_DIRECTEUR_PUBLICATION: ${ATTENSO_EDITEUR_DIRECTEUR_PUBLICATION:-}
       ATTENSO_EDITEUR_EMAIL: ${ATTENSO_EDITEUR_EMAIL:-}
       ATTENSO_EDITEUR_TELEPHONE: ${ATTENSO_EDITEUR_TELEPHONE:-}
       ATTENSO_EDITEUR_HEBERGEUR: ${ATTENSO_EDITEUR_HEBERGEUR:-}
@@ -88,6 +88,12 @@ services:
       SMTP_UTILISATEUR: ${SMTP_UTILISATEUR:-}
       SMTP_MOT_DE_PASSE: ${SMTP_MOT_DE_PASSE:-}
       ATTENSO_COURRIEL_EXPEDITEUR: ${ATTENSO_COURRIEL_EXPEDITEUR:-}
+
+      # Railway bloque le SMTP sortant : sur un hébergeur qui le bloque aussi,
+      # basculer COURRIEL_TRANSPORT sur « brevo » et poser la clé d'API. Le
+      # SMTP ci-dessus reste le défaut pour les hébergeurs qui l'autorisent.
+      COURRIEL_TRANSPORT: ${COURRIEL_TRANSPORT:-smtp}
+      BREVO_CLE: ${BREVO_CLE:-}
     # Publié sur la BOUCLE LOCALE seulement. L'application parle du HTTP en
     # clair — jetons du personnel compris — et la lier à 0.0.0.0 sur une
     # machine publique exposerait ce clair à l'Internet. Le TLS est terminé par
