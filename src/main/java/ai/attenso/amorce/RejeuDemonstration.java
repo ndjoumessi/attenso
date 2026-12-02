@@ -78,28 +78,44 @@ public class RejeuDemonstration {
 	static final int GRACE_MAX_SECONDES = 3600;
 
 	/**
-	 * La grâce qu'une démonstration porte, faute de valeur configurée : trente
-	 * minutes.
+	 * La grâce qu'une démonstration porte, faute de valeur configurée : une
+	 * heure, c'est-à-dire le maximum que le schéma accepte.
 	 *
 	 * <p><strong>Pourquoi une démonstration n'a pas la grâce du produit.</strong>
 	 * {@code TacheGrace} passe ABSENT tout ticket appelé dont la grâce est
 	 * échue — toutes les cinq secondes, sur tous les locataires actifs. Une
 	 * démonstration n'y échappe pas, et ne doit pas y échapper : c'est le
 	 * produit qu'on montre. Or le semis appelle son ticket une minute avant
-	 * l'instant de la file, donc avec les 180 s du produit l'échéance tombe deux
-	 * minutes après le semis : la ligne « appelé » disparaît du tableau au
-	 * milieu de la démonstration. Ce n'est pas un réglage de confort, c'est ce
-	 * qui rend la file montrable.
+	 * l'instant de la file, donc avec les 180 s du produit la ligne « appelé »
+	 * disparaît du tableau trois minutes après le semis. Ce n'est pas un réglage
+	 * de confort, c'est ce qui rend la file montrable.
+	 *
+	 * <p><strong>Une heure, et non trente minutes, parce que c'est ce que les
+	 * démonstrations portaient déjà.</strong> La valeur vivait dans une variable
+	 * d'environnement, {@code ATTENSO_AMORCE_DELAI_GRACE_SECONDES}, posée à 3600
+	 * sur l'installation de production — lue non pas dans la configuration, qui
+	 * n'était pas consultable, mais DÉDUITE du journal : un rejeu daté, la
+	 * référence que {@code momentDeLaFile} en tire, et le passage en ABSENT
+	 * observé exactement 3600 s après l'appel. {@code V25} l'avait ramenée à
+	 * 1800 en croyant l'allonger depuis 180 ; {@code V26} la remet. La valeur
+	 * est ici désormais, et non dans l'environnement : une variable qui décide
+	 * de ce qu'on montre à un prospect n'a rien à faire hors du dépôt.
 	 *
 	 * <p>Elle ne s'applique qu'aux SLUGS de {@link #SLUGS_DE_DEMONSTRATION}, et
 	 * non à toute installation portant {@code attenso.amorce.demonstration}. Une
 	 * vraie clinique qu'on sème pour un pilote doit garder les 180 s du produit :
-	 * sur un vrai comptoir, personne n'attend une demi-heure qu'un absent se
-	 * présente, et une demi-heure de grâce y serait un défaut facturé. Le pire
-	 * que l'autre sens produise est une démonstration de développement dont la
-	 * ligne appelée s'efface — un agacement, pas une facture.
+	 * sur un vrai comptoir, personne n'attend une heure qu'un absent se
+	 * présente, et une heure de grâce y serait un défaut facturé. Le pire que
+	 * l'autre sens produise est une démonstration de développement dont la ligne
+	 * appelée s'efface — un agacement, pas une facture.
+	 *
+	 * <p>Égale à {@link #GRACE_MAX_SECONDES}, et ce n'est pas fortuit : le
+	 * schéma borne la colonne à 3600 s ({@code tenant_delai_grace_positif}).
+	 * Allonger encore la grâce d'une démonstration demanderait de déplacer cette
+	 * borne, donc de toucher au produit pour la vitrine — ce qu'il ne faut pas
+	 * faire.
 	 */
-	public static final int GRACE_DEMONSTRATION_SECONDES = 1800;
+	public static final int GRACE_DEMONSTRATION_SECONDES = 3600;
 
 	/**
 	 * Ce qu'on efface, dans l'ordre : les enfants avant leurs parents. Chaque

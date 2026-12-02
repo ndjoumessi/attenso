@@ -186,7 +186,7 @@ class AmorceDemonstrationIntegrationTest extends SocleIntegration {
 				assertThat(instant(t, "appele_le")).isBeforeOrEqualTo(instant(t, "consultation_le"));
 				// Trois minutes au plus entre l'appel et l'entrée en consultation :
 				// c'est la VRAISEMBLANCE, et non plus la grâce. Depuis que les
-				// démonstrations portent 1800 s, la grâce ne borne plus rien ici —
+				// démonstrations portent 3600 s, la grâce ne borne plus rien ici —
 				// mais un client qui met un quart d'heure à entrer après son appel
 				// ne ressemble à aucun comptoir.
 				assertThat(java.time.Duration.between(instant(t, "appele_le"),
@@ -609,13 +609,13 @@ class AmorceDemonstrationIntegrationTest extends SocleIntegration {
 		installer(MI_JOURNEE);
 		installerSous("cerisiers", MI_JOURNEE);
 
-		// 1800, la valeur de RejeuDemonstration.GRACE_DEMONSTRATION_SECONDES,
+		// 3600, la valeur de RejeuDemonstration.GRACE_DEMONSTRATION_SECONDES,
 		// écrite ici en clair : citer la constante rendrait cette garde verte au
-		// moment même où quelqu'un la ramènerait à 180.
-		assertThat(graceEnBase("demo")).as("une démonstration connue").isEqualTo(1800);
+		// moment même où quelqu'un la rabaisserait.
+		assertThat(graceEnBase("demo")).as("une démonstration connue").isEqualTo(3600);
 		// Semée comme une démonstration, et pourtant 180 s : sur un vrai comptoir,
-		// personne n'attend une demi-heure qu'un absent se présente, et une
-		// demi-heure de grâce y serait un défaut facturé.
+		// personne n'attend une heure qu'un absent se présente, et une
+		// heure de grâce y serait un défaut facturé.
 		assertThat(graceEnBase("cerisiers")).as("une vraie clinique, semée pourtant")
 				.isEqualTo(180);
 	}

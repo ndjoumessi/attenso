@@ -1,0 +1,34 @@
+-- Les trois démonstrations retrouvent l'heure de grâce qu'elles portaient.
+--
+-- CORRIGE V25, qui s'est trompée de sens. V25 a posé 1800 s en croyant
+-- allonger une grâce de 180 s — la valeur par défaut du produit. Mais les
+-- trois démonstrations ne portaient pas 180 s : elles portaient 3600 s, posées
+-- à l'installation par `ATTENSO_AMORCE_DELAI_GRACE_SECONDES`. V25 a donc
+-- DIVISÉ leur grâce par deux.
+--
+-- Comment la valeur d'avant a été établie, puisque la configuration de
+-- production n'était pas consultable : par le journal. Un rejeu quotidien
+-- daté du 2026-12-02 à 13:10:00Z, soit 14 h 10 à Paris, donc dans la plage de
+-- l'après-midi et avant le plancher — `momentDeLaFile` place alors la
+-- référence à 14 h 00 + 95 min = 15 h 35, et le ticket appelé une minute
+-- avant, à 15 h 34. Le même journal montre son passage en ABSENT à
+-- 15:34:02Z, soit 16 h 34 à Paris : 3600 s après l'appel, à la seconde près.
+-- Avec 180 s, la ligne serait tombée vers 14:37Z, et le journal n'en porte
+-- aucune à cette heure-là.
+--
+-- 3600 s est le MAXIMUM que `tenant_delai_grace_positif` accepte (V1), et
+-- c'est la valeur que porte désormais `RejeuDemonstration.
+-- GRACE_DEMONSTRATION_SECONDES` : ce qu'on montre à un prospect se décide dans
+-- le dépôt, pas dans une variable d'environnement qu'une relecture ne voit
+-- pas.
+--
+-- Même liste close que V25, et pour la même raison : exactement les trois
+-- slugs de `Slug.RESERVES`, jamais un `LIKE 'demo%'` — il existe en production
+-- un `demo-essai` qui est une vraie inscription, et une heure de grâce sur un
+-- vrai comptoir serait un défaut facturé.
+--
+-- Réversible : reposer 1800 s sur les mêmes trois lignes, ce qui rendrait
+-- l'état de V25.
+UPDATE tenant
+   SET delai_grace_secondes = 3600
+ WHERE slug IN ('demo', 'demo-garage', 'demo-atelier');
