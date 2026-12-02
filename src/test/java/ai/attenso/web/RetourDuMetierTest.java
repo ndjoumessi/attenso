@@ -44,9 +44,20 @@ class RetourDuMetierTest {
 		return Files.readString(CONSTRUIT.resolve(nom), StandardCharsets.UTF_8);
 	}
 
-	/** Les adresses internes citées par une page, telles qu'elles partent. */
+	/**
+	 * Les adresses internes citées par une page, telles qu'elles partent.
+	 *
+	 * <p>Le TIRET est accepté dans la valeur du métier — {@code [a-z-]*} et non
+	 * {@code [a-z]*} — depuis le 2026-12-02. Sans lui,
+	 * {@code ?metier=controle-technique} ne correspondait pas du tout, et les
+	 * liens du chrome devenaient INVISIBLES à l'extracteur : la boucle sur
+	 * {@code COMMUNES} passait alors à vide, et seul le garde-fou
+	 * {@code hasSizeGreaterThan(4)} a signalé que l'extracteur ne lisait plus
+	 * rien. Élargir lui fait voir strictement plus, donc ce n'est pas un
+	 * affaiblissement.
+	 */
 	private static List<String> adresses(String html) {
-		Matcher m = Pattern.compile("href=\"(/[a-z-]*(?:\\?metier=[a-z]*)?)\"").matcher(html);
+		Matcher m = Pattern.compile("href=\"(/[a-z-]*(?:\\?metier=[a-z-]*)?)\"").matcher(html);
 		return m.results().map((r) -> r.group(1)).toList();
 	}
 

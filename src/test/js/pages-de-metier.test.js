@@ -12,6 +12,7 @@ const COMPOSANT = 'front/src/composants/page-de-metier.jsx';
 const PAGES = [
   ['front/src/veterinaire.jsx', 'Veterinaire'],
   ['front/src/garage.jsx', 'Garage'],
+  ['front/src/controle-technique.jsx', 'ControleTechnique'],
 ];
 
 /**

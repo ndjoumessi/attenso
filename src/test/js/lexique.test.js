@@ -6,37 +6,8 @@ import { describe, it } from 'node:test';
 import {
   MOTS_NEUTRES, avecMetier, le, lexique, un, vitrineDuMetier,
 } from '../../../front/src/composants/lexique.js';
+import { metiersDeLEnumere } from './aide/metiers.js';
 
-/**
- * Les métiers lus dans l'ÉNUMÉRÉ JAVA, qui en est la source de vérité.
- *
- * <p>Recopiés à la main, ils ne garantissaient rien : ajouter
- * `Metier.TOILETTAGE` côté serveur compilait, passait les 773 tests, et le
- * front servait silencieusement les mots du vétérinaire à un toiletteur. Le
- * commentaire du lexique dit « miroir de l'énuméré Metier » ; c'est ce test
- * qui le rend vrai.
- *
- * <p>La conception veut qu'un troisième métier soit « accueilli sans être
- * prévu ». Il ne l'était pas : il était accueilli sans être REMARQUÉ.
- */
-const METIER_JAVA = resolve(import.meta.dirname,
-  '../../main/java/ai/attenso/tenant/Metier.java');
-
-function metiersDeLEnumere() {
-  const source = readFileSync(METIER_JAVA, 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
-  const corps = source.slice(source.indexOf('enum Metier'));
-  const constantes = corps.slice(0, corps.indexOf(';'))
-    .match(/\b[A-Z][A-Z_]+\b/g) ?? [];
-  assert.ok(constantes.length >= 2,
-    `l'énuméré Metier n'a pas été relu correctement : ${constantes}`);
-  // Le `replace` RECOPIE `Metier.valeurBase()`, qui rend un tiret et jamais un
-  // souligné : la route d'une vitrine est liée au nom de la constante, et les
-  // extracteurs de ce dépôt lisent `[a-z-]*`. Ce n'est donc pas un
-  // assouplissement de la garde, c'est le miroir exact de la production.
-  return constantes.map((c) => c.toLowerCase().replace(/_/g, '-'));
-}
 
 const METIERS = metiersDeLEnumere();
 

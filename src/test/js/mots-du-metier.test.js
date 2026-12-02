@@ -56,6 +56,10 @@ const EXEMPTES = {
     'la vitrine garage NOMME son monde, pour la même raison que la '
     + 'vétérinaire : une vitrine qui ne nomme personne ne convainc aucun des '
     + 'deux métiers',
+  'front/src/controle-technique.jsx':
+    'la vitrine du contrôle technique NOMME son monde, pour la même raison '
+    + 'que les deux autres : une vitrine qui ne nomme personne ne convainc '
+    + 'aucun des trois métiers',
   'front/src/composants/apercu-file.jsx':
     'porte les deux figures dessinées, une par métier, et leurs motifs sont '
     + "ce qui fait attendre dans chaque monde — `vitrine-garage.test.js` "
