@@ -1,4 +1,6 @@
-import { ApercuFile, FIGURE_GARAGE, FIGURE_VETERINAIRE } from './composants/apercu-file.jsx';
+import {
+  ApercuFile, FIGURE_CONTROLE_TECHNIQUE, FIGURE_GARAGE, FIGURE_VETERINAIRE,
+} from './composants/apercu-file.jsx';
 import { BandeLegale } from './composants/chrome.jsx';
 import { Marque } from './composants/marque.jsx';
 import { Appel, Bande, Colonne, Fleche, Mesure, RYTHME } from './composants/base.jsx';
@@ -228,12 +230,20 @@ export function Vitrine() {
               matériel. Résiliable à tout moment.
             </p>
 
-            {/* La preuve, juste sous les portes. Deux captures du MÊME écran,
-                une par métier : c'est la seule démonstration de modularité
-                qui ne demande pas d'être crue sur parole. */}
-            <div className="mt-10 grid gap-6 sm:mt-12 lg:grid-cols-2">
+            {/* La preuve, juste sous les portes. UNE capture du même écran
+                PAR MÉTIER : c'est la seule démonstration de modularité qui ne
+                demande pas d'être crue sur parole, et il en manquerait une
+                si un métier n'y figurait pas — la page qui VEND la modularité
+                serait alors la dernière à la montrer.
+
+                Trois colonnes à partir de `lg` et deux à partir de `sm` :
+                à trois de front sous 1024 px, les tuiles « Consultation
+                médiane / 17 min » se cassaient. */}
+            <div className="mt-10 grid gap-6 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
               <ApercuFile figure={FIGURE_VETERINAIRE} legende="Chez un vétérinaire" />
               <ApercuFile figure={FIGURE_GARAGE} legende="Chez un garagiste" />
+              <ApercuFile figure={FIGURE_CONTROLE_TECHNIQUE}
+                          legende="Chez un contrôleur technique" />
             </div>
           </Colonne>
         </section>
