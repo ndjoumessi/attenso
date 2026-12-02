@@ -61,6 +61,34 @@ export const FIGURE_GARAGE = {
   ],
 };
 
+/**
+ * La figure du contrôle technique.
+ *
+ * <p>Une TROISIÈME figure et non `FIGURE_GARAGE` réutilisée, parce qu'une
+ * figure n'est pas un dessin : c'est une maquette ÉTIQUETÉE, et ses étiquettes
+ * sont du vocabulaire. Réutiliser celle du garage livrait « Intervention
+ * médiane », « Diagnostic à rendre » et « Restitution » à un contrôleur, sur
+ * la page même qui lui promet « Les contre-visites, devant ». La page de vente
+ * était honnête, la maquette ne l'était pas.
+ *
+ * <p>Mêmes chiffres de file que les deux autres — la démonstration est la même
+ * journée. Les motifs sont ceux que le produit POSE pour ce métier
+ * (`MotifDao.PAR_METIER`) : la contre-visite est l'argument de la page, et
+ * 19,3 % des véhicules la subissent d'après le bilan UTAC-OTC.
+ */
+export const FIGURE_CONTROLE_TECHNIQUE = {
+  tuiles: [
+    ['Au comptoir', '4'],
+    ['Partis sans être vus', '0'],
+    ['Contrôle médian', '17 min'],
+  ],
+  lignes: [
+    { numero: '7', etat: 'appelé', ton: 'accent', motif: 'Contre-visite', attente: '13 min' },
+    { numero: '8', etat: 'prévenu', ton: 'attention', motif: 'Professionnel', attente: '11 min' },
+    { numero: '9', etat: 'en attente', ton: 'doux', attente: '6 min' },
+  ],
+};
+
 /** Mêmes tons que `ETIQUETTES` de `accueil/File.jsx`. */
 const TONS = {
   accent: 'border-accent bg-accent-voile text-accent-texte',
@@ -77,7 +105,7 @@ function Etiquette({ ton, children }) {
 }
 
 /**
- * @param figure `FIGURE_VETERINAIRE` ou `FIGURE_GARAGE` — la figure est
+ * @param figure `FIGURE_VETERINAIRE`, `FIGURE_GARAGE` ou `FIGURE_CONTROLE_TECHNIQUE` — la figure est
  *        choisie par la PAGE, parce que chaque vitrine est pré-rendue pour un
  *        métier et n'a aucune donnée à lire.
  * @param legende ce que la figure annonce. La page d'accueil en montre DEUX

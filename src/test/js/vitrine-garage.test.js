@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 
 import { motsEnDur, sansBruit } from './aide/mots-en-dur.js';
 import { lexique } from '../../../front/src/composants/lexique.js';
+import { metiersDeLEnumere } from './aide/metiers.js';
 
 const RACINE = resolve(import.meta.dirname, '../../..');
 const lire = (chemin) => readFileSync(resolve(RACINE, chemin), 'utf8');
@@ -240,16 +241,59 @@ describe('la vitrine garage', () => {
    * leur accord qui est la propriété, comme pour le libellé du champ de
    * connexion cité par la page d'inscription.
    */
-  it('dessine la tuile que le produit affiche vraiment', () => {
-    const bloc = figure('FIGURE_GARAGE');
-    const premiere = bloc.match(/tuiles:\s*\[\s*\['([^']+)'/);
-    assert.ok(premiere, 'la première tuile de la figure garage est illisible');
-    assert.equal(premiere[1], lexique('garage').phrases.compteurPresents,
-      'la vitrine garage annonce une tuile que le tableau n\'affiche pas');
+  /**
+   * La maquette de CHAQUE métier parle sa langue, et promet ce que le produit
+   * tient.
+   *
+   * <p><strong>Pourquoi cette garde boucle désormais sur l'énuméré.</strong>
+   * Elle nommait deux figures. Le troisième métier a donc réutilisé
+   * `FIGURE_GARAGE`, et sa page de vente a livré « Intervention médiane »,
+   * « Diagnostic à rendre » et « Restitution » à un contrôleur technique —
+   * trois mots d'atelier — tout en promettant « Les contre-visites, devant »
+   * dans ses bénéfices. La page était honnête, la maquette ne l'était pas :
+   * exactement le défaut que l'en-tête de `MotifsParMetierTest` raconte avoir
+   * déjà payé, vu de l'autre côté.
+   *
+   * <p>Les motifs sont contrôlés contre `MotifDao.PAR_METIER`, lu dans le
+   * source Java : une maquette ne doit pas montrer un motif que le produit ne
+   * pose pas.
+   */
+  it('dessine, pour chaque métier, la tuile et les motifs du produit', () => {
+    for (const metier of metiersDeLEnumere()) {
+      const nom = `FIGURE_${metier.toUpperCase().replace(/-/g, '_')}`;
+      const bloc = figure(nom);
+      const { phrases } = lexique(metier);
 
-    const vet = figure('FIGURE_VETERINAIRE').match(/tuiles:\s*\[\s*\['([^']+)'/);
-    assert.ok(vet, 'la première tuile de la figure vétérinaire est illisible');
-    assert.equal(vet[1], lexique('veterinaire').phrases.compteurPresents,
-      'la vitrine vétérinaire annonce une tuile que le tableau n\'affiche pas');
+      const tuiles = [...bloc.matchAll(/\['([^']+)',\s*'[^']*'\]/g)].map((m) => m[1]);
+      assert.ok(tuiles.length >= 3, `${nom} : ${tuiles.length} tuile(s) lue(s)`);
+      assert.equal(tuiles[0], phrases.compteurPresents,
+        `${nom} annonce une tuile que le tableau de « ${metier} » n'affiche pas`);
+      assert.equal(tuiles[2], phrases.medianePriseEnCharge,
+        `${nom} annonce « ${tuiles[2]} » là où le tableau de « ${metier} » `
+        + `affiche « ${phrases.medianePriseEnCharge} »`);
+
+      // Aucun mot d'un AUTRE métier dans la maquette.
+      //
+      // Et non « seulement des motifs par défaut » : la figure vétérinaire
+      // montre « Chat stressé en caisse », qu'une clinique crée elle-même, et
+      // c'est légitime — une maquette a le droit de montrer un motif réaliste.
+      // Ce qu'elle n'a pas le droit de faire, c'est parler la langue du voisin.
+      const sansAccent = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+      const texte = sansAccent(bloc);
+      const etrangers = metiersDeLEnumere()
+        .filter((autre) => autre !== metier)
+        .flatMap((autre) => {
+          const m = lexique(autre).mots;
+          return [m.priseEnCharge.nom, m.objet.nom, m.etablissement.nom,
+            m.professionnel.nom];
+        })
+        .filter((mot) => !Object.values(lexique(metier).mots)
+          .some((propre) => sansAccent(propre.nom) === sansAccent(mot)))
+        .filter((mot) => texte.includes(sansAccent(mot)));
+
+      assert.deepEqual([...new Set(etrangers)], [],
+        `${nom} parle la langue d'un autre métier : un prospect de `
+        + `« ${metier} » lirait ces mots-là dans la maquette qu'on lui montre`);
+    }
   });
 });

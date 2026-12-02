@@ -1,4 +1,4 @@
-import { FIGURE_GARAGE } from './composants/apercu-file.jsx';
+import { FIGURE_CONTROLE_TECHNIQUE } from './composants/apercu-file.jsx';
 import { PageDeMetier } from './composants/page-de-metier.jsx';
 import { BULLE, COURBE, ONDE } from './vitrine.jsx';
 
@@ -41,13 +41,15 @@ export const MOTS = {
   legende: "L'écran que votre comptoir aura sous les doigts.",
 
   /**
-   * La figure du garage, et non une troisième.
+   * Sa propre figure, et c'est un renversement.
    *
-   * <p>Elle montre un véhicule dans une file : c'est exactement la scène d'un
-   * centre. En dessiner une autre pour la même scène aurait donné deux
-   * tracés à tenir alignés sans rien ajouter au prospect.
+   * <p>`FIGURE_GARAGE` avait d'abord été réutilisée au motif qu'« un véhicule
+   * dans une file est la scène d'un centre ». Faux : une figure est une
+   * maquette ÉTIQUETÉE, et celle du garage livrait ici « Intervention
+   * médiane », « Diagnostic à rendre » et « Restitution » — trois mots
+   * d'atelier — sur la page même qui promet les contre-visites.
    */
-  figure: FIGURE_GARAGE,
+  figure: FIGURE_CONTROLE_TECHNIQUE,
 
   pont: { href: '/garage', qui: 'garagiste', quoi: 'les garages' },
 

@@ -90,7 +90,10 @@ const ENTREES_EXEMPTES = {
   // La garde du bas ne vérifie que la PRÉSENCE d'un mot de métier, jamais
   // l'exactitude du motif : c'est par là qu'une raison se périme en
   // silence, et il n'y a pas de garde mécanique pour ça.
-  'front/app/vitrine.html': 'le hub annonce les deux métiers dans sa description',
+  'front/app/vitrine.html':
+    'le hub annonce TOUS les métiers dans sa description, et c\'est son objet. '
+    + 'Resté à « deux » après l\'arrivée du troisième : exactement la péremption '
+    + "silencieuse dont ce fichier s'avertit lui-même six lignes plus haut",
   'front/app/veterinaire.html': 'sa coquille, qui porte le même titre',
   'front/app/garage.html': 'la vitrine garage nomme le sien',
 };

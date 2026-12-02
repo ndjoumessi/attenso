@@ -7,6 +7,9 @@ import {
   MOTS_NEUTRES, avecMetier, le, lexique, un, vitrineDuMetier,
 } from '../../../front/src/composants/lexique.js';
 import { metiersDeLEnumere } from './aide/metiers.js';
+import { sansCommentaires } from './aide/source.js';
+
+const RACINE = resolve(import.meta.dirname, '../../..');
 
 
 const METIERS = metiersDeLEnumere();
@@ -116,6 +119,47 @@ describe("l'accord", () => {
   it("n'élide pas devant h ni y, où la lettre ne décide rien", () => {
     assert.equal(le({ nom: 'hangar', genre: 'm' }), 'le hangar');
     assert.equal(le({ nom: 'yaourt', genre: 'm' }), 'le yaourt');
+  });
+});
+
+/**
+ * L'accord du libellé de la médiane, pour CHAQUE métier.
+ *
+ * <p><strong>Pourquoi cette garde existe.</strong> `Exploitation.jsx` collait
+ * l'adjectif à la main — `` `${prise} médiane` `` — et c'était juste par
+ * accident : les deux premiers métiers ont une `priseEnCharge` féminine. Le
+ * contrôle technique est le premier masculin, et le tableau de bord d'un
+ * centre affichait « Contrôle médiane ». Une faute d'accord sur l'écran du
+ * client, avec la suite entièrement verte.
+ *
+ * <p>Le lexique porte le genre précisément pour ça. La propriété est donc
+ * DÉRIVÉE du genre et non recopiée : le quatrième métier sera gardé sans que
+ * personne y pense.
+ */
+describe('le libellé de la médiane', () => {
+  it("s'accorde avec le genre de la prise en charge, dans chaque métier", () => {
+    for (const metier of METIERS) {
+      const { mots, phrases } = lexique(metier);
+      const attendu = mots.priseEnCharge.genre === 'f' ? 'médiane' : 'médian';
+      assert.ok(phrases.medianePriseEnCharge.endsWith(attendu),
+        `« ${phrases.medianePriseEnCharge} » : la prise en charge de `
+        + `« ${metier} » est ${mots.priseEnCharge.genre}, le libellé doit `
+        + `finir par « ${attendu} »`);
+      assert.ok(phrases.medianePriseEnCharge.toLowerCase()
+        .includes(mots.priseEnCharge.nom.toLowerCase()),
+        `« ${phrases.medianePriseEnCharge} » ne nomme pas la prise en charge `
+        + `de « ${metier} » (${mots.priseEnCharge.nom})`);
+    }
+  });
+
+  it("n'est pas recollé à la main dans le tableau de bord", () => {
+    const source = sansCommentaires(readFileSync(
+      resolve(RACINE, 'front/src/accueil/Exploitation.jsx'), 'utf8'));
+    assert.ok(source.includes('medianePriseEnCharge'),
+      'Exploitation.jsx ne lit pas le libellé du lexique');
+    assert.ok(!/m[ée]dian/.test(source.replace(/medianePriseEnCharge/g, '')),
+      "Exploitation.jsx écrit « médian » en dur : l'accord redeviendra faux "
+      + 'au prochain métier masculin');
   });
 });
 

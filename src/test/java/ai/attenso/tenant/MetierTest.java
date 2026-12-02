@@ -65,4 +65,31 @@ class MetierTest {
 					.isEqualTo(metier);
 		}
 	}
+
+	/**
+	 * La casse ne doit PAS avoir été perdue en durcissant {@code depuisBase}.
+	 *
+	 * <p>Le durcissement visait le souligné. L'ancienne forme —
+	 * {@code valueOf(valeur.toUpperCase())} — acceptait « Garage » et
+	 * « GARAGE », et trois appelants en dépendent : une inscription en ligne
+	 * avec {@code metier: "Garage"} rendrait 400, un {@code ?metier=Garage}
+	 * retomberait en silence sur vétérinaire — donc « Clinique » à 149 €
+	 * montré à un garagiste — et {@code attenso.amorce.metier=Garage}
+	 * arrêterait le démarrage.
+	 *
+	 * <p>Le souligné reste refusé : c'est une AUTRE orthographe, pas une autre
+	 * casse.
+	 */
+	@Test
+	@DisplayName("depuisBase reste insensible à la casse, et refuse toujours le souligné")
+	void depuisBaseResteInsensibleALaCasse() {
+		assertThat(Metier.depuisBase("Garage")).isEqualTo(Metier.GARAGE);
+		assertThat(Metier.depuisBase("GARAGE")).isEqualTo(Metier.GARAGE);
+		assertThat(Metier.depuisBase("Controle-Technique"))
+				.isEqualTo(Metier.CONTROLE_TECHNIQUE);
+		assertThat(Metier.connu("VETERINAIRE")).contains(Metier.VETERINAIRE);
+
+		assertThatThrownBy(() -> Metier.depuisBase("Controle_Technique"))
+				.isInstanceOf(IllegalArgumentException.class);
+	}
 }

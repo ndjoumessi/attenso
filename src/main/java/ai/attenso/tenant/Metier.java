@@ -72,14 +72,23 @@ public enum Metier {
 	 * {@code vitrineDuMetier} ne connaît que la forme à tiret — et tolérée côté
 	 * serveur. Une seule orthographe canonique, et pas de dérive silencieuse.
 	 *
+	 * <p>La CASSE, elle, reste tolérée, et ce n'est pas la même question : une
+	 * autre casse n'est pas une autre orthographe. Le premier jet de ce
+	 * durcissement l'avait perdue par accident, et trois appelants en
+	 * dépendent — une inscription avec {@code metier: "Garage"} rendait 400, un
+	 * {@code ?metier=Garage} retombait en silence sur vétérinaire (donc
+	 * « Clinique » à 149 € montré à un garagiste), et
+	 * {@code attenso.amorce.metier=Garage} arrêtait le démarrage.
+	 *
 	 * @throws IllegalArgumentException si la valeur n'est pas un métier connu.
 	 *         Volontaire : une valeur inconnue en base est une anomalie, pas
 	 *         un cas à absorber en silence. La contrainte de la table est
 	 *         censée l'avoir déjà interdite.
 	 */
 	public static Metier depuisBase(String valeur) {
+		String cherche = valeur.toLowerCase(Locale.ROOT);
 		for (Metier metier : values()) {
-			if (metier.valeurBase().equals(valeur)) {
+			if (metier.valeurBase().equals(cherche)) {
 				return metier;
 			}
 		}
