@@ -68,6 +68,11 @@ const EXEMPTES = {
     'le carnet de santé reste vétérinaire (non-but assumé) : il DOIT dire '
     + '« animal »',
   'front/src/accueil/vues/VueCarnets.jsx': 'la vue du carnet, même raison',
+  'front/src/accueil/carnet.js':
+    'le résumé du carnet, même raison : `vuesPour` retire la vue `carnets` au '
+    + 'garage et au contrôle technique, donc ce calcul ne tourne que chez un '
+    + "vétérinaire. Et ce n'est pas du texte affiché — c'est le nom du "
+    + 'paramètre, `animal`, que la garde voit',
   'front/src/accueil/Sections.jsx': {
     raison: 'la section Carnets vit ici, et elle reste vétérinaire',
     depuis: 'export function Carnets(',

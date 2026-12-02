@@ -2,6 +2,7 @@ package ai.attenso.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ai.attenso.carnet.Animal;
@@ -10,20 +11,46 @@ import ai.attenso.carnet.ServiceCarnet;
 import ai.attenso.tenant.ContexteTenant;
 import ai.attenso.tenant.ServiceTenant;
 import ai.attenso.tenant.Tenant;
+import ai.attenso.utilisateur.Role;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 
 /** EF-906 : le carnet, son QR révocable et ses rappels de vaccins. */
 @AutoConfigureMockMvc
 class CarnetIntegrationTest extends SocleIntegration {
 
+	/**
+	 * Troisième copie de ce trio dans les tests d'intégration, après
+	 * `QrCarnetIntegrationTest` et `AfficheIntegrationTest`. `connecter` a
+	 * besoin de `MockMvc`, que le socle n'expose pas — le factoriser demande
+	 * une classe intermédiaire `@AutoConfigureMockMvc`. Consigné dans la dette
+	 * ouverte plutôt que fait au passage.
+	 */
+	private static final String MDP = "un-mot-de-passe-assez-long";
+
 	@Autowired
 	MockMvc http;
+
+	@Autowired
+	ObjectMapper json;
+
+	private String connecter(String slug, String email) throws Exception {
+		String corps = http.perform(post("/api/connexion")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"slug":"%s","email":"%s","motDePasse":"%s"}
+								""".formatted(slug, email, MDP)))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		return json.readTree(corps).get("jeton").asString();
+	}
 
 	@Autowired
 	ServiceTenant cliniques;
@@ -173,5 +200,63 @@ class CarnetIntegrationTest extends SocleIntegration {
 		assertThat(ContexteTenant.avec(b, () -> dao.parJeton(b, chat.jetonCarnet())))
 				.isEmpty();
 		assertThat(ContexteTenant.avec(b, () -> dao.tous(b))).isEmpty();
+	}
+
+	/**
+	 * La liste du tableau de bord dit l'essentiel du carnet, pas seulement son QR.
+	 *
+	 * <p><strong>Pourquoi.</strong> Le carnet PUBLIC — celui que le
+	 * propriétaire ouvre en scannant — rend chaque vaccin avec sa date et son
+	 * rappel. La liste de la clinique ne rendait que le nom, l'espèce et le
+	 * jeton : le professionnel en voyait MOINS que son client, et ne pouvait
+	 * pas dire d'un coup d'œil quel animal est bientôt à rappeler. Le produit
+	 * connaît pourtant ces échéances — il en envoie les rappels par SMS.
+	 *
+	 * <p>Le prochain rappel est le plus PROCHE, pas le dernier saisi : c'est
+	 * celui qui décide s'il faut agir. Un vaccin sans date de rappel ne compte
+	 * pas pour l'échéance, mais compte dans le nombre.
+	 */
+	@Test
+	@DisplayName("la liste des animaux porte le nombre de vaccins et le prochain rappel")
+	void laListePorteLeNombreDeVaccinsEtLeProchainRappel() throws Exception {
+		UUID id = installer("carnet-liste");
+		creerUtilisateur(id, "gerant@carnet-liste.fr", MDP, Role.GERANT);
+		Animal chat = carnets.creer(id, "Nougat", "Chat", "0611111111", true);
+		dao.ajouterVaccination(id, chat.id(), "Rage",
+				LocalDate.of(2026, 1, 10), LocalDate.of(2029, 1, 10), null);
+		dao.ajouterVaccination(id, chat.id(), "Typhus",
+				LocalDate.of(2026, 2, 1), LocalDate.of(2027, 2, 1), null);
+		dao.ajouterVaccination(id, chat.id(), "Primo-injection",
+				LocalDate.of(2026, 3, 1), null, null);
+
+		String corps = http.perform(get("/api/animaux")
+						.header("Authorization", "Bearer "
+								+ connecter("carnet-liste", "gerant@carnet-liste.fr")))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+		assertThat(json.readTree(corps).get(0).get("vaccins").asInt())
+				.as("les trois vaccins doivent être comptés, celui sans rappel compris")
+				.isEqualTo(3);
+		assertThat(json.readTree(corps).get(0).get("prochainRappel").asString())
+				.as("le rappel le plus PROCHE, pas le dernier saisi")
+				.isEqualTo("2027-02-01");
+	}
+
+	@Test
+	@DisplayName("un animal sans vaccin ne porte aucune échéance")
+	void unAnimalSansVaccinNePorteAucuneEcheance() throws Exception {
+		UUID id = installer("carnet-vide");
+		creerUtilisateur(id, "gerant@carnet-vide.fr", MDP, Role.GERANT);
+		carnets.creer(id, "Ulysse", "Chien", "0622222222", true);
+
+		String corps = http.perform(get("/api/animaux")
+						.header("Authorization", "Bearer "
+								+ connecter("carnet-vide", "gerant@carnet-vide.fr")))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+		assertThat(json.readTree(corps).get(0).get("vaccins").asInt()).isZero();
+		assertThat(json.readTree(corps).get(0).get("prochainRappel").isNull()).isTrue();
 	}
 }
