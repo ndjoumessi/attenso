@@ -103,6 +103,37 @@ export function deplacementsPour(statut) {
 }
 
 /**
+ * Un déplacement qui ne mènerait nulle part.
+ *
+ * <p><strong>Pourquoi, et ce qui a été mesuré.</strong> Les deux flèches
+ * n'étaient désactivées que hors réseau. « Monter » restait donc active sur le
+ * ticket de rang 1 : pressée, elle ne faisait RIEN — pas de réordonnancement,
+ * pas de message, pas d'erreur. Vérifié en la pressant. Une commande morte et
+ * muette est pire qu'une erreur : l'ASV ne peut pas savoir si l'application est
+ * cassée ou si son geste n'avait pas de sens.
+ *
+ * <p>Le résultat sert un {@code disabled}, pas un retrait : retirer une flèche
+ * ferait une ligne à un bouton et une autre à deux, et la colonne sauterait
+ * d'une ligne à l'autre sous le doigt.
+ *
+ * @param position le rang du ticket, {@code 0} ou moins quand il est clos.
+ * @param positionMax le rang le plus haut parmi les tickets OUVERTS — seuls
+ *        eux consomment un rang, c'est la règle du serveur.
+ */
+export function deplacementImpossible(route, position, positionMax) {
+  if (position <= 0) {
+    return true;
+  }
+  if (route === 'monter') {
+    return position === 1;
+  }
+  if (route === 'descendre') {
+    return position === positionMax;
+  }
+  return false;
+}
+
+/**
  * Applique les gestes pas encore acquittés au tableau reçu du serveur, puis
  * renumérote les rangs avec la règle du serveur : l'ordre est conservé, et
  * seuls les états ouverts consomment un rang.
