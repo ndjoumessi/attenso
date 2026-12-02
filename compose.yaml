@@ -28,7 +28,11 @@ services:
     ports:
       - "5434:5432"
     volumes:
-      - attenso-db:/var/lib/postgresql/data
+      # Monté sur /var/lib/postgresql et NON sur .../data : depuis l'image
+      # postgres:18, PGDATA vaut /var/lib/postgresql/18/docker et l'image
+      # déclare son volume sur /var/lib/postgresql. Montée sur .../data, elle
+      # REFUSE DE DÉMARRER — « unused mount/volume » — même sur un volume vide.
+      - attenso-db:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d attenso"]
       interval: 3s
