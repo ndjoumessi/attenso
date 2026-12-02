@@ -9,6 +9,7 @@ import {
 } from '../composants/formulaire.jsx';
 import { Qr } from '../composants/qr.jsx';
 import { entete } from './session.js';
+import { resumeDuCarnet } from './carnet.js';
 
 export function Titre({ children }) {
   return <h2 className="mt-12 text-xl font-bold tracking-tight">{children}</h2>;
@@ -203,6 +204,30 @@ export function Carnets({ jeton, surErreur, vide, titre = true }) {
               className="rounded-[var(--rayon)] border border-bordure-douce
                          bg-surface p-3">
             <strong>{animal.nom} — {animal.espece}</strong>
+            {/* L'essentiel du carnet, là où la clinique travaille. Elle n'en
+                voyait rien : le carnet PUBLIC, lui, rend chaque vaccin avec sa
+                date et son rappel — le professionnel en savait moins que son
+                client, et ne pouvait pas dire quel animal est à rappeler.
+
+                Le retard est le seul cas mis en évidence, parce que c'est le
+                seul qui demande un geste. Le reste reste discret : une liste
+                où tout crie ne dit plus rien. */}
+            {(() => {
+              const resume = resumeDuCarnet(animal, new Date().toISOString().slice(0, 10));
+              return (
+                <p className={`mt-1 text-sm ${resume.enRetard ? 'text-attention' : AIDE}`}>
+                  {resume.compte}
+                  {resume.echeance && (
+                    <>
+                      {' · '}
+                      <span className={resume.enRetard ? 'font-semibold' : undefined}>
+                        {resume.echeance}
+                      </span>
+                    </>
+                  )}
+                </p>
+              );
+            })()}
             {animal.jetonCarnet && (
               <div className="mt-2">
                 <Adresse url={`${location.origin}/carnet/${animal.jetonCarnet}`}

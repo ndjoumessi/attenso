@@ -1,6 +1,7 @@
 package ai.attenso.web;
 
 import ai.attenso.carnet.Animal;
+import ai.attenso.carnet.AnimalEnListe;
 import ai.attenso.carnet.CarnetDao;
 import ai.attenso.carnet.ServiceCarnet;
 import ai.attenso.carnet.Vaccination;
@@ -80,7 +81,7 @@ public class ControleurCarnet {
 	// --- Accueil ---------------------------------------------------------
 
 	@GetMapping("/api/animaux")
-	public List<Animal> animaux(@AuthenticationPrincipal PrincipalPersonnel principal) {
+	public List<AnimalEnListe> animaux(@AuthenticationPrincipal PrincipalPersonnel principal) {
 		return dao.tous(principal.tenantId());
 	}
 

@@ -45,9 +45,39 @@ public class CarnetDao {
 				""", CarnetDao::lireAnimal, tenantId, jeton).stream().findFirst();
 	}
 
-	public List<Animal> tous(UUID tenantId) {
-		return jdbc.query("SELECT * FROM animal WHERE tenant_id = ? AND actif ORDER BY nom",
-				CarnetDao::lireAnimal, tenantId);
+	/**
+	 * La liste du tableau de bord, avec l'essentiel du carnet de chacun.
+	 *
+	 * <p>Une seule requête, et c'est le point : lire les vaccinations animal par
+	 * animal ferait un appel par ligne, et la liste d'une clinique qui tourne en
+	 * compte des dizaines.
+	 *
+	 * <p>{@code min(rappel_le)} rend l'échéance la plus PROCHE, retards compris :
+	 * un rappel dépassé est l'information la plus utile de cette liste. Les
+	 * vaccinations sans date de rappel comptent dans {@code vaccins} et ne pèsent
+	 * pas sur l'échéance — {@code min} ignore les {@code NULL}.
+	 */
+	public List<AnimalEnListe> tous(UUID tenantId) {
+		return jdbc.query("""
+				SELECT a.id, a.nom, a.espece, a.telephone_e164, a.jeton_carnet, a.actif,
+				       count(v.id) AS vaccins,
+				       min(v.rappel_le) AS prochain_rappel
+				FROM animal a
+				LEFT JOIN vaccination v
+				       ON v.animal_id = a.id AND v.tenant_id = a.tenant_id
+				WHERE a.tenant_id = ? AND a.actif
+				GROUP BY a.id, a.nom, a.espece, a.telephone_e164, a.jeton_carnet, a.actif
+				ORDER BY a.nom
+				""", CarnetDao::lireAnimalEnListe, tenantId);
+	}
+
+	private static AnimalEnListe lireAnimalEnListe(java.sql.ResultSet l, int n)
+			throws java.sql.SQLException {
+		java.sql.Date rappel = l.getDate("prochain_rappel");
+		return new AnimalEnListe(l.getObject("id", UUID.class), l.getString("nom"),
+				l.getString("espece"), l.getString("telephone_e164"),
+				l.getString("jeton_carnet"), l.getBoolean("actif"),
+				l.getInt("vaccins"), rappel == null ? null : rappel.toLocalDate());
 	}
 
 	/**
