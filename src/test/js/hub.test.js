@@ -6,27 +6,13 @@ import { describe, it } from 'node:test';
 
 import { sansBruit } from './aide/mots-en-dur.js';
 
+import { metiersDeLEnumere } from './aide/metiers.js';
+
 const RACINE = resolve(import.meta.dirname, '../../..');
 const lire = (chemin) => readFileSync(resolve(RACINE, chemin), 'utf8');
 
 const HUB = 'front/src/vitrine.jsx';
 
-/**
- * Les métiers lus dans l'énuméré Java, qui en est la source de vérité.
- *
- * <p>Même lecture que `lexique.test.js`, et pour la même raison : la page qui
- * VEND la modularité est la dernière qui ait le droit d'ignorer un métier.
- * Recopier la liste ici la laisserait se périmer en silence.
- */
-function metiersDeLEnumere() {
-  const source = lire('src/main/java/ai/attenso/tenant/Metier.java')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
-  const corps = source.slice(source.indexOf('enum Metier'));
-  const constantes = corps.slice(0, corps.indexOf(';')).match(/\b[A-Z][A-Z_]+\b/g) ?? [];
-  assert.ok(constantes.length >= 2, `énuméré Metier illisible : ${constantes}`);
-  return constantes.map((c) => c.toLowerCase());
-}
 
 /**
  * Le héros du hub : le corps de `Vitrine()`, jusqu'à sa première section.

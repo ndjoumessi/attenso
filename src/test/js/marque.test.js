@@ -3,13 +3,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
+import { sansCommentaires } from './aide/source.js';
+
 const RACINE = resolve(import.meta.dirname, '../../..');
 const lire = (chemin) => readFileSync(resolve(RACINE, chemin), 'utf8');
-
-const sansCommentaires = (source) => source
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/<!--[\s\S]*?-->/g, '')
-  .replace(/^\s*\/\/.*$/gm, '');
 
 const MARQUE = 'front/src/composants/marque.jsx';
 const ICONE = 'src/main/resources/static/app/icone.svg';

@@ -205,6 +205,21 @@ class MetierIntegrationTest extends SocleIntegration {
 	}
 
 	/**
+	 * Un critère de fin de la spec que personne ne vérifiait : « l'inscription
+	 * en ligne depuis cette vitrine crée un locataire du bon métier ».
+	 */
+	@Test
+	@DisplayName("une inscription contrôle technique crée un contrôle technique")
+	void uneInscriptionControleTechniqueCreeUnControleTechnique() throws Exception {
+		http.perform(post("/api/inscription").contentType(MediaType.APPLICATION_JSON)
+						.content(demandeInscription("Centre de Contrôle des Acacias",
+								"a@ct-acacias.fr", "controle-technique")))
+				.andExpect(status().isCreated());
+		assertThat(metierEnBase("Centre de Contrôle des Acacias"))
+				.isEqualTo("controle-technique");
+	}
+
+	/**
 	 * Sans métier, vétérinaire : c'est l'audience installée, et la racine de
 	 * la vitrine est la sienne. Un champ absent ne doit pas faire échouer une
 	 * inscription — un client de la version précédente poste encore sans.
@@ -255,6 +270,11 @@ class MetierIntegrationTest extends SocleIntegration {
 				.isEqualTo("Atelier");
 		assertThat(nomDuPalierMoyen("/api/inscription/paliers?metier=veterinaire"))
 				.isEqualTo("Clinique");
+		// « Centre » et non « Clinique » : l'établissement d'un centre de
+		// contrôle technique EST un centre, donc le palier HAUT se renomme
+		// aussi, en « Multisite ».
+		assertThat(nomDuPalierMoyen("/api/inscription/paliers?metier=controle-technique"))
+				.isEqualTo("Centre");
 		// Sans paramètre, le vétérinaire : la racine du site est la sienne.
 		assertThat(nomDuPalierMoyen("/api/inscription/paliers")).isEqualTo("Clinique");
 		// Un métier illisible ne casse pas une page de vente : elle parle.
@@ -368,6 +388,34 @@ class MetierIntegrationTest extends SocleIntegration {
 		assertThat(page).contains("<h1");
 		assertThat(page).contains("Pas entassés dans votre salle.");
 		assertThat(page).doesNotContain("Pas debout devant votre comptoir.");
+	}
+
+	/**
+	 * La troisième vitrine, et la cible de son {@code forward:}.
+	 *
+	 * <p>La route a été écrite par copie de {@code garage()}, donc c'est la
+	 * plus exposée à garder sa cible d'origine. Mutation mesurée :
+	 * {@code forward:/app/garage.html} laissait {@code hub.test.js},
+	 * {@code routes-publiques.test.js}, {@code PrixAfficheTest} et
+	 * {@code RetourDuMetierTest} TOUS VERTS — les uns lisent la route, les
+	 * autres la configuration, les derniers le fichier sur le disque, et aucun
+	 * ne demande la page au serveur. Un prospect qui clique « Je suis
+	 * contrôleur technique » aurait reçu la page du garage.
+	 *
+	 * <p>Les trois titres seconds ne se recouvrent nulle part : c'est ce qui
+	 * rend l'erreur de cible détectable.
+	 */
+	@Test
+	@DisplayName("la vitrine du contrôle technique est servie et nomme le centre")
+	void laVitrineControleTechniqueEstServie() throws Exception {
+		String page = preRenduServiPar("/controle-technique", "controle-technique.html");
+		assertThat(page).contains("<h1");
+		assertThat(page).contains("Pas assis dans votre hall.");
+		assertThat(page).doesNotContain("Pas debout devant votre comptoir.");
+		assertThat(page).doesNotContain("Pas entassés dans votre salle.");
+		// La maquette parle SA langue : le mot du garage n'y est pas.
+		assertThat(page).contains("Contrôle médian");
+		assertThat(page).doesNotContain("Intervention médiane");
 	}
 
 	/**

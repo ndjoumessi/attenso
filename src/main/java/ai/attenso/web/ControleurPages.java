@@ -131,6 +131,18 @@ public class ControleurPages {
 	}
 
 	/**
+	 * La vitrine du contrôle technique.
+	 *
+	 * <p>Son adresse porte un TIRET parce que {@code Metier.valeurBase()} le
+	 * rend, et {@code hub.test.js} compare les routes servies ici aux métiers
+	 * de l'énuméré : une route absente ou mal orthographiée le fait rougir.
+	 */
+	@GetMapping("/controle-technique")
+	String controleTechnique() {
+		return "forward:/app/controle-technique.html";
+	}
+
+	/**
 	 * Le tableau de l'accueil, déplacé de la racine pour laisser la place à la
 	 * vitrine. L'ASV le met en favori une fois ; le client, lui, n'arrive
 	 * jamais par là.

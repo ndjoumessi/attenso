@@ -64,6 +64,8 @@ export default defineConfig({
         vitrine: resolve(import.meta.dirname, 'app/vitrine.html'),
         veterinaire: resolve(import.meta.dirname, 'app/veterinaire.html'),
         garage: resolve(import.meta.dirname, 'app/garage.html'),
+        'controle-technique':
+          resolve(import.meta.dirname, 'app/controle-technique.html'),
         ecran: resolve(import.meta.dirname, 'app/ecran.html'),
         comptoir: resolve(import.meta.dirname, 'app/comptoir.html'),
         suivi: resolve(import.meta.dirname, 'app/suivi.html'),

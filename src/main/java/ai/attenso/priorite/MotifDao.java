@@ -46,7 +46,14 @@ public class MotifDao {
 	static final Map<Metier, List<String>> PAR_METIER = Map.of(
 			Metier.VETERINAIRE, List.of("Personne âgée", "Personne handicapée"),
 			Metier.GARAGE, List.of("Véhicule immobilisé", "Personne âgée",
-					"Personne handicapée"));
+					"Personne handicapée"),
+			// « Contre-visite » est le motif que ce métier seul justifie : 19,3 %
+			// des véhicules repassent, d'après le bilan annuel VL 2025 de
+			// l'UTAC-OTC. Un client qui revient une seconde fois passe devant.
+			// « Professionnel » vise les flottes et les garages qui amènent les
+			// véhicules de leurs clients, dont la journée est plus contrainte.
+			Metier.CONTROLE_TECHNIQUE, List.of("Contre-visite", "Professionnel",
+					"Personne âgée", "Personne handicapée"));
 
 	/**
 	 * Les motifs d'un métier, ceux du vétérinaire quand il est inconnu.

@@ -36,12 +36,28 @@ public enum Palier {
 	 * Seul ce qui s'affiche varie, et un garagiste ne doit pas lire un tarif
 	 * « Clinique ».
 	 *
-	 * <p>« Comptoir » et « Centre » conviennent aux deux : ni l'un ni l'autre
-	 * ne nomme un monde. Seul le palier du milieu change.
+	 * <p>« Comptoir » convient à tous : il ne nomme aucun monde. <strong>« Centre »
+	 * non</strong>, et cette ligne affirmait le contraire jusqu'au 2026-12-02 :
+	 * chez un centre de contrôle technique, « Centre » nomme exactement son
+	 * monde, et un tarif « palier Centre » devient ambigu face à « votre
+	 * centre ». Le palier haut change donc aussi, pour ce métier seul.
+	 *
+	 * <p>« Multisite » et non « Réseau » : le segment visé est les 1 289 centres
+	 * NON rattachés à un réseau, d'après le bilan annuel VL 2025 de l'UTAC-OTC.
+	 * Leur vendre le palier haut sous le nom de ce qu'ils ne sont pas répéterait
+	 * la faute du « palier Clinique » montré à un garagiste.
 	 */
 	public String nomAffiche(Metier metier) {
 		if (this == CLINIQUE && metier == Metier.GARAGE) {
 			return "Atelier";
+		}
+		if (metier == Metier.CONTROLE_TECHNIQUE) {
+			if (this == CLINIQUE) {
+				return "Centre";
+			}
+			if (this == CENTRE) {
+				return "Multisite";
+			}
 		}
 		String nom = name();
 		return nom.charAt(0) + nom.substring(1).toLowerCase(java.util.Locale.ROOT);

@@ -36,6 +36,17 @@ const MOTS = {
     identite: mot('modèle', 'm'),
     priseEnCharge: mot('intervention', 'f'),
   },
+  // La CLÉ porte un tiret parce que `Metier.valeurBase()` le rend : c'est elle
+  // que `METIERS` expose, et donc la route de la vitrine. Voir le javadoc de
+  // `valeurBase()`, qui dit pourquoi le souligné était exclu.
+  'controle-technique': {
+    etablissement: mot('centre', 'm'),
+    professionnel: mot('contrôleur', 'm'),
+    objet: mot('véhicule', 'm'),
+    objets: mot('véhicules', 'm'),
+    identite: mot('modèle', 'm'),
+    priseEnCharge: mot('contrôle', 'm'),
+  },
 };
 
 /**
@@ -52,6 +63,14 @@ const MOTS = {
  *
  * <p>La valeur `EN_CONSULTATION` ne bouge pas : c'est un identifiant —
  * contrainte en base, clé d'objet, valeur d'API — pas un mot qu'on lit.
+ *
+ * <p>`medianePriseEnCharge` porte le libellé ENTIER, adjectif compris, et
+ * c'est le quatrième site où la grammaire diverge. `Exploitation.jsx` le
+ * recollait à la main — `` `${prise} médiane` `` — ce qui marchait par
+ * accident : les deux premiers métiers ont une prise en charge féminine. Le
+ * contrôle technique est le premier masculin, et le tableau de bord d'un
+ * centre affichait « Contrôle médiane ». Un test dérive désormais l'accord du
+ * genre, pour que le quatrième métier soit gardé sans qu'on y pense.
  */
 const PHRASES = {
   veterinaire: {
@@ -59,6 +78,7 @@ const PHRASES = {
     ecranEnCours: 'consultation en cours',
     fileEnCours: 'en consultation',
     compteurPresents: 'En salle',
+    medianePriseEnCharge: 'Consultation médiane',
   },
   garage: {
     suiviEnCours: 'Votre véhicule est en intervention.',
@@ -70,6 +90,17 @@ const PHRASES = {
     // libellé, et notre propre vitrine garage promettait déjà « Au comptoir »
     // dans sa figure.
     compteurPresents: 'Au comptoir',
+    medianePriseEnCharge: 'Intervention médiane',
+  },
+  'controle-technique': {
+    suiviEnCours: 'Votre véhicule est en contrôle.',
+    ecranEnCours: 'contrôle en cours',
+    fileEnCours: 'en contrôle',
+    // « Au comptoir » comme chez le garagiste, et pour la même raison : les
+    // clients d'un centre attendent au comptoir ou sur le parc, pas dans une
+    // salle. « En salle » ne voudrait rien dire.
+    compteurPresents: 'Au comptoir',
+    medianePriseEnCharge: 'Contrôle médian',
   },
 };
 

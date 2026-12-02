@@ -6,33 +6,11 @@ import { describe, it } from 'node:test';
 import {
   MOTS_NEUTRES, avecMetier, le, lexique, un, vitrineDuMetier,
 } from '../../../front/src/composants/lexique.js';
+import { metiersDeLEnumere } from './aide/metiers.js';
+import { sansCommentaires } from './aide/source.js';
 
-/**
- * Les métiers lus dans l'ÉNUMÉRÉ JAVA, qui en est la source de vérité.
- *
- * <p>Recopiés à la main, ils ne garantissaient rien : ajouter
- * `Metier.TOILETTAGE` côté serveur compilait, passait les 773 tests, et le
- * front servait silencieusement les mots du vétérinaire à un toiletteur. Le
- * commentaire du lexique dit « miroir de l'énuméré Metier » ; c'est ce test
- * qui le rend vrai.
- *
- * <p>La conception veut qu'un troisième métier soit « accueilli sans être
- * prévu ». Il ne l'était pas : il était accueilli sans être REMARQUÉ.
- */
-const METIER_JAVA = resolve(import.meta.dirname,
-  '../../main/java/ai/attenso/tenant/Metier.java');
+const RACINE = resolve(import.meta.dirname, '../../..');
 
-function metiersDeLEnumere() {
-  const source = readFileSync(METIER_JAVA, 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
-  const corps = source.slice(source.indexOf('enum Metier'));
-  const constantes = corps.slice(0, corps.indexOf(';'))
-    .match(/\b[A-Z][A-Z_]+\b/g) ?? [];
-  assert.ok(constantes.length >= 2,
-    `l'énuméré Metier n'a pas été relu correctement : ${constantes}`);
-  return constantes.map((c) => c.toLowerCase());
-}
 
 const METIERS = metiersDeLEnumere();
 
@@ -144,12 +122,69 @@ describe("l'accord", () => {
   });
 });
 
+/**
+ * L'accord du libellé de la médiane, pour CHAQUE métier.
+ *
+ * <p><strong>Pourquoi cette garde existe.</strong> `Exploitation.jsx` collait
+ * l'adjectif à la main — `` `${prise} médiane` `` — et c'était juste par
+ * accident : les deux premiers métiers ont une `priseEnCharge` féminine. Le
+ * contrôle technique est le premier masculin, et le tableau de bord d'un
+ * centre affichait « Contrôle médiane ». Une faute d'accord sur l'écran du
+ * client, avec la suite entièrement verte.
+ *
+ * <p>Le lexique porte le genre précisément pour ça. La propriété est donc
+ * DÉRIVÉE du genre et non recopiée : le quatrième métier sera gardé sans que
+ * personne y pense.
+ */
+describe('le libellé de la médiane', () => {
+  it("s'accorde avec le genre de la prise en charge, dans chaque métier", () => {
+    for (const metier of METIERS) {
+      const { mots, phrases } = lexique(metier);
+      const attendu = mots.priseEnCharge.genre === 'f' ? 'médiane' : 'médian';
+      assert.ok(phrases.medianePriseEnCharge.endsWith(attendu),
+        `« ${phrases.medianePriseEnCharge} » : la prise en charge de `
+        + `« ${metier} » est ${mots.priseEnCharge.genre}, le libellé doit `
+        + `finir par « ${attendu} »`);
+      assert.ok(phrases.medianePriseEnCharge.toLowerCase()
+        .includes(mots.priseEnCharge.nom.toLowerCase()),
+        `« ${phrases.medianePriseEnCharge} » ne nomme pas la prise en charge `
+        + `de « ${metier} » (${mots.priseEnCharge.nom})`);
+    }
+  });
+
+  it("n'est pas recollé à la main dans le tableau de bord", () => {
+    const source = sansCommentaires(readFileSync(
+      resolve(RACINE, 'front/src/accueil/Exploitation.jsx'), 'utf8'));
+    assert.ok(source.includes('medianePriseEnCharge'),
+      'Exploitation.jsx ne lit pas le libellé du lexique');
+    assert.ok(!/m[ée]dian/.test(source.replace(/medianePriseEnCharge/g, '')),
+      "Exploitation.jsx écrit « médian » en dur : l'accord redeviendra faux "
+      + 'au prochain métier masculin');
+  });
+});
+
 describe('la vitrine d\'un métier', () => {
   /** Chaque métier connu a sa page, et c'est la liste qui le dit. */
   it('mène à la page du métier quand il est connu', () => {
     for (const metier of METIERS) {
       assert.equal(vitrineDuMetier(metier), `/${metier}`);
     }
+  });
+
+  /**
+   * Point de vigilance n° 1 du plan : une seule orthographe, et la liste
+   * blanche tient face à un tiret.
+   *
+   * <p>Le tiret est la forme canonique depuis `Metier.valeurBase()`. Une
+   * valeur qui RESSEMBLE à un métier sans en être un — un suffixe, une
+   * double barre — doit retomber sur le hub, sinon la redirection est
+   * ouverte.
+   */
+  it("refuse ce qui ressemble à un métier sans en être un", () => {
+    assert.equal(vitrineDuMetier('controle-technique'), '/controle-technique');
+    assert.equal(vitrineDuMetier('controle-technique-bis'), '/');
+    assert.equal(vitrineDuMetier('controle_technique'), '/');
+    assert.equal(vitrineDuMetier('//ailleurs.example'), '/');
   });
 
   /**

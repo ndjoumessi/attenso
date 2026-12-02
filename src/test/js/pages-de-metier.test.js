@@ -12,6 +12,7 @@ const COMPOSANT = 'front/src/composants/page-de-metier.jsx';
 const PAGES = [
   ['front/src/veterinaire.jsx', 'Veterinaire'],
   ['front/src/garage.jsx', 'Garage'],
+  ['front/src/controle-technique.jsx', 'ControleTechnique'],
 ];
 
 /**
@@ -268,5 +269,38 @@ describe('les pages de métier', () => {
     assert.match(appel[0], /legende=\{mots\.legende\}/,
       `${COMPOSANT} : la figure garde la légende par défaut — « ${appel[0]} » — `
       + "donc les deux métiers héritent des mots d'un seul");
+  });
+});
+
+/**
+ * Chaque vitrine emploie LA figure de son métier.
+ *
+ * <p><strong>Pourquoi, et comment ce trou a été trouvé.</strong> Une garde
+ * venait d'être écrite pour que chaque `FIGURE_<METIER>` soit cohérente avec
+ * son lexique. Mutation faite pour la croire : la vitrine du contrôle
+ * technique repointée sur `FIGURE_GARAGE` laissait la suite ENTIÈREMENT
+ * VERTE. La première garde vérifie qu'une figure est juste, pas qu'une page
+ * utilise la sienne — et c'était précisément le défaut d'origine.
+ *
+ * <p>Le nom attendu est DÉRIVÉ du métier déclaré par la page, donc la
+ * quatrième vitrine est gardée sans que personne y pense.
+ */
+describe('la figure de chaque vitrine', () => {
+  it('est celle de son propre métier', () => {
+    for (const [chemin] of PAGES) {
+      const source = lire(chemin);
+
+      const metier = source.match(/metier:\s*'([a-z-]+)'/);
+      assert.ok(metier, `${chemin} ne déclare pas son métier`);
+
+      const figure = source.match(/figure:\s*(FIGURE_[A-Z_]+)/);
+      assert.ok(figure, `${chemin} ne déclare pas sa figure`);
+
+      const attendue = `FIGURE_${metier[1].toUpperCase().replace(/-/g, '_')}`;
+      assert.equal(figure[1], attendue,
+        `${chemin} déclare le métier « ${metier[1]} » mais montre `
+        + `${figure[1]} : la maquette parlerait la langue d'un autre métier, `
+        + `et la page de vente promettrait ce que la file ne tient pas`);
+    }
   });
 });

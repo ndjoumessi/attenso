@@ -82,13 +82,20 @@ public final class NomExpediteur {
 			"des", "de", "du", "la", "le", "les",
 			"sarl", "sas", "scp", "selarl", "eurl", "sci");
 
-	/** Les mots d'enseigne de chaque métier. « Centre » est des deux. */
+	/** Les mots d'enseigne de chaque métier. « Centre » est des trois. */
 	private static final Map<Metier, Set<String>> ENSEIGNE = Map.of(
 			Metier.VETERINAIRE, Set.of("clinique", "cliniques", "cabinet", "centre",
 					"veterinaire", "veterinaires", "docteur", "dr"),
 			Metier.GARAGE, Set.of("garage", "garages", "garagiste", "carrosserie",
 					"auto", "autos", "automobile", "automobiles", "atelier", "centre",
-					"mecanique"));
+					"mecanique"),
+			// « controle » et « technique » séparément, et non « controle-technique » :
+			// `proposerDepuis` découpe sur `[^A-Za-z0-9]+`, donc le tiret de
+			// `valeurBase()` sépare déjà les deux mots. Pas de « ct » : deux
+			// caractères ne peuvent jamais être retenus, LONGUEUR_MIN valant 3.
+			Metier.CONTROLE_TECHNIQUE, Set.of("controle", "controles", "technique",
+					"techniques", "centre", "auto", "autos", "automobile",
+					"automobiles"));
 
 	/**
 	 * {@code getOrDefault} et non {@code get} : une ceinture, pas une excuse.

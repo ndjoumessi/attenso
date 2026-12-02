@@ -37,6 +37,30 @@ class NomExpediteurTest {
 	}
 
 	@Test
+	@DisplayName("propose le nom propre d'un centre, pas son enseigne")
+	void proposeLeNomPropreEtNonLEnseigneDuControleTechnique() {
+		assertThat(NomExpediteur.proposerDepuis("Centre de Contrôle Technique Dupont",
+				Metier.CONTROLE_TECHNIQUE)).isEqualTo("Dupont");
+	}
+
+	/**
+	 * Point de vigilance n° 5 du plan : une raison sociale tout entière
+	 * générique.
+	 *
+	 * <p>Vérifié et non supposé : {@code proposerDepuis} rend {@code null}
+	 * plutôt qu'une chaîne vide ou trop courte. Un expéditeur absent est géré
+	 * par {@code ControleExpediteurs}, qui le journalise au démarrage ; un
+	 * expéditeur invalide ne l'est pas, et partirait chez l'agrégateur.
+	 */
+	@Test
+	@DisplayName("une raison sociale tout entière générique ne propose rien")
+	void uneRaisonSocialeToutEntiereGeneriqueNeProposeRien() {
+		String propose = NomExpediteur.proposerDepuis("Centre de Contrôle Technique",
+				Metier.CONTROLE_TECHNIQUE);
+		assertThat(propose).isNull();
+	}
+
+	@Test
 	@DisplayName("la proposition retient le mot distinctif, pas « Clinique »")
 	void propositionDepuisLaRaisonSociale() {
 		assertThat(NomExpediteur.proposerDepuis("Clinique des Cerisiers", Metier.VETERINAIRE)).isEqualTo("Cerisiers");

@@ -158,9 +158,22 @@ export function vuePour(fragment, metier) {
  * <p>Écrit comme un RETRAIT et non comme une liste par métier : le métier
  * pilote ne doit rien céder à l'élargissement, et une liste par métier
  * laisserait le vétérinaire perdre une entrée au premier oubli.
+ *
+ * <p>Le contrôle technique rejoint le garage le 2026-12-02. Et le retrait
+ * est bien ce qu'il faut : ne RIEN faire n'aurait pas été neutre, cela
+ * aurait accordé le carnet au métier neuf — et `VueCarnets.jsx` est
+ * exemptée de la garde des mots en dur parce qu'elle dit légitimement
+ * « animal », donc un centre y aurait lu du vocabulaire animalier.
+ *
+ * <p>Question ouverte, consignée dans la spec et hors de ce travail : ce
+ * retrait devrait probablement devenir une PROPRIÉTÉ du métier — « a-t-il
+ * des objets à suivre dans le temps ? » — plutôt qu'une liste de noms qui
+ * s'allonge à chaque métier.
  */
+const SANS_CARNET = new Set(['garage', 'controle-technique']);
+
 export function vuesPour(metier) {
-  if (metier !== 'garage') {
+  if (!SANS_CARNET.has(metier)) {
     return VUES;
   }
   return VUES.filter((v) => v.cle !== 'carnets');

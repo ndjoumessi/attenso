@@ -212,13 +212,16 @@ export function Vitrine() {
               </p>
             </Mesure>
 
-            {/* Deux portes de poids égal : aucune n'est le choix par défaut.
+            {/* Trois portes de poids égal : aucune n'est le choix par défaut.
                 Elles passent AVANT les figures : intercalées, celles-ci les
                 repoussaient à 865 px à 1280x720 — sous le pli — et à 1232 px
                 sur un téléphone. Même règle que sur les pages de métier. */}
             <div className="mt-8 flex flex-wrap gap-3">
               <Appel href="/veterinaire">Je suis vétérinaire <Fleche /></Appel>
               <Appel href="/garage">Je suis garagiste <Fleche /></Appel>
+              <Appel href="/controle-technique">
+                Je suis contrôleur technique <Fleche />
+              </Appel>
             </div>
             <p className="mt-4 text-sm text-sur-fond-doux">
               À partir de 69 € par mois, SMS compris. Sans installation, sans

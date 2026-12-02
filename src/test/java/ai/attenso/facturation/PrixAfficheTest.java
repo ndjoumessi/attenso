@@ -45,7 +45,9 @@ class PrixAfficheTest {
 	 */
 	private static final Map<Metier, Path> VITRINES = Map.of(
 			Metier.VETERINAIRE, Path.of("src/main/resources/static/app/veterinaire.html"),
-			Metier.GARAGE, Path.of("src/main/resources/static/app/garage.html"));
+			Metier.GARAGE, Path.of("src/main/resources/static/app/garage.html"),
+			Metier.CONTROLE_TECHNIQUE,
+			Path.of("src/main/resources/static/app/controle-technique.html"));
 
 	/**
 	 * La page d'accueil ne porte pas la grille — ce serait une troisième copie

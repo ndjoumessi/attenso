@@ -17,6 +17,22 @@ const SOURCES_DES_MOTS = [
   // écran partagé est exactement le même défaut, vu de l'autre côté : il
   // dirait « véhicule » à quelqu'un qui amène son chat.
   'garages?', 'garagistes?', 'v[ée]hicules?', 'interventions?', 'ateliers?',
+  // …et celui du contrôle technique. « contrôleur » SEUL, et la symétrie est
+  // ici volontairement PARTIELLE — mesuré le 2026-12-02, pas supposé :
+  //
+  //   `contr[ôo]leurs?`            → 0 faux positif
+  //   + `contr[ôo]les?`, `centres?` → 24 faux positifs
+  //
+  // Les 24 sont presque tous le jeton CSS `border-bordure-controle` — le
+  // « contrôle » d'un contrôle de formulaire, pas celui d'un centre — plus
+  // `variante = 'centree'` qui contient « centre ». Le mot collisionne avec
+  // le vocabulaire du système de design, et les exempter un par un rendrait
+  // la garde illisible pour couvrir un mot qui veut dire autre chose.
+  //
+  // Ce qui reste donc NON gardé : un « contrôle » ou un « centre » écrit en
+  // dur dans un écran partagé. « Contrôleur » est sans ambiguïté et couvre le
+  // mot qui désigne le professionnel, lequel est la vraie fuite probable.
+  'contr[ôo]leurs?',
 ].join('|');
 
 /**
