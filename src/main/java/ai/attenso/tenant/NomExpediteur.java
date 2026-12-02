@@ -89,10 +89,13 @@ public final class NomExpediteur {
 			Metier.GARAGE, Set.of("garage", "garages", "garagiste", "carrosserie",
 					"auto", "autos", "automobile", "automobiles", "atelier", "centre",
 					"mecanique"),
-			// « controle » et « technique » séparément, et non « controle-technique » :
-			// `proposerDepuis` découpe sur `[^A-Za-z0-9]+`, donc le tiret de
-			// `valeurBase()` sépare déjà les deux mots. Pas de « ct » : deux
-			// caractères ne peuvent jamais être retenus, LONGUEUR_MIN valant 3.
+			// « controle » et « technique » séparément, parce que c'est la RAISON
+			// SOCIALE que `proposerDepuis` découpe sur `[^A-Za-z0-9]+` : « Centre
+			// de Contrôle Technique Dupont » arrive ici mot par mot. La valeur de
+			// `valeurBase()` n'atteint jamais cette fonction — la version
+			// précédente de ce commentaire l'invoquait à tort. Pas de « ct » :
+			// deux caractères ne peuvent jamais être retenus, LONGUEUR_MIN
+			// valant 3.
 			Metier.CONTROLE_TECHNIQUE, Set.of("controle", "controles", "technique",
 					"techniques", "centre", "auto", "autos", "automobile",
 					"automobiles"));

@@ -172,7 +172,7 @@ describe('la connexion ne doit pas être un cul-de-sac', () => {
 
   /**
    * Le champ s'appelait « Clinique », sans un mot de plus — il dit
-   * « Établissement » depuis que le produit sert deux métiers. Le nom de
+   * « Établissement » depuis que le produit sert plusieurs métiers. Le nom de
    * l'établissement ? Son slug ? Une clinique qui vient de s'inscrire n'a
    * jamais lu la réponse, et le slug n'est pas devinable — il est dérivé du
    * nom, mais tronqué et parfois suffixé d'un chiffre en cas de collision.

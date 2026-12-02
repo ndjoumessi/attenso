@@ -95,7 +95,7 @@ describe('la coquille partagée des pages publiques', () => {
    * <p>Le défaut : un garagiste sur `/garage` cliquait « Se connecter » ou
    * « Conditions générales », puis « ← Attenso », et atterrissait sur le hub.
    * Il avait perdu son monde en deux clics. Ces pages sont les mêmes pour les
-   * deux métiers : le lien les y amène avec `?metier=`, et c'est à elles de le
+   * métiers : le lien les y amène avec `?metier=`, et c'est à elles de le
    * relire.
    *
    * <p>Cette garde existe parce qu'elle MANQUAIT. `RetourDuMetierTest` lit les

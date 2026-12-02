@@ -110,7 +110,12 @@ class PalierTest {
 	}
 
 	@Test
-	@DisplayName("les deux autres paliers portent le même nom dans les deux métiers")
+	@DisplayName("Comptoir et Centre ne varient pas entre le vétérinaire et le garage")
+	// Bornée à ces DEUX métiers, et ce n'est plus accessoire : « Centre »
+	// varie bel et bien pour le contrôle technique, dont l'établissement est
+	// un centre. La propriété générale — trois paliers, trois noms distincts
+	// dans chaque métier — est gardée par
+	// `lesTroisPaliersPortentTroisNomsDistincts`.
 	void lesDeuxAutresNeVarientPas() {
 		for (Palier palier : new Palier[] { Palier.COMPTOIR, Palier.CENTRE }) {
 			assertThat(palier.nomAffiche(Metier.GARAGE))

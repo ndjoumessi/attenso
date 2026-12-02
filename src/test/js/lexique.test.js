@@ -34,7 +34,7 @@ describe('le lexique', () => {
     }
   });
 
-  it('couvre les deux métiers pour chaque clé, sans trou', () => {
+  it('couvre tous les métiers pour chaque clé, sans trou', () => {
     for (const famille of ['mots', 'phrases']) {
       const cles = Object.keys(lexique('veterinaire')[famille]);
       assert.ok(cles.length > 0, `la famille ${famille} est vide`);
@@ -73,7 +73,7 @@ describe('le lexique', () => {
   // MOTS_NEUTRES répond à une AUTRE question : non pas « quel métier » mais
   // « les données ne sont pas encore arrivées ». C'est ce qu'une page
   // pré-rendue écrit à son premier rendu, où elle ne peut rien lire.
-  it('les mots neutres ne nomment aucun des deux métiers', () => {
+  it('les mots neutres ne nomment aucun métier', () => {
     const texte = JSON.stringify(MOTS_NEUTRES);
     for (const mot of ['cliniqu', 'animal', 'animaux', 'garage', 'véhicule',
       'vétérinaire', 'garagiste']) {
@@ -230,7 +230,7 @@ describe("le métier qui voyage dans un lien", () => {
    * « ← Attenso », et atterrit sur le hub. Il a perdu son monde en deux clics,
    * sur le chemin le plus emprunté d'une page de vente. Les pages de
    * destination — la connexion et les trois pages légales — sont les mêmes
-   * pour les deux métiers : rien dans la page ne peut dire d'où l'on venait,
+   * pour tous les métiers : rien dans la page ne peut dire d'où l'on venait,
    * donc le lien doit le porter.
    */
   it("ajoute le métier à un lien quand il est connu", () => {

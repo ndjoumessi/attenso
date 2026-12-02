@@ -281,7 +281,7 @@ describe("la page d'un client absent dit ce qui va vraiment se passer", () => {
    */
   it("accorde comme le lexique, puisqu'elle en recopie la règle", () => {
     const { phrases } = lexique('veterinaire');
-    // Les mots des deux métiers, PLUS des mots qui exercent les branches que
+    // Les mots des trois métiers, PLUS des mots qui exercent les branches que
     // les métiers actuels ne touchent pas. Sans eux la garde était verte sur
     // une élision supprimée : « clinique » et « garage » ne commencent par
     // aucune voyelle, donc la règle d'élision ne se déclenche jamais sur le

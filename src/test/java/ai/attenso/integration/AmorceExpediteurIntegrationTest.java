@@ -17,7 +17,7 @@ import org.springframework.boot.DefaultApplicationArguments;
  *
  * <p>Quand le nom d'expéditeur demandé est mal formé, l'amorce refuse de
  * démarrer et propose un nom tiré de la raison sociale. Ce tri raye les mots
- * d'enseigne du métier — et les deux métiers n'ont pas la même liste.
+ * d'enseigne du métier — et les métiers n'ont pas la même liste.
  * « Carrosserie » ne distingue aucun garage de son voisin ; chez un
  * vétérinaire, au contraire, c'est ce qui distingue.
  *

@@ -142,7 +142,7 @@ class MetierIntegrationTest extends SocleIntegration {
 	}
 
 	/**
-	 * La seconde vitrine est servie, sans authentification, et elle nomme son
+	 * La vitrine du garage est servie, sans authentification, et elle nomme son
 	 * monde.
 	 *
 	 * <p>Le HTML lu ici est le PRÉ-RENDU, pas le composant : une coquille

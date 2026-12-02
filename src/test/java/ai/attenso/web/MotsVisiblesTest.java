@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * chose qu'un employé de garage reçoit du produit.
  *
  * <p>Neutralisées plutôt que lexicalisées : un second lexique côté Java serait
- * un second endroit où les deux métiers peuvent diverger, pour moins de dix
+ * un second endroit où les métiers peuvent diverger, pour moins de dix
  * phrases. Et l'un des cas ne peut pas être lexicalisé du tout — « aucun
  * établissement actif » se déclenche quand AUCUN locataire n'a été résolu, donc
  * sans métier à lire.

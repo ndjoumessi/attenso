@@ -24,7 +24,7 @@ export const MOTS = {
    *
    * <p>Il voyage dans les liens du chrome — « Se connecter » et les
    * trois pages légales — pour que le retour de ces pages ramène ICI et
-   * non sur le hub. Elles sont les mêmes pour les deux métiers : rien
+   * non sur le hub. Elles sont les mêmes pour tous les métiers : rien
    * dans la page ne peut dire d'où l'on vient, donc le lien le porte.
    */
   metier: 'veterinaire',
@@ -63,7 +63,7 @@ export const MOTS = {
   /**
    * Ce que la figure annonce, avec le mot que CETTE page emploie pour le
    * poste qui fait avancer la file. `ApercuFile` a une légende par défaut,
-   * et le composant partagé l'appelait sans en passer : les deux métiers
+   * et le composant partagé l'appelait sans en passer : les métiers
    * héritaient donc d'« accueil », sur une page garage qui dit « comptoir »
    * partout ailleurs.
    */

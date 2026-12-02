@@ -71,7 +71,7 @@ describe('la vitrine garage', () => {
 
   /**
    * L'anti-but de la conception : une vitrine qui ne nomme personne ne
-   * convainc aucun des deux métiers. Celle-ci doit donc nommer le garage —
+   * convainc aucun métier. Celle-ci doit donc nommer le garage —
    * et ne jamais parler d'animal à un garagiste.
    */
   it('nomme son monde, et jamais celui du vétérinaire', () => {
@@ -233,7 +233,7 @@ describe('la vitrine garage', () => {
    *
    * <p>Trouvé en ouvrant le tableau d'un garage pour de vrai : la vitrine
    * promettait une tuile « Au comptoir » et le produit affichait « En
-   * salle », écrit en dur pour les deux métiers. Un garagiste n'a pas de
+   * salle », écrit en dur pour tous les métiers. Un garagiste n'a pas de
    * salle, et surtout notre propre page de vente ne montrait pas notre
    * propre écran.
    *
