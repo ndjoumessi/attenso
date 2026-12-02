@@ -184,7 +184,11 @@ class AmorceDemonstrationIntegrationTest extends SocleIntegration {
 				assertThat(t.get("appele_le")).as("appele_le d'un ticket en consultation")
 						.isNotNull();
 				assertThat(instant(t, "appele_le")).isBeforeOrEqualTo(instant(t, "consultation_le"));
-				// Entré dans la grâce de 180 s : au-delà, le produit l'aurait passé ABSENT.
+				// Trois minutes au plus entre l'appel et l'entrée en consultation :
+				// c'est la VRAISEMBLANCE, et non plus la grâce. Depuis que les
+				// démonstrations portent 1800 s, la grâce ne borne plus rien ici —
+				// mais un client qui met un quart d'heure à entrer après son appel
+				// ne ressemble à aucun comptoir.
 				assertThat(java.time.Duration.between(instant(t, "appele_le"),
 						instant(t, "consultation_le"))).isLessThanOrEqualTo(
 								java.time.Duration.ofSeconds(180));
@@ -545,5 +549,74 @@ class AmorceDemonstrationIntegrationTest extends SocleIntegration {
 		});
 
 		assertThat(libres).as("créneaux réservables proposés par /t/demo/creneaux").isNotEmpty();
+	}
+
+	/**
+	 * Le même amorçage sous un autre slug : c'est le SLUG qui décide de la grâce,
+	 * et non le drapeau {@code demonstration} — cette clinique-ci est semée
+	 * comme la démonstration, et doit pourtant garder la grâce du produit.
+	 */
+	private void installerSous(String slug, Instant instant) {
+		ProprietesAmorce proprietes = new ProprietesAmorce(true, true, slug,
+				"Clinique des Cerisiers", "gerant@" + slug + ".attenso.test",
+				"mdp-de-demonstration-de-test", null, null, null, false, null);
+		new AmorceClinique(proprietes, tenants, applicatif, motsDePasse, jetons, motifs,
+				agenda, serviceAgenda, carnets, Clock.fixed(instant, PARIS))
+						.run(new DefaultApplicationArguments(new String[0]));
+	}
+
+	private int graceEnBase(String slug) {
+		Integer secondes = proprietaire.queryForObject(
+				"SELECT delai_grace_secondes FROM tenant WHERE slug = ?", Integer.class, slug);
+		return secondes == null ? -1 : secondes;
+	}
+
+	/**
+	 * Le défaut que ces tests ne voyaient pas, et qui a tenu jusqu'à ce qu'on
+	 * lise {@code TacheGrace} : la file était juste, l'échéance cohérente avec la
+	 * clinique, et la ligne « appelé » s'effaçait tout de même deux minutes après
+	 * le semis.
+	 *
+	 * <p>{@code graceDeLaClinique} tenait déjà la RELATION — échéance = appel +
+	 * grâce de la clinique — et {@code semeUnJeuDeDemonstration} que l'échéance
+	 * est après l'appel. Les deux restaient vraies avec 180 s. Ce qui manquait
+	 * est la DURÉE : la ligne appelée doit survivre au temps qu'on montre le
+	 * tableau, pas au seul instant du semis.
+	 *
+	 * <p>Mesurée contre {@code MI_JOURNEE} et non contre {@code now()} : c'est
+	 * l'instant que la file prend pour « maintenant » (11 h, dans les horaires et
+	 * après 9 h 35), et l'horloge de ces tests est figée en 2027 — une
+	 * comparaison au temps réel serait verte par accident.
+	 */
+	@Test
+	@DisplayName("le ticket appelé survit à une démonstration entière, et non deux minutes")
+	void leTicketAppeleSurvitALaDemonstration() {
+		installer(MI_JOURNEE);
+
+		Map<String, Object> ligne = proprietaire.queryForMap("""
+				SELECT grace_expire_le FROM ticket
+				WHERE tenant_id = ? AND statut = 'APPELE'
+				""", clinique());
+
+		assertThat(instant(ligne, "grace_expire_le"))
+				.as("échéance de la grâce du ticket appelé, après l'instant de la file")
+				.isAfter(MI_JOURNEE.plus(java.time.Duration.ofMinutes(20)));
+	}
+
+	@Test
+	@DisplayName("la grâce vient du slug : une démonstration connue l'allonge, une vraie clinique non")
+	void laGraceVientDuSlug() {
+		installer(MI_JOURNEE);
+		installerSous("cerisiers", MI_JOURNEE);
+
+		// 1800, la valeur de RejeuDemonstration.GRACE_DEMONSTRATION_SECONDES,
+		// écrite ici en clair : citer la constante rendrait cette garde verte au
+		// moment même où quelqu'un la ramènerait à 180.
+		assertThat(graceEnBase("demo")).as("une démonstration connue").isEqualTo(1800);
+		// Semée comme une démonstration, et pourtant 180 s : sur un vrai comptoir,
+		// personne n'attend une demi-heure qu'un absent se présente, et une
+		// demi-heure de grâce y serait un défaut facturé.
+		assertThat(graceEnBase("cerisiers")).as("une vraie clinique, semée pourtant")
+				.isEqualTo(180);
 	}
 }

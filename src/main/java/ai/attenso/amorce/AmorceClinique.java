@@ -272,10 +272,24 @@ public class AmorceClinique implements ApplicationRunner {
 		return semaine ? List.of(MATIN, APRES_MIDI) : List.of(MATIN);
 	}
 
-	/** La grâce que la configuration donne à une clinique qu'on CRÉE. */
+	/**
+	 * La grâce que la configuration donne à une clinique qu'on CRÉE.
+	 *
+	 * <p>Faute de valeur configurée, une DÉMONSTRATION reçoit la grâce d'une
+	 * démonstration et non celle du produit : voir
+	 * {@link RejeuDemonstration#GRACE_DEMONSTRATION_SECONDES}, qui porte la
+	 * raison. La décision se prend sur le SLUG et non sur
+	 * {@code proprietes.demonstration()} — c'est la liste des slugs réservés qui
+	 * dit ce qui est une démonstration, ici comme dans le reste du paquet.
+	 */
 	private Duration delaiGraceConfigure() {
-		return Duration.ofSeconds(proprietes.delaiGraceSecondes() == null
-				? DELAI_GRACE_PAR_DEFAUT_SECONDES : proprietes.delaiGraceSecondes());
+		if (proprietes.delaiGraceSecondes() != null) {
+			return Duration.ofSeconds(proprietes.delaiGraceSecondes());
+		}
+		if (RejeuDemonstration.estUneDemonstration(proprietes.slug())) {
+			return Duration.ofSeconds(RejeuDemonstration.GRACE_DEMONSTRATION_SECONDES);
+		}
+		return Duration.ofSeconds(DELAI_GRACE_PAR_DEFAUT_SECONDES);
 	}
 
 	/**
