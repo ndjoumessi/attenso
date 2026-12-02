@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { invitationEnAttente } from '../../../front/src/accueil/comptes.js';
+import {
+  dernierGerantActif, invitationEnAttente,
+} from '../../../front/src/accueil/comptes.js';
 
 const RACINE = resolve(import.meta.dirname, '../../..');
 const lire = (chemin) => readFileSync(resolve(RACINE, chemin), 'utf8');
@@ -261,5 +263,111 @@ describe("un courriel qui ne part pas est dit au gérant", () => {
     assert.match(corps, /if \(!children\) return null;/,
       "l'avis vide rend un cadre : il flotterait sous le formulaire en "
       + 'permanence');
+  });
+});
+
+const SERVICE_EQUIPE = 'src/main/java/ai/attenso/equipe/ServiceEquipe.java';
+
+/**
+ * TROUVÉ EN REGARDANT LA PRODUCTION, pas le code. La clinique de démonstration
+ * n'a qu'un compte — `accueil@attenso.fr`, gérant — et l'écran lui proposait
+ * « Désactiver » et « Passer accueil ». Les deux rendent `409`, vérifié le
+ * 2026-12-02 en les appelant : sur cette clinique-là, 100 % des gestes offerts
+ * sur la ligne étaient morts, et rien ne le disait avant le clic.
+ *
+ * <p>Même motif que les flèches de la file, tranché deux PR plus tôt : une
+ * commande morte et muette est pire qu'une erreur, parce qu'on ne sait pas si
+ * l'application est cassée ou si le geste n'avait pas de sens.
+ */
+describe('les gestes qui ne peuvent pas aboutir sur le dernier gérant', () => {
+  const membre = (id, role = 'GERANT', actif = true) => ({ id, role, actif });
+
+  /**
+   * La règle est une fonction, donc elle se TESTE — on l'appelle au lieu de
+   * constater une façon de l'écrire. Les six cas, dont les trois qui ont
+   * failli être faux : un gérant désactivé à côté ne compte pas, un accueil à
+   * côté ne compte pas, et la ligne d'un accueil n'est jamais concernée.
+   */
+  for (const [nom, equipe, vise, attendu] of [
+    ['le seul gérant actif', [membre('a')], 'a', true],
+    ['deux gérants actifs', [membre('a'), membre('b')], 'a', false],
+    ['le seul gérant ENCORE actif', [membre('a'), membre('b', 'GERANT', false)],
+      'a', true],
+    ["un accueil à côté ne tient pas la gérance",
+      [membre('a'), membre('b', 'ACCUEIL')], 'a', true],
+    ["la ligne d'un accueil", [membre('a'), membre('b', 'ACCUEIL')], 'b', false],
+    ['un gérant déjà désactivé', [membre('a', 'GERANT', false), membre('b')],
+      'a', false],
+  ]) {
+    it(`${nom} → ${attendu}`, () => {
+      assert.equal(
+        dernierGerantActif(equipe.find((m) => m.id === vise), equipe), attendu);
+    });
+  }
+
+  /**
+   * Et les deux boutons l'écoutent. Fenêtre bornée sur le nom accessible de
+   * CHAQUE bouton, parce que le fichier porte maintenant trois boutons de
+   * ligne : constater que `disabled` existe quelque part ne prouverait pas
+   * qu'il garde celui-ci.
+   */
+  for (const [quoi, ancre] of [
+    ['la désactivation', "? 'Désactiver' : 'Réactiver'"],
+    ['le changement de rôle', 'aria-label={`Passer ${membre.email}'],
+  ]) {
+    it(`${quoi} est éteinte, pas muette`, () => {
+      const source = rendu(lire(EXPLOITATION));
+      const site = source.indexOf(ancre);
+      assert.notEqual(site, -1, `le bouton de ${quoi} a changé de forme`);
+      const autour = source.slice(Math.max(0, site - 260), site + 260);
+      assert.match(autour, /disabled=\{derniereGerance\}/,
+        `${quoi} reste offerte sur le dernier gérant actif, où elle ne peut `
+        + "que rendre 409 : un geste mort et muet est pire qu'une erreur");
+      assert.match(autour, /title=\{derniereGerance/,
+        `${quoi} s'éteint sans dire pourquoi`);
+    });
+  }
+
+  /**
+   * Un bouton désactivé sort de l'ordre de tabulation et n'annonce jamais son
+   * infobulle : sur une clinique à un seul compte, les deux gestes de la ligne
+   * sont éteints, et sans phrase visible la ligne n'offrirait rien et
+   * n'expliquerait rien.
+   */
+  it('écrit la raison sur la ligne, en clair', () => {
+    const source = rendu(lire(EXPLOITATION));
+    const site = source.indexOf('Seul gérant actif');
+    assert.notEqual(site, -1, "la raison n'est écrite nulle part");
+    assert.ok(source.slice(Math.max(0, site - 200), site)
+      .includes('derniereGerance &&'),
+      'la raison est écrite sans condition : elle s\'afficherait sur des '
+      + 'lignes dont les boutons marchent très bien');
+  });
+
+  /**
+   * <strong>La garde qui empêche la divergence.</strong> L'écran éteint un
+   * geste que le SERVEUR refuse ; si le serveur se détend, l'écran éteindrait
+   * un bouton devenu légitime — un défaut qu'aucune garde du front ne verrait,
+   * puisque le front continuerait de faire exactement ce qu'on lui demande.
+   *
+   * <p>Les deux règles sont jumelles par construction : côté serveur,
+   * {@code changerActif} et {@code changerRole} appellent la même
+   * {@code resteSansGerant} ; côté écran, un seul prédicat éteint les deux
+   * boutons.
+   */
+  it('le serveur garde toujours les deux chemins, avec la même règle', () => {
+    const java = lire(SERVICE_EQUIPE).replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+    for (const methode of ['changerRole', 'changerActif']) {
+      const debut = java.indexOf(`public void ${methode}(`);
+      assert.notEqual(debut, -1, `${methode} a changé de signature`);
+      const corps = java.slice(debut, java.indexOf('\n\t}', debut));
+      assert.match(corps, /resteSansGerant\(/,
+        `${methode} ne garde plus la dernière gérance : l'écran éteint `
+        + 'pourtant son bouton, et éteindrait un geste redevenu possible');
+      assert.match(corps, /throw new DerniereGerance\(\)/,
+        `${methode} ne refuse plus : l'écran ne doit pas rester le seul `
+        + 'rempart, un appel direct à l\'API le contournerait');
+    }
   });
 });
