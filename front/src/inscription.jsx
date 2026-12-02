@@ -3,7 +3,7 @@ import { Retour } from './composants/chrome.jsx';
 import { appel } from '../../src/main/resources/static/app/attenso.js';
 import { euros } from '../../src/main/resources/static/app/formats.js';
 import {
-  ANNEAU, PRESSE,
+  AIDE, ANNEAU, CHAMP, ChampMotDePasse, ETIQUETTE, PRESSE,
 } from './composants/formulaire.jsx';
 import { Adresse } from './composants/adresse.jsx';
 import { avecMetier, vitrineDuMetier } from './composants/lexique.js';
@@ -44,10 +44,15 @@ function metierDeLaVitrine() {
   return new URLSearchParams(location.search).get('metier');
 }
 
-const champ = 'mt-2 w-full rounded-[var(--rayon)] border border-bordure-controle '
-  + `bg-surface px-4 py-3 cible ${ANNEAU}`;
-const etiquette = 'block font-semibold';
-const aide = 'mt-2 text-sm leading-relaxed text-sur-fond-doux';
+// Les trois primitives viennent de `formulaire.jsx`, et non plus de copies
+// locales. `etiquette` et `aide` en étaient des jumelles exactes ; `champ`, lui,
+// avait DIVERGÉ : il lui manquait la transition, le renfort de bordure au survol
+// et le passage à l'accent au focus. Les champs de l'inscription — la toute
+// première page qu'un client remplit — étaient donc les seuls du produit à ne
+// rien répondre quand on les survole ou qu'on les active.
+const champ = CHAMP;
+const etiquette = ETIQUETTE;
+const aide = AIDE;
 
 // La copie locale d'`Adresse` — un simple `<code>` — a été retirée le
 // 2026-11-26. Ces trois adresses sont celles que la clinique doit EMPORTER, et
@@ -227,9 +232,10 @@ export function Inscription() {
 
         <div>
           <label className={etiquette} htmlFor="mdp">Mot de passe</label>
-          <input id="mdp" name="motDePasse" type="password" required minLength={12}
-                 maxLength={200} autoComplete="new-password"
-                 aria-describedby="aide-mdp" className={champ} />
+          <ChampMotDePasse id="mdp" name="motDePasse" required minLength={12}
+                           nomAccessible="le mot de passe"
+                           maxLength={200} autoComplete="new-password"
+                           aria-describedby="aide-mdp" />
           <p id="aide-mdp" className={aide}>
             12 caractères au minimum. C'est le seul identifiant de votre
             établissement : notez-le dans votre gestionnaire de mots de passe.

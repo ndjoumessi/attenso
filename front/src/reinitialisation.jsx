@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Retour } from './composants/chrome.jsx';
 import { appel } from '../../src/main/resources/static/app/attenso.js';
 import {
-  AIDE, ANNEAU, CHAMP, ETIQUETTE, Erreur, Info, Principal, attenue,
+  AIDE, ANNEAU, ChampMotDePasse, ETIQUETTE, Erreur, Info, Principal, attenue,
 } from './composants/formulaire.jsx';
 
 const PERIME = "Ce lien n'est plus valable. Les liens expirent au bout d'une "
@@ -75,8 +75,9 @@ export function Reinitialisation() {
       <form onSubmit={soumettre} className="mt-8 space-y-6">
         <div>
           <label className={ETIQUETTE} htmlFor="mdp">Nouveau mot de passe</label>
-          <input id="mdp" name="motDePasse" type="password" required minLength={12}
-                 maxLength={200} autoComplete="new-password" className={CHAMP} />
+          <ChampMotDePasse id="mdp" name="motDePasse" required minLength={12}
+                           nomAccessible="le nouveau mot de passe"
+                           maxLength={200} autoComplete="new-password" />
           <p className={AIDE}>
             12 caractères au minimum. C'est le seul identifiant de votre
             établissement&nbsp;: notez-le dans votre gestionnaire de mots de passe.

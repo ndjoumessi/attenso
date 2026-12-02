@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { sessionExpiree } from '../accueil/refus.js';
 // Les primitives de formulaire, partagées par les écrans qui en portent un.
 // Elles existent parce que les mêmes classes revenaient à l'identique sur
@@ -105,6 +106,85 @@ export const EVITEMENT = 'sr-only focus:not-sr-only focus:absolute focus:z-30 '
 export const SECONDAIRE = `cible rounded-[var(--rayon)] border `
   + `border-bordure-controle bg-surface px-4 font-semibold `
   + `hover:bg-surface-douce disabled:opacity-50 ${PRESSE} ${ANNEAU}`;
+
+/**
+ * L'œil, dessiné ici et non pris dans `lucide-react`.
+ *
+ * <p>Ce n'est pas une préférence : `frontiere.test.js` tient une liste blanche
+ * de DEUX paquets pour les pages clients — `react` et `react-dom` — et son
+ * commentaire dit que l'élargir est une décision, pas un effet de bord. Or ce
+ * champ sert désormais l'inscription et la réinitialisation : importer une
+ * bibliothèque d'icônes ici l'enverrait sur la première page qu'un prospect
+ * charge. Mesuré : la garde a rougi dès le premier essai avec `lucide-react`.
+ *
+ * <p>La géométrie suit celle du reste du produit — `viewBox` de 24, trait de 2,
+ * bouts arrondis, `currentColor` — pour que l'œil ne jure pas à côté des icônes
+ * du tableau, qui viennent elles de `lucide-react`.
+ *
+ * <p>Barré d'un trait plutôt que redessiné en œil fermé : le trait se lit à 20 px
+ * sur une tablette tenue de biais, une paupière non.
+ */
+function Oeil({ barre }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {barre && <path d="M4 20 20 4" />}
+    </svg>
+  );
+}
+
+/**
+ * Un champ de mot de passe, et l'œil qui le dévoile.
+ *
+ * <p><strong>Pourquoi il existe.</strong> Le geste était écrit sur l'écran de
+ * connexion, et là seulement. Les QUATRE autres champs de mot de passe du
+ * produit n'avaient rien : l'inscription, la réinitialisation, et les deux de
+ * « Mon mot de passe ». Or ce sont eux qui en ont le plus besoin — on y tape un
+ * mot de passe NEUF de douze caractères minimum, sans le voir, et une faute de
+ * frappe ne se découvre qu'au refus. À l'inscription, elle se découvre à la
+ * première connexion, c'est-à-dire trop tard.
+ *
+ * <p><strong>`nomAccessible` n'a pas de valeur par défaut, et c'est voulu.</strong>
+ * « Mon mot de passe » porte DEUX de ces champs. Un libellé commun y rendrait
+ * deux boutons rigoureusement indiscernables dans l'arbre d'accessibilité,
+ * exactement le défaut que `nom-accessible.test.js` garde ailleurs. Obliger
+ * l'appelant à nommer son champ empêche la collision d'être écrite.
+ *
+ * <p>Le nom est un FRAGMENT, là où `adresse.jsx` reçoit un nom complet : le
+ * verbe change avec l'état, pas le champ désigné. Un nom qui bascule plutôt
+ * qu'un `aria-pressed` à nom constant — les deux sont recevables, celui-ci est
+ * le mieux rendu par les lecteurs d'écran, et c'est celui que la connexion
+ * portait déjà.
+ *
+ * <p>`top-2 bottom-0` plutôt que `inset-y-0` : {@link CHAMP} porte `mt-2`,
+ * donc la boîte du champ commence 8 px plus bas que l'enveloppe. Avec
+ * `inset-y-0` le bouton déborde vers le haut, sur l'étiquette.
+ *
+ * <p>`pr-14` réserve 56 px à droite : le bouton en fait 52 (deux fois `px-4`
+ * plus une icône de 20). Sans lui, les derniers caractères passent SOUS l'œil.
+ *
+ * @param nomAccessible le champ, tel qu'il complète « Afficher … » : « le mot
+ *        de passe actuel ». Il entre dans le nom accessible du bouton, jamais
+ *        à l'écran.
+ */
+export function ChampMotDePasse({ nomAccessible, id, ...reste }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <input {...reste} id={id} type={visible ? 'text' : 'password'}
+             className={`${CHAMP} pr-14`} />
+      <button type="button" aria-controls={id}
+              onClick={() => setVisible((montre) => !montre)}
+              aria-label={`${visible ? 'Masquer' : 'Afficher'} ${nomAccessible}`}
+              className={`absolute bottom-0 right-0 top-2 flex items-center
+                          px-4 text-sur-fond-doux ${PRESSE} ${ANNEAU}`}>
+        <Oeil barre={visible} />
+      </button>
+    </div>
+  );
+}
 
 /**
  * `aria-busy` est posé ICI et non chez l'appelant : ce bouton est désactivé

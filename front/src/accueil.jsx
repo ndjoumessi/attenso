@@ -11,7 +11,8 @@ import {
 import { aujourdhui, jourLong } from '../../src/main/resources/static/app/formats.js';
 import { SidebarInset, SidebarProvider } from '@/ui/sidebar';
 import {
-  AIDE, ANNEAU, CHAMP, ETIQUETTE, EVITEMENT, Erreur, Info, PRESSE, Principal, attenue,
+  AIDE, ANNEAU, ChampMotDePasse, ETIQUETTE, EVITEMENT, Erreur, Info, PRESSE,
+  Principal, attenue,
 } from './composants/formulaire.jsx';
 import { Connexion } from './accueil/Connexion.jsx';
 import { File } from './accueil/File.jsx';
@@ -464,14 +465,16 @@ function MotDePasse({ jeton, courriel = '', echecCompte = false, titre = true })
                className="sr-only" />
         <div>
           <label className={ETIQUETTE} htmlFor="mdp-actuel">Mot de passe actuel</label>
-          <input id="mdp-actuel" name="actuel" type="password" required
-                 maxLength={200} autoComplete="current-password" className={CHAMP} />
+          <ChampMotDePasse id="mdp-actuel" name="actuel" required
+                           nomAccessible="le mot de passe actuel"
+                           maxLength={200} autoComplete="current-password" />
         </div>
         <div>
           <label className={ETIQUETTE} htmlFor="mdp-nouveau">Nouveau mot de passe</label>
-          <input id="mdp-nouveau" name="nouveau" type="password" required
-                 minLength={12} maxLength={200} autoComplete="new-password"
-                 aria-describedby="aide-mdp" className={CHAMP} />
+          <ChampMotDePasse id="mdp-nouveau" name="nouveau" required
+                           nomAccessible="le nouveau mot de passe"
+                           minLength={12} maxLength={200} autoComplete="new-password"
+                           aria-describedby="aide-mdp" />
           <p id="aide-mdp" className={AIDE}>
             Douze caractères au minimum. Changer votre mot de passe ferme vos
             autres sessions — les autres tablettes devront se reconnecter.

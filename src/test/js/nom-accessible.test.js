@@ -128,6 +128,28 @@ function importsDe(chemin, source) {
 }
 
 /**
+ * Les expressions `aria-label={…}` d'un source, accolades APPARIÉES.
+ *
+ * <p>Un gabarit porte ses propres `}` — `${visible ? 'a' : 'b'}` — donc une
+ * borne à `[^}]*` coupe l'expression en deux et manque ce qui suit.
+ */
+function expressionsAriaLabel(source) {
+  const out = [];
+  for (const m of source.matchAll(/aria-label=\{/g)) {
+    let i = m.index + m[0].length;
+    const debut = i;
+    let profondeur = 1;
+    for (; i < source.length && profondeur > 0; i += 1) {
+      if (source[i] === '{') profondeur += 1;
+      else if (source[i] === '}') profondeur -= 1;
+    }
+    out.push(source.slice(debut, i - 1));
+  }
+  return out;
+}
+
+
+/**
  * Dans une liste, deux boutons ne portent pas le même nom.
  *
  * <p>Mesuré le 2026-11-26. La liste de l'équipe rendait autant de boutons
@@ -249,6 +271,15 @@ describe('deux boutons d\'une même liste ne portent pas le même nom', () => {
    * un nom ; celle-ci, que le composant en FAIT un nom accessible. Sans elle,
    * retirer l'attribut dans `adresse.jsx` laissait tout vert — mutation
    * essayée, restée verte avant d'écrire ceci.
+   *
+   * <p><strong>Élargie le 2026-12-02, et pourquoi ce n'est pas un
+   * affaiblissement.</strong> Elle exigeait `aria-label={nomAccessible}` NU.
+   * `ChampMotDePasse` compose le sien, parce que son verbe change avec
+   * l'état : `` `${visible ? 'Masquer' : 'Afficher'} ${nomAccessible}` ``. La
+   * propriété gardée n'a jamais été la FORME de l'attribut, c'est que le nom
+   * reçu ATTEIGNE le nom accessible — et une interpolation l'atteint. La
+   * mutation d'origine, l'attribut retiré d'`adresse.jsx`, rougit toujours :
+   * vérifiée, pas supposée.
    */
   it('un composant qui reçoit nomAccessible le pose en aria-label', () => {
     const sansAttribut = [];
@@ -256,7 +287,9 @@ describe('deux boutons d\'une même liste ne portent pas le même nom', () => {
       if (!/\bnomAccessible\b/.test(source)) continue;
       // Le fichier qui le reçOIT en paramètre, pas celui qui le passe.
       if (!/function [A-Z][\w$]*\(\{[\s\S]*?\bnomAccessible\b[\s\S]*?\}\)/.test(source)) continue;
-      if (!/aria-label=\{\s*nomAccessible\b/.test(source)) sansAttribut.push(nom);
+      if (!expressionsAriaLabel(source).some((e) => /\bnomAccessible\b/.test(e))) {
+        sansAttribut.push(nom);
+      }
     }
     assert.deepEqual(sansAttribut, [],
       'un composant reçoit nomAccessible sans jamais le poser en aria-label');
