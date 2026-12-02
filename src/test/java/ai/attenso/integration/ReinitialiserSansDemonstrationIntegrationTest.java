@@ -47,7 +47,7 @@ class ReinitialiserSansDemonstrationIntegrationTest extends ReinitialisationBase
 		try {
 			reinitialisation.run(new DefaultApplicationArguments(new String[0]));
 			assertThat(messages(collecteur)).anyMatch(
-					m -> m.contains("REFUSÉE") && m.contains("demonstration"));
+					m -> m.contains("REFUSÉ") && m.contains("demonstration"));
 		}
 		finally {
 			cesserDEcouter(collecteur);

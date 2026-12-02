@@ -2,18 +2,15 @@ package ai.attenso.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ai.attenso.amorce.AmorceClinique;
 import ai.attenso.amorce.ProprietesAmorce;
+import ai.attenso.amorce.RejeuDemonstration;
 import ai.attenso.amorce.ReinitialisationDemonstration;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * La grâce configurée est posée sur la clinique AVANT le semis, pour que le
@@ -43,19 +40,21 @@ class ReinitialiserGraceIntegrationTest extends ReinitialisationBase {
 	ReinitialisationDemonstration reinitialisation;
 
 	@Autowired
-	ObjectProvider<AmorceClinique> amorce;
+	RejeuDemonstration rejeu;
 
-	@Autowired
-	TransactionTemplate transaction;
-
-	@Autowired
-	JdbcTemplate jdbc;
-
+	/**
+	 * La commande, avec une autre grâce configurée.
+	 *
+	 * <p>Depuis que la mécanique vit dans {@link RejeuDemonstration}, la commande
+	 * n'a plus que deux dépendances : ses propriétés et le service. C'est ce
+	 * dernier qu'on réutilise tel quel — le rejeu est le même, c'est la
+	 * configuration qu'on fait varier.
+	 */
 	private ReinitialisationDemonstration avecLaGrace(Integer secondes) {
 		ProprietesAmorce p = new ProprietesAmorce(true, true, "demo", "Clinique de démonstration",
 				"accueil@demo.attenso.test", "mdp-de-demonstration-de-test", null, secondes, null,
 				false, null);
-		return new ReinitialisationDemonstration(p, jdbc, amorce, transaction);
+		return new ReinitialisationDemonstration(p, rejeu);
 	}
 
 	@Test

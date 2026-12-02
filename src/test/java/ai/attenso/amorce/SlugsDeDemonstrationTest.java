@@ -23,25 +23,25 @@ class SlugsDeDemonstrationTest {
 	@Test
 	@DisplayName("les démonstrations installées sont acceptées")
 	void lesDemonstrationsInstalleesSontAcceptees() {
-		assertThat(ReinitialisationDemonstration.estUneDemonstration("demo")).isTrue();
-		assertThat(ReinitialisationDemonstration.estUneDemonstration("demo-garage")).isTrue();
-		assertThat(ReinitialisationDemonstration.estUneDemonstration("demo-atelier")).isTrue();
+		assertThat(RejeuDemonstration.estUneDemonstration("demo")).isTrue();
+		assertThat(RejeuDemonstration.estUneDemonstration("demo-garage")).isTrue();
+		assertThat(RejeuDemonstration.estUneDemonstration("demo-atelier")).isTrue();
 	}
 
 	@Test
 	@DisplayName("un vrai locataire dont le slug commence par « demo » est refusé")
 	void unVraiLocataireQuiCommenceParDemoEstRefuse() {
-		assertThat(ReinitialisationDemonstration.estUneDemonstration("demo-dupont"))
+		assertThat(RejeuDemonstration.estUneDemonstration("demo-dupont"))
 				.as("un préfixe n'est pas une appartenance")
 				.isFalse();
-		assertThat(ReinitialisationDemonstration.estUneDemonstration("demonstration")).isFalse();
-		assertThat(ReinitialisationDemonstration.estUneDemonstration("demo2")).isFalse();
+		assertThat(RejeuDemonstration.estUneDemonstration("demonstration")).isFalse();
+		assertThat(RejeuDemonstration.estUneDemonstration("demo2")).isFalse();
 	}
 
 	@Test
 	@DisplayName("l'absence de slug est refusée")
 	void labsenceDeSlugEstRefusee() {
-		assertThat(ReinitialisationDemonstration.estUneDemonstration(null)).isFalse();
-		assertThat(ReinitialisationDemonstration.estUneDemonstration("")).isFalse();
+		assertThat(RejeuDemonstration.estUneDemonstration(null)).isFalse();
+		assertThat(RejeuDemonstration.estUneDemonstration("")).isFalse();
 	}
 }
