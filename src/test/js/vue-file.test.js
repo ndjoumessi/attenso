@@ -4,7 +4,8 @@ import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { ACTIONS, CIBLES, CLASSES, DEPLACEMENTS, OUVERTS, actionsPour, libelles,
-  avecEnAttente, deplacementsPour, doitOublierLeJournal, signature }
+  avecEnAttente, deplacementImpossible, deplacementsPour, doitOublierLeJournal,
+  signature }
   from '../../main/resources/static/app/vue-file.js';
 import { GESTES, VUES } from '../../../front/src/accueil/navigation.js';
 
@@ -441,5 +442,48 @@ describe('les gestes de la file', () => {
       assert.match(attributsAvantLesClasses('front/src/accueil/Gestes.jsx', ancre),
         /disabled=\{[^}]*horsReseau/, `${quoi} reste cliquable hors réseau`);
     }
+  });
+});
+
+/**
+ * Une flèche qui ne mènerait nulle part est DÉSACTIVÉE, pas silencieuse.
+ *
+ * <p><strong>Ce qui a été mesuré.</strong> Les deux flèches n'étaient
+ * désactivées que hors réseau. « Monter » restait donc active sur le ticket de
+ * rang 1 : pressée, elle ne faisait RIEN — pas de réordonnancement, pas de
+ * message, pas d'erreur. Vérifié en la pressant sur une instance locale. Une
+ * commande morte et muette est pire qu'une erreur : l'ASV ne peut pas savoir
+ * si l'application est cassée ou si son geste n'avait pas de sens.
+ *
+ * <p>Désactivée et non RETIRÉE : retirer une flèche ferait une ligne à un
+ * bouton et une autre à deux, et la colonne sauterait d'une ligne à l'autre
+ * sous le doigt. `disabled:opacity-50` est déjà au bouton.
+ */
+describe('un déplacement qui ne mène nulle part', () => {
+  it('interdit de monter le premier', () => {
+    assert.equal(deplacementImpossible('monter', 1, 4), true);
+    assert.equal(deplacementImpossible('descendre', 1, 4), false);
+  });
+
+  it('interdit de descendre le dernier', () => {
+    assert.equal(deplacementImpossible('descendre', 4, 4), true);
+    assert.equal(deplacementImpossible('monter', 4, 4), false);
+  });
+
+  it('laisse les deux au milieu', () => {
+    assert.equal(deplacementImpossible('monter', 2, 4), false);
+    assert.equal(deplacementImpossible('descendre', 2, 4), false);
+  });
+
+  /** Seul ticket ouvert : il est à la fois premier et dernier. */
+  it('interdit les deux quand il est seul', () => {
+    assert.equal(deplacementImpossible('monter', 1, 1), true);
+    assert.equal(deplacementImpossible('descendre', 1, 1), true);
+  });
+
+  /** Un clos n'a pas de rang : `deplacementsPour` ne lui rend déjà rien. */
+  it('interdit tout à un ticket clos', () => {
+    assert.equal(deplacementImpossible('monter', 0, 4), true);
+    assert.equal(deplacementImpossible('descendre', 0, 4), true);
   });
 });

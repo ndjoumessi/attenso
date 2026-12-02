@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  CLASSES, actionsPour, deplacementsPour, libelles,
+  CLASSES, actionsPour, deplacementImpossible, deplacementsPour, libelles,
 } from '../../../src/main/resources/static/app/vue-file.js';
 import { duree, minutes } from '../../../src/main/resources/static/app/formats.js';
 import { lexique } from '../composants/lexique.js';
@@ -57,7 +57,8 @@ function Action({ forme, onClick, disabled, children }) {
   );
 }
 
-function Ligne({ donnees, maintenant, horsReseau, surAction, surDeplacement }) {
+function Ligne({ donnees, maintenant, horsReseau, surAction, surDeplacement,
+    positionMax }) {
   const urgence = donnees.priorite >= 10;
   // Le tableau n'est pas pré-rendu : le métier est lisible au premier rendu.
   const etats = libelles(lexique(metierCourant()).phrases);
@@ -120,8 +121,17 @@ function Ligne({ donnees, maintenant, horsReseau, surAction, surDeplacement }) {
             cibles voisines. Les deux flèches font l'inverse l'une de l'autre :
             trop près, on monte un ticket qu'on voulait descendre. */}
         <div className="flex shrink-0 flex-col gap-2">
-          {deplacementsPour(donnees.statut).map(([route, titre, fleche]) => (
-            <button key={route} type="button" title={titre} disabled={horsReseau}
+        {deplacementsPour(donnees.statut).map(([route, titre, fleche]) => {
+          // Désactivée AUX EXTRÉMITÉS, et pas seulement hors réseau :
+          // « Monter » sur le rang 1 ne faisait rien — pas de réordonnancement,
+          // pas de message, pas d'erreur. Une commande morte et muette est pire
+          // qu'une erreur : on ne sait pas si l'application est cassée ou si le
+          // geste n'avait pas de sens. L'infobulle dit lequel des deux.
+          const impossible =
+            deplacementImpossible(route, donnees.position, positionMax);
+          return (
+            <button key={route} type="button" disabled={horsReseau || impossible}
+                    title={impossible ? `${titre} : déjà en bout de file` : titre}
                     aria-label={`${titre} le ticket ${donnees.numeroJour}`}
                     onClick={() => surDeplacement(donnees.id, route)}
                     className={`cible-min w-11 rounded-[var(--rayon)] border
@@ -129,7 +139,8 @@ function Ligne({ donnees, maintenant, horsReseau, surAction, surDeplacement }) {
                                disabled:opacity-50 hover:bg-surface-douce ${PRESSE} ${ANNEAU}`}>
               {fleche}
             </button>
-          ))}
+          );
+        })}
         </div>
       </div>
 
@@ -167,6 +178,11 @@ export function File({ vue, horsReseau, surAction, surDeplacement }) {
       </p>
     );
   }
+  // Le rang le plus haut parmi les tickets OUVERTS : eux seuls consomment un
+  // rang, c'est la règle du serveur. Calculé UNE fois pour la liste, et non par
+  // ligne — chaque ligne a besoin de savoir si elle est en bout de file.
+  const positionMax = Math.max(0, ...vue.lignes.map((ligne) => ligne.position));
+
   return (
     // React redessine par différence : le garde de signature qui existait
     // dans la version écrite à la main — et qui évitait de reconstruire la
@@ -176,7 +192,7 @@ export function File({ vue, horsReseau, surAction, surDeplacement }) {
       {vue.lignes.map((donnees) => (
         <Ligne key={donnees.id} donnees={donnees} maintenant={maintenant}
                horsReseau={horsReseau} surAction={surAction}
-               surDeplacement={surDeplacement} />
+               surDeplacement={surDeplacement} positionMax={positionMax} />
       ))}
     </ul>
   );
