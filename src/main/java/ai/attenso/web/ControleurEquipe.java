@@ -66,6 +66,13 @@ public class ControleurEquipe {
 		equipe.changerRole(principal.tenantId(), id, demande.role());
 	}
 
+	@PostMapping("/{id}/renvoyer")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void renvoyer(@AuthenticationPrincipal PrincipalPersonnel principal,
+			@PathVariable UUID id) {
+		equipe.renvoyerInvitation(cliniques.parId(principal.tenantId()), id);
+	}
+
 	@PostMapping("/{id}/desactiver")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void desactiver(@AuthenticationPrincipal PrincipalPersonnel principal,

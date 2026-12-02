@@ -158,6 +158,62 @@ class EquipeIntegrationTest extends SocleIntegration {
 						""".formatted(email, role)));
 	}
 
+	// --- Renvoyer l'invitation -------------------------------------------
+
+	/**
+	 * Une invitation perdue doit pouvoir repartir.
+	 *
+	 * <p><strong>Ce qui manquait, et pourquoi c'était sans issue.</strong> La
+	 * page des comptes AFFICHE « invitation en attente » — le drapeau existe et
+	 * le gérant le voit — mais n'offrait aucun geste. Réinviter la même adresse
+	 * rend {@code 409} avec le conseil « réactivez son compte », qui ne
+	 * s'applique PAS ici : le compte est déjà actif, il n'a simplement jamais
+	 * reçu ou jamais ouvert son lien. Le gérant était donc coincé : un constat
+	 * sans remède.
+	 *
+	 * <p>Le lien d'invitation EST un lien de réinitialisation — {@code inviter}
+	 * passe par {@code ServiceReinitialisation}. Renvoyer, c'est le redemander.
+	 */
+	@Test
+	@DisplayName("le gérant peut renvoyer une invitation restée en attente")
+	void leGerantPeutRenvoyerUneInvitationEnAttente() throws Exception {
+		String jeton = connecter("gerant@equipe.fr", MDP);
+		MembreEquipe invite = ContexteTenant.avec(tenantId,
+				() -> equipe.inviter(cliniques.parId(tenantId), "asv@equipe.fr",
+						Role.ACCUEIL));
+		boite.destinataires.clear();
+
+		http.perform(post("/api/equipe/" + invite.id() + "/renvoyer")
+						.header("Authorization", "Bearer " + jeton))
+				.andExpect(status().isNoContent());
+
+		assertThat(boite.destinataires)
+				.as("le lien doit repartir à la même adresse")
+				.containsExactly("asv@equipe.fr");
+	}
+
+	/**
+	 * Et pas sur un compte qui a déjà son mot de passe.
+	 *
+	 * <p>Ce serait une réinitialisation déclenchée par un tiers : le gérant
+	 * couperait l'accès d'une collègue sans qu'elle l'ait demandé. Le geste
+	 * n'existe que pour « l'invitation n'est jamais arrivée ».
+	 */
+	@Test
+	@DisplayName("renvoyer est refusé sur un compte déjà ouvert")
+	void renvoyerEstRefuseSurUnCompteDejaOuvert() throws Exception {
+		String jeton = connecter("gerant@equipe.fr", MDP);
+		boite.destinataires.clear();
+
+		http.perform(post("/api/equipe/" + gerantId + "/renvoyer")
+						.header("Authorization", "Bearer " + jeton))
+				.andExpect(status().isConflict());
+
+		assertThat(boite.destinataires)
+				.as("aucun lien ne doit partir")
+				.isEmpty();
+	}
+
 	// --- Droits ---------------------------------------------------------
 
 	@Test

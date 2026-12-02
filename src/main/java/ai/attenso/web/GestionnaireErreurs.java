@@ -76,8 +76,19 @@ public class GestionnaireErreurs {
 	ProblemDetail adresseDejaPrise(ai.attenso.equipe.AdresseDejaPrise erreur) {
 		return probleme(HttpStatus.CONFLICT, "Adresse déjà utilisée",
 				"Cette adresse a déjà un accès dans votre établissement. Si la "
-						+ "personne ne peut plus se connecter, réactivez son "
-						+ "compte plutôt que d'en créer un second.");
+						+ "personne n'a jamais reçu son invitation, renvoyez-la "
+						+ "depuis sa ligne ; si son compte est désactivé, "
+						+ "réactivez-le. Dans les deux cas, n'en créez pas un "
+						+ "second.");
+	}
+
+	@ExceptionHandler(ai.attenso.equipe.InvitationDejaSuivie.class)
+	ProblemDetail invitationDejaSuivie(ai.attenso.equipe.InvitationDejaSuivie erreur) {
+		return probleme(HttpStatus.CONFLICT, "Invitation déjà suivie",
+				"Ce compte a déjà choisi son mot de passe : il n'y a plus "
+						+ "d'invitation à renvoyer. Si la personne l'a oublié, "
+						+ "c'est à elle de le redemander depuis la page de "
+						+ "connexion.");
 	}
 
 	@ExceptionHandler(ai.attenso.equipe.MembreInconnu.class)
