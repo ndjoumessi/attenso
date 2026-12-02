@@ -56,15 +56,19 @@ public class ServiceEquipe {
 	 * maîtrise pas, et il resterait valable tant que personne n'y penserait.
 	 */
 	@Transactional
-	public MembreEquipe inviter(Tenant clinique, String email, Role role) {
+	public ResultatInvitation inviter(Tenant clinique, String email, Role role) {
 		String adresse = email.trim().toLowerCase(java.util.Locale.ROOT);
 		UUID id = UUID.randomUUID();
 		if (!dao.creer(id, clinique.id(), adresse, role, horloge.instant())) {
 			throw new AdresseDejaPrise();
 		}
-		invitations.inviter(clinique, id);
-		JOURNAL.info("accès {} ouvert pour la clinique {}", role, clinique.slug());
-		return dao.parId(clinique.id(), id).orElseThrow();
+		boolean parti = invitations.inviter(clinique, id);
+		// Le journal dit ce qui s'est VRAIMENT passé. « accès ouvert » seul,
+		// posé juste sous un « lien non envoyé », affirmait le contraire de la
+		// ligne du dessus.
+		JOURNAL.info("accès {} ouvert pour la clinique {}{}", role, clinique.slug(),
+				parti ? "" : " — COURRIEL NON PARTI");
+		return new ResultatInvitation(dao.parId(clinique.id(), id).orElseThrow(), parti);
 	}
 
 	/**
@@ -82,14 +86,19 @@ public class ServiceEquipe {
 	 * {@code ServiceReinitialisation}. Renvoyer, c'est le redemander.
 	 */
 	@Transactional
-	public void renvoyerInvitation(Tenant clinique, UUID membreId) {
+	public ResultatInvitation renvoyerInvitation(Tenant clinique, UUID membreId) {
 		MembreEquipe membre = dao.parId(clinique.id(), membreId)
 				.orElseThrow(MembreInconnu::new);
 		if (membre.aChoisiSonMotDePasse()) {
 			throw new InvitationDejaSuivie();
 		}
-		invitations.inviter(clinique, membreId);
-		JOURNAL.info("invitation renvoyée pour la clinique {}", clinique.slug());
+		boolean parti = invitations.inviter(clinique, membreId);
+		// Ma première version écrivait « invitation renvoyée » sans condition,
+		// une ligne APRÈS « lien non envoyé » : le journal se contredisait à une
+		// ligne d'intervalle, et c'est lui qui a révélé le défaut.
+		JOURNAL.info("invitation renvoyée pour la clinique {}{}", clinique.slug(),
+				parti ? "" : " — COURRIEL NON PARTI");
+		return new ResultatInvitation(membre, parti);
 	}
 
 	@Transactional

@@ -1,6 +1,7 @@
 package ai.attenso.web;
 
 import ai.attenso.equipe.MembreEquipe;
+import ai.attenso.equipe.ResultatInvitation;
 import ai.attenso.equipe.ServiceEquipe;
 import ai.attenso.securite.PrincipalPersonnel;
 import ai.attenso.tenant.ServiceTenant;
@@ -51,9 +52,14 @@ public class ControleurEquipe {
 		return equipe.lister(principal.tenantId());
 	}
 
+	/**
+	 * Rend {@link ResultatInvitation} et non le seul membre : le gérant doit
+	 * savoir si le courriel est parti. L'information existait déjà au fond du
+	 * service et n'allait nulle part.
+	 */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public MembreEquipe inviter(@AuthenticationPrincipal PrincipalPersonnel principal,
+	public ResultatInvitation inviter(@AuthenticationPrincipal PrincipalPersonnel principal,
 			@Valid @RequestBody DemandeInvitation demande) {
 		return equipe.inviter(cliniques.parId(principal.tenantId()), demande.email(),
 				demande.role());
@@ -66,11 +72,15 @@ public class ControleurEquipe {
 		equipe.changerRole(principal.tenantId(), id, demande.role());
 	}
 
+	/**
+	 * {@code 200} et non {@code 204} : il y a désormais quelque chose à dire.
+	 * Un corps vide forcerait le gérant à supposer que le courriel est parti,
+	 * sur le geste précis qu'on fait quand on en doute.
+	 */
 	@PostMapping("/{id}/renvoyer")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void renvoyer(@AuthenticationPrincipal PrincipalPersonnel principal,
+	public ResultatInvitation renvoyer(@AuthenticationPrincipal PrincipalPersonnel principal,
 			@PathVariable UUID id) {
-		equipe.renvoyerInvitation(cliniques.parId(principal.tenantId()), id);
+		return equipe.renvoyerInvitation(cliniques.parId(principal.tenantId()), id);
 	}
 
 	@PostMapping("/{id}/desactiver")

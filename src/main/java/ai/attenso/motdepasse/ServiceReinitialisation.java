@@ -180,6 +180,11 @@ public class ServiceReinitialisation {
 	public static final Duration VALIDITE_INVITATION = Duration.ofDays(7);
 
 	private void envoyer(Tenant clinique, UUID utilisateurId) {
+		// L'issue est IGNORÉE ICI, et c'est délibéré. La page « mot de passe
+		// oublié » répond la même chose dans tous les cas — sinon le formulaire
+		// devient un annuaire des cliniques clientes. Le demandeur n'est pas
+		// authentifié : lui dire « le courriel n'est pas parti » lui
+		// apprendrait que le compte existe.
 		ouvrirEtEnvoyer(clinique, utilisateurId, VALIDITE,
 				"Attenso — réinitialiser votre mot de passe", """
 						Bonjour,
@@ -205,9 +210,14 @@ public class ServiceReinitialisation {
 	 * provisoire transmis par le gérant — ferait circuler un secret par un
 	 * canal qu'on ne maîtrise pas, et il resterait valable tant que personne
 	 * n'y pense.
+	 *
+	 * @return vrai si le courriel est parti. L'appelant DOIT en faire quelque
+	 *         chose : le gérant agit sur sa propre clinique, sur une adresse
+	 *         qu'il vient de taper, et un succès sec le laisserait croire que
+	 *         la personne a reçu son lien.
 	 */
-	public void inviter(Tenant clinique, UUID utilisateurId) {
-		ouvrirEtEnvoyer(clinique, utilisateurId, VALIDITE_INVITATION,
+	public boolean inviter(Tenant clinique, UUID utilisateurId) {
+		return ouvrirEtEnvoyer(clinique, utilisateurId, VALIDITE_INVITATION,
 				// La première chose qu'un employé de garage reçoit du produit :
 				// c'est la chaîne visible du serveur qui compte le plus.
 				"Attenso — votre accès", """
@@ -224,7 +234,7 @@ public class ServiceReinitialisation {
 						""");
 	}
 
-	private void ouvrirEtEnvoyer(Tenant clinique, UUID utilisateurId, Duration validite,
+	private boolean ouvrirEtEnvoyer(Tenant clinique, UUID utilisateurId, Duration validite,
 			String sujet, String modele) {
 		String jeton = jetons.suivante() + jetons.suivante();
 		Instant maintenant = horloge.instant();
@@ -244,6 +254,13 @@ public class ServiceReinitialisation {
 			// et l'échec n'est pas la faute du client.
 			JOURNAL.error("lien non envoyé pour la clinique {}", clinique.slug());
 		}
+		// L'issue est RENDUE, et non plus seulement journalisée. Elle était
+		// connue ici depuis toujours et jetée sur place : les deux chemins
+		// d'invitation rendaient donc un succès au gérant alors que le courriel
+		// n'était pas parti. Mesuré le 2026-12-02 : « lien non envoyé » et
+		// « invitation renvoyée » dans le journal, 204 sur le fil, rien à
+		// l'écran. C'est l'appelant qui décide d'en parler ou de se taire.
+		return parti;
 	}
 
 	/**

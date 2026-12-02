@@ -3,10 +3,12 @@ package ai.attenso.integration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ai.attenso.courriel.ServiceCourriel;
 import ai.attenso.equipe.MembreEquipe;
+import ai.attenso.equipe.ResultatInvitation;
 import ai.attenso.equipe.ServiceEquipe;
 import ai.attenso.tenant.ContexteTenant;
 import ai.attenso.tenant.ServiceTenant;
@@ -42,10 +44,21 @@ class EquipeIntegrationTest extends SocleIntegration {
 
 		final List<String> destinataires = new ArrayList<>();
 
+		/**
+		 * Mise à faux pour jouer un transport qui refuse.
+		 *
+		 * <p>Sans ce levier, aucun test ne pouvait atteindre le chemin
+		 * « le courriel n'est pas parti » : la boîte factice disait toujours
+		 * oui, et le défaut — un succès sec rendu au gérant alors que le
+		 * journal portait « lien non envoyé » — n'était visible qu'en
+		 * production.
+		 */
+		boolean reussite = true;
+
 		@Override
 		public boolean envoyer(String destinataire, String sujet, String corps) {
 			destinataires.add(destinataire);
-			return true;
+			return reussite;
 		}
 
 		@Override
@@ -88,6 +101,7 @@ class EquipeIntegrationTest extends SocleIntegration {
 	@BeforeEach
 	void installer() {
 		boite.destinataires.clear();
+		boite.reussite = true;
 		tenantId = creerClinique("clinique-equipe", "Clinique de l'Équipe", 2, 180);
 		gerantId = creerUtilisateur(tenantId, "gerant@equipe.fr", MDP, Role.GERANT);
 	}
@@ -108,11 +122,15 @@ class EquipeIntegrationTest extends SocleIntegration {
 	@Test
 	@DisplayName("un compte invité reçoit un lien et ne peut pas encore se connecter")
 	void leCompteInviteAttendSonLien() {
-		MembreEquipe invite = ContexteTenant.avec(tenantId,
+		ResultatInvitation resultat = ContexteTenant.avec(tenantId,
 				() -> equipe.inviter(cliniques.parId(tenantId), "Asv@Equipe.FR",
 						Role.ACCUEIL));
+		MembreEquipe invite = resultat.membre();
 
 		assertThat(invite.email()).isEqualTo("asv@equipe.fr");
+		assertThat(resultat.courrielParti())
+				.as("la boîte factice accepte : l'issue rendue doit le dire")
+				.isTrue();
 		// Le gérant a besoin de voir CE drapeau : un compte créé mais jamais
 		// ouvert ressemble en tout point à un compte qui marche.
 		assertThat(invite.aChoisiSonMotDePasse()).isFalse();
@@ -180,16 +198,55 @@ class EquipeIntegrationTest extends SocleIntegration {
 		String jeton = connecter("gerant@equipe.fr", MDP);
 		MembreEquipe invite = ContexteTenant.avec(tenantId,
 				() -> equipe.inviter(cliniques.parId(tenantId), "asv@equipe.fr",
-						Role.ACCUEIL));
+						Role.ACCUEIL)).membre();
 		boite.destinataires.clear();
 
 		http.perform(post("/api/equipe/" + invite.id() + "/renvoyer")
 						.header("Authorization", "Bearer " + jeton))
-				.andExpect(status().isNoContent());
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.courrielParti").value(true));
 
 		assertThat(boite.destinataires)
 				.as("le lien doit repartir à la même adresse")
 				.containsExactly("asv@equipe.fr");
+	}
+
+	/**
+	 * Le chemin que personne ne regardait : le transport refuse.
+	 *
+	 * <p>Mesuré le 2026-12-02 sur l'environnement local, avant correctif :
+	 * {@code ERROR … lien non envoyé} au journal, {@code 204} sur le fil, rien
+	 * à l'écran. Le gérant cliquait « Renvoyer l'invitation » — c'est-à-dire le
+	 * geste qu'on fait précisément quand on soupçonne que le courriel n'est pas
+	 * arrivé — et recevait une deuxième réponse muette.
+	 *
+	 * <p>Le compte reste ouvert et le lien valable : ce n'est pas un échec du
+	 * geste, donc pas une erreur. C'est un succès qui PORTE la nuance.
+	 */
+	@Test
+	@DisplayName("un courriel qui ne part pas est dit au gérant, sur les deux chemins")
+	void unCourrielQuiNePartPasEstDitAuGerant() throws Exception {
+		String jeton = connecter("gerant@equipe.fr", MDP);
+		boite.reussite = false;
+
+		String corps = http.perform(post("/api/equipe")
+						.header("Authorization", "Bearer " + jeton)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"email":"asv@equipe.fr","role":"ACCUEIL"}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.courrielParti").value(false))
+				.andReturn().getResponse().getContentAsString();
+
+		// Le compte EXISTE : rendre une erreur aurait poussé le gérant à
+		// recommencer, pour s'entendre dire que l'adresse est déjà prise.
+		UUID invite = UUID.fromString(json.readTree(corps).get("membre").get("id")
+				.asText());
+		http.perform(post("/api/equipe/" + invite + "/renvoyer")
+						.header("Authorization", "Bearer " + jeton))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.courrielParti").value(false));
 	}
 
 	/**
