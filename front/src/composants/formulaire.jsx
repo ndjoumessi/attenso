@@ -257,6 +257,28 @@ export function EchecDeChargement({ statut, quoi }) {
   return <Erreur>{quoi} n'a pas pu être chargé. Réessayez dans un instant.</Erreur>;
 }
 
+/**
+ * Un geste a MARCHÉ à moitié : le dire, sans dire qu'il a échoué.
+ *
+ * <p>`Erreur` mentirait — le compte est créé, le lien est ouvert, et un rouge
+ * pousserait le gérant à recommencer, pour s'entendre répondre que l'adresse
+ * est déjà prise. `Info` mentirait dans l'autre sens : il y a un geste à faire.
+ *
+ * <p>`role="alert"` et non `status`, contrairement à {@link EchecRelecture} :
+ * une liste périmée se rattrape toute seule à la relecture suivante, un
+ * courriel qui n'est pas parti ne partira jamais si personne n'y revient. C'est
+ * le seul instant où la personne est encore devant l'écran du geste.
+ */
+export function Avertissement({ children }) {
+  if (!children) return null;
+  return (
+    <div role="alert"
+         className="rounded-[var(--rayon)] border border-attention
+                    bg-attention-voile px-4 py-3 leading-relaxed
+                    text-attention">{children}</div>
+  );
+}
+
 export function Erreur({ children }) {
   if (!children) return null;
   return (
