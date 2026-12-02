@@ -109,6 +109,13 @@ public class ConfigurationSecurite {
 						// ce sont des chiffres du jour, utiles à qui fait avancer la file.
 						.requestMatchers("/api/equipe/**", "/api/facturation/**",
 								"/api/export/**").hasRole("GERANT")
+						// Le rejeu de la démonstration DÉTRUIT la file avant de
+						// la ressemer. Le service refuse d'agir sur autre chose
+						// qu'une démonstration connue, lue en base, donc rien
+						// de réel n'est à portée — mais « le comptoir peut
+						// vider la clinique » reste le mauvais défaut à poser,
+						// et ce geste n'appartient qu'à qui montre le produit.
+						.requestMatchers("/api/demonstration/**").hasRole("GERANT")
 						// Tout le reste est le back-office de la clinique.
 						.anyRequest().hasAnyRole("ACCUEIL", "GERANT"))
 				// Sans point d'entrée déclaré, une requête sans jeton reçoit 403.

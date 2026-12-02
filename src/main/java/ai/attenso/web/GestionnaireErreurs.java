@@ -140,6 +140,18 @@ public class GestionnaireErreurs {
 		return detail;
 	}
 
+	@ExceptionHandler(RejeuRefuse.class)
+	ProblemDetail rejeuRefuse(RejeuRefuse erreur) {
+		// « Établissement » et non « clinique » : le mot du métier viendrait du
+		// lexique, mais il n'y a ici aucun métier à lire — le refus porte
+		// justement sur un locataire dont on ne veut rien supposer. Même
+		// parade que pour {@link TenantInconnu}, et le mot neutre suffit : ce
+		// message ne peut atteindre que quelqu'un qui a forcé l'appel à la
+		// main, puisque le bouton ne s'affiche pas là où il serait refusé.
+		return probleme(HttpStatus.CONFLICT, "Rejeu impossible",
+				"Cet établissement n'est pas une démonstration : il n'y a rien à rejouer.");
+	}
+
 	@ExceptionHandler(NumeroInvalide.class)
 	ProblemDetail numeroInvalide(NumeroInvalide erreur) {
 		return probleme(HttpStatus.BAD_REQUEST, "Numéro invalide",

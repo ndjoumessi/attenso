@@ -64,4 +64,21 @@ public class ServiceTenant {
 	public Metier metierDe(UUID id) {
 		return tenants.findById(id).map(Tenant::metier).orElse(Metier.VETERINAIRE);
 	}
+
+	/**
+	 * Le slug d'un locataire, SANS exiger qu'il soit actif, et {@code null}
+	 * quand la ligne n'existe pas.
+	 *
+	 * <p>Même raison que {@link #metierDe}, et elle vaut d'être répétée : « Mon
+	 * compte » reste ouvert à une clinique dont l'abonnement s'est arrêté, donc
+	 * tout ce que cette page lit doit survivre à {@code actif = false}. Passer
+	 * par {@link #parId} y rendrait un 404 là où il n'y en avait pas.
+	 *
+	 * <p>Un slug n'est pas un secret : il est imprimé sur l'affiche qui porte
+	 * le QR code.
+	 */
+	@Transactional(readOnly = true)
+	public String slugDe(UUID id) {
+		return tenants.findById(id).map(Tenant::slug).orElse(null);
+	}
 }

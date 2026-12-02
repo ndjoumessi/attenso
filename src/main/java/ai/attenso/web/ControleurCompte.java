@@ -1,6 +1,7 @@
 package ai.attenso.web;
 
 import ai.attenso.compte.ServiceCompte;
+import ai.attenso.inscription.Slug;
 import ai.attenso.motdepasse.EtatApresChangement;
 import ai.attenso.securite.JetonPersonnel;
 import ai.attenso.securite.PrincipalPersonnel;
@@ -71,8 +72,13 @@ public class ControleurCompte {
 	@GetMapping
 	public VueCompte compte(@AuthenticationPrincipal PrincipalPersonnel principal) {
 		String metier = cliniques.metierDe(principal.tenantId()).valeurBase();
+		// Le slug vient du locataire du jeton, et la liste des slugs réservés
+		// est celle de l'inscription : une démonstration, c'est exactement ce
+		// qu'on refuse à un inscrit. Ce drapeau ne décide que de l'affichage —
+		// le rejeu relit la ligne en base avant de vider.
+		boolean demonstration = Slug.estReserve(cliniques.slugDe(principal.tenantId()));
 		return utilisateurs.findById(principal.utilisateurId())
-				.map(u -> new VueCompte(u.email(), u.role().name(), metier))
+				.map(u -> new VueCompte(u.email(), u.role().name(), metier, demonstration))
 				.orElseThrow(IdentifiantsRefuses::new);
 	}
 
