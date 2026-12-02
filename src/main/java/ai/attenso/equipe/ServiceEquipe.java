@@ -67,6 +67,31 @@ public class ServiceEquipe {
 		return dao.parId(clinique.id(), id).orElseThrow();
 	}
 
+	/**
+	 * Renvoie le lien d'invitation d'un compte qui ne l'a jamais suivi.
+	 *
+	 * <p><strong>Pourquoi ce geste manquait.</strong> La page des comptes
+	 * AFFICHE « invitation en attente » — le drapeau existe et le gérant le voit
+	 * — mais n'offrait rien à faire. Réinviter la même adresse rend un conflit,
+	 * et son message conseillait « réactivez son compte », ce qui ne s'applique
+	 * pas : le compte est déjà actif, il n'a simplement jamais reçu son lien.
+	 * Le gérant avait donc un constat sans remède.
+	 *
+	 * <p>Rien de neuf à construire : le lien d'invitation EST un lien de
+	 * réinitialisation, {@link #inviter} passant déjà par
+	 * {@code ServiceReinitialisation}. Renvoyer, c'est le redemander.
+	 */
+	@Transactional
+	public void renvoyerInvitation(Tenant clinique, UUID membreId) {
+		MembreEquipe membre = dao.parId(clinique.id(), membreId)
+				.orElseThrow(MembreInconnu::new);
+		if (membre.aChoisiSonMotDePasse()) {
+			throw new InvitationDejaSuivie();
+		}
+		invitations.inviter(clinique, membreId);
+		JOURNAL.info("invitation renvoyée pour la clinique {}", clinique.slug());
+	}
+
 	@Transactional
 	public void changerRole(UUID tenantId, UUID membreId, Role role) {
 		if (role != Role.GERANT && resteSansGerant(tenantId, membreId)) {
