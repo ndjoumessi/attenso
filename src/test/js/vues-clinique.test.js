@@ -46,7 +46,11 @@ describe('la vue Affiche', () => {
     const corps = corpsAffiche();
     assert.match(corps, /\[affiche, setAffiche\] = useState\(null\)/,
       "l'affiche démarre autrement que `null` : faux aperçu vide au chargement");
-    assert.match(corps, /\{echec && \(\s*<div[^>]*>\s*<Erreur>\s*L'affiche n'a pas pu être chargée/,
+    // `<Erreur>` DIRECTEMENT sous la condition, sans div d'écartement : la
+    // gouttière vit sur le bloc qui contient tout (`gap-4`), et un `mt-4`
+    // survivant s'y ajouterait au lieu de s'y substituer. Resserré, donc, et
+    // non assoupli : plus aucune balise n'est tolérée entre les deux.
+    assert.match(corps, /\{echec && \(\s*<Erreur>\s*L'affiche n'a pas pu être chargée/,
       "l'échec du chargement ne se dit pas");
     assert.match(corps, /\{!affiche && !echec && \(\s*<p role="status"[^>]*>\s*Chargement de l'affiche/,
       "l'attente de la réponse ne se dit pas, ou sa condition n'est plus liée à l'échec");
@@ -58,13 +62,17 @@ describe('la vue Affiche', () => {
 
   it("la vue montre le QR, l'adresse lisible et la promesse, DANS le bloc chargé", () => {
     const corps = corpsAffiche();
-    // Le bloc, de `{affiche && (` à son `)}` (six espaces, seul à ce retrait) :
+    // Le bloc, de `{affiche && (` à son `)}` (huit espaces, seul à ce retrait) :
     // hors de lui, `affiche.qr` serait lu quand `affiche` vaut `null`.
-    const bloc = corps.match(/\{affiche && \(([\s\S]*?)\n {6}\)\}/);
+    // Huit et non six : la vue vit depuis dans le bloc centré qui porte sa
+    // largeur, un cran plus profond. Ce retrait BORNE la fenêtre de lecture,
+    // il n'est pas décoratif — s'il cesse d'être juste, la garde ne trouve
+    // plus le bloc et rougit, elle ne se met pas à lire trop large.
+    const bloc = corps.match(/\{affiche && \(([\s\S]*?)\n {8}\)\}/);
     assert.ok(bloc, "le bloc `{affiche && (` est introuvable");
     // Un autre bloc `{… && (` à ce retrait dans la fenêtre : l'extraction aurait
     // avalé jusqu'à un second `)}`, et un <Qr> entre les deux passerait.
-    assert.ok(!bloc[1].includes('\n      {'), "le bloc extrait déborde sur un bloc frère");
+    assert.ok(!bloc[1].includes('\n        {'), "le bloc extrait déborde sur un bloc frère");
     assert.match(bloc[1], /<Qr qr=\{affiche\.qr\}/, "le QR n'est pas dans l'aperçu");
     assert.match(bloc[1], /\{urlLisible\(affiche\.url\)\}/,
       "l'adresse n'est pas écrite sous sa forme lisible");
@@ -95,6 +103,54 @@ describe('la vue Affiche', () => {
     const corps = corpsAffiche();
     assert.match(corps, /let annule = false;[\s\S]{0,400}return \(\) => \{ annule = true; \};/);
     assert.ok(!/setInterval/.test(corps));
+  });
+
+  it("la composition se centre dans la hauteur — et la colonne du tableau le lui permet", () => {
+    // DEUX MOITIÉS, et c'est tout le sujet. `grow` posé sur le bloc de
+    // l'affiche est INERTE si la colonne du tableau n'est pas elle-même une
+    // colonne flex : les classes restent écrites, le vide revient, et une
+    // garde qui ne lirait qu'un seul des deux fichiers resterait verte.
+    // Mesuré avant le correctif, à 1280 × 900 : 246 px sous le bouton.
+    const groupe = corpsAffiche().match(/<div className="([^"]*\bgrow\b[^"]*)"/);
+    assert.ok(groupe, "aucun bloc de l'affiche ne grandit dans la hauteur disponible");
+    const classes = groupe[1].split(/\s+/);
+    for (const classe of ['flex', 'flex-col', 'justify-center', 'mx-auto', 'max-w-lg']) {
+      assert.ok(classes.includes(classe),
+        `le bloc de l'affiche n'est pas \`${classe}\` : ${groupe[1]}`);
+    }
+
+    const colonne = sansCommentaires(lire(TABLEAU))
+      .match(/id="tableau"[\s\S]{0,200}?className=\{`([^`]*)`\}/);
+    assert.ok(colonne, "la colonne du tableau est introuvable");
+    const colonneClasses = colonne[1].split(/\s+/);
+    for (const classe of ['flex', 'flex-col', 'grow']) {
+      assert.ok(colonneClasses.includes(classe),
+        `la colonne du tableau n'est pas \`${classe}\` : le \`grow\` de l'affiche `
+        + `est inerte et le vide revient sans qu'une classe ait bougé dans la vue`);
+    }
+  });
+
+  it("l'action est ancrée à la carte : une seule largeur, et le bouton l'épouse", () => {
+    const corps = corpsAffiche();
+    // Le bouton flottait seul sous une carte de 512 px dans une colonne de
+    // 768, à sa largeur de texte — 253 px mesurés. La largeur vit désormais
+    // sur le bloc qui les contient tous les deux, écrite UNE fois : deux
+    // `max-w-lg` pourraient diverger, et c'est ce qui était arrivé.
+    assert.equal(corps.split('max-w-lg').length - 1, 1,
+      "la largeur de l'affiche est écrite deux fois : la carte et son action divergeront");
+    assert.match(corps,
+      /<a\b(?=[^>]*\bhref="\/affiche")(?=[^>]*\bw-full\b)[^>]*>/,
+      "le bouton d'impression n'épouse pas la largeur de la carte");
+    assert.match(corps, /\{affiche && \(\s*<div\b(?=[^>]*\bw-full\b)[^>]*>/,
+      "la carte ne remplit pas la largeur du bloc");
+
+    // DANS le bloc centré, HORS de la carte, et le comptage dit les deux à la
+    // fois : un seul `</div>` reste après le lien — celui du bloc. Sorti du
+    // bloc il n'en resterait aucun ; glissé dans la carte, deux — et la carte
+    // est l'aperçu du papier, qui ne porte pas de bouton.
+    const apres = corps.slice(corps.indexOf('href="/affiche"'));
+    assert.equal(apres.split('</div>').length - 1, 1,
+      "le bouton n'est plus dans le bloc centré et hors de la carte");
   });
 });
 

@@ -277,9 +277,20 @@ function Tableau({ jeton, surDeconnexion }) {
         <Bandeaux horsReseau={horsReseau} journalAbsent={journalAbsent}
                   derniereVue={derniereVue} restantes={commandes.length} />
         {/* `tabIndex={-1}` : sans lui, le saut déplace la vue mais pas le
-            focus, et la tabulation suivante repart du haut de la barre. */}
+            focus, et la tabulation suivante repart du haut de la barre.
+
+            COLONNE FLEX QUI GRANDIT, et non un bloc à la hauteur de son
+            contenu. Les vues courtes — l'affiche du comptoir en premier —
+            s'accrochaient en haut et laissaient le quart de l'écran vide
+            dessous : 246 px mesurés à 1280 × 900. Une vue peut désormais se
+            centrer dans la place qui reste (`my-auto`, `justify-center`), ce
+            qui est inerte sans ce `flex flex-col grow`.
+            `grow` et non `flex-1` : la base reste la hauteur du contenu, donc
+            la file d'un jour chargé continue de dépasser et de défiler.
+            Les vues qui ne demandent rien restent empilées en haut — c'est le
+            `justify-content: flex-start` par défaut. */}
         <div id="tableau" tabIndex={-1}
-             className={`mx-auto w-full px-5 py-8
+             className={`mx-auto flex w-full grow flex-col px-5 py-8
                          ${LARGEURS[vue] ?? COLONNE_DE_LECTURE}`}>
           <OuvreLaBarre />
           <Entete titre={libellePour(vue)} vue={tableau} commandes={commandes}
