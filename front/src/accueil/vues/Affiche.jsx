@@ -40,64 +40,77 @@ export function Affiche({ jeton, titre = true }) {
   return (
     <>
       {titre && <Titre>L'affiche du comptoir</Titre>}
-      <p className={AIDE}>
-        Le QR code par lequel les clients prennent leur tour, à imprimer et à
-        afficher au comptoir.
-      </p>
 
-      {echec && (
-        <div className="mt-4">
+      {/* UN SEUL BLOC, qui grandit dans la hauteur et se centre dedans.
+          Mesuré avant, à 1280 × 900 : le contenu s'arrêtait à 654 px et
+          laissait 246 px de vide sous le bouton — plus du quart de l'écran,
+          d'un seul côté. Et la même composition portait trois largeurs : une
+          aide de 768, une carte de 512, un bouton de 253 flottant sous elle
+          sans rapport avec son bord. Désormais l'aide, la carte et l'action
+          partagent la largeur du bloc, et le vide se répartit au-dessus et
+          au-dessous au lieu de tomber sous le dernier élément.
+
+          `max-w-lg` vit ICI et nulle part ailleurs dans la vue. 512 px pour un
+          QR de 256, soit la moitié : la carte faisait 728 px pour un QR de 192
+          — le sujet de la page flottait dans son cadre, et le blanc d'un thème
+          sombre pesait sur toute la colonne de lecture. Pourquoi `lg` et pas
+          plus étroit : l'adresse de repli fait 48 caractères, soit 405 px en
+          14 px de chasse fixe. En `max-w-sm` il n'en restait que 336, et
+          `break-all` la coupait AU MILIEU d'un mot — « …/t/dem » puis
+          « o-atelier ». La page jumelle avait déjà payé ce défaut.
+
+          `grow` n'opère QUE parce que la colonne du tableau est elle-même une
+          colonne flex (`accueil.jsx`, `id="tableau"`). Sans elle il est
+          inerte — le vide reviendrait sans qu'une classe ait bougé ici. Une
+          garde en deux moitiés le vérifie des deux côtés. */}
+      <div className="mx-auto flex w-full max-w-lg grow flex-col justify-center gap-4">
+        <p className={AIDE}>
+          Le QR code par lequel les clients prennent leur tour, à imprimer et à
+          afficher au comptoir.
+        </p>
+
+        {echec && (
           <Erreur>
             L'affiche n'a pas pu être chargée. Réessayez.
           </Erreur>
-        </div>
-      )}
-      {!affiche && !echec && (
-        <p role="status" className={AIDE}>Chargement de l'affiche…</p>
-      )}
+        )}
+        {!affiche && !echec && (
+          <p role="status" className={AIDE}>Chargement de l'affiche…</p>
+        )}
 
-      {/* `max-w-sm` : la vue hérite sinon de la COLONNE DE LECTURE du tableau,
-          768 px — juste pour la prose d'aide au-dessus, faux pour un aperçu.
-          Mesuré : la carte faisait 728 px pour un QR de 192, soit 26 % de sa
-          largeur. Le sujet de la page flottait dans son cadre, et le blanc d'un
-          thème sombre pesait sur toute la colonne. Désormais 512 px pour un QR
-          de 256, soit la moitié.
-          Pourquoi `lg` et pas plus étroit : l'adresse de repli fait 48
-          caractères, soit 405 px en 14 px de chasse fixe. En `max-w-sm` il n'en
-          restait que 336, et `break-all` la coupait AU MILIEU d'un mot —
-          « …/t/dem » puis « o-atelier ». La page jumelle avait déjà payé ce
-          défaut ; le rétrécissement l'avait réintroduit. 464 px utiles ici,
-          59 px de marge. La descendre à 11 px l'aurait fait tenir, sous le
-          plancher de 12 px que ce produit se donne.
-          Ce commentaire reste HORS du bloc : le dépouilleur des gardes retire
-          le corps d'un commentaire mais LAISSE ses accolades, et la garde
-          attend le bloc suivi directement de sa balise. */}
-      {affiche && (
-        <div className="mx-auto mt-4 flex w-full max-w-lg flex-col items-center gap-3
-                        rounded-[var(--rayon)] border border-bordure-douce
-                        bg-[var(--papier)] p-6 text-center text-[var(--sur-papier)]">
-          <p className="font-semibold text-[var(--sur-papier-doux)]">{affiche.nom}</p>
-          <Qr qr={affiche.qr} className="aspect-square w-64" />
-          <p className="break-all font-mono text-sm">{urlLisible(affiche.url)}</p>
-          <p className="max-w-[30ch] text-sm font-semibold">{promesse(affiche)}</p>
-        </div>
-      )}
+        {/* Ce commentaire reste HORS du bloc qui suit : le dépouilleur des
+            gardes retire le corps d'un commentaire mais LAISSE ses accolades,
+            et la garde attend le bloc suivi directement de sa balise. */}
+        {affiche && (
+          <div className="flex w-full flex-col items-center gap-3
+                          rounded-[var(--rayon)] border border-bordure-douce
+                          bg-[var(--papier)] p-6 text-center text-[var(--sur-papier)]">
+            <p className="font-semibold text-[var(--sur-papier-doux)]">{affiche.nom}</p>
+            <Qr qr={affiche.qr} className="aspect-square w-64" />
+            <p className="break-all font-mono text-sm">{urlLisible(affiche.url)}</p>
+            <p className="max-w-[30ch] text-sm font-semibold">{promesse(affiche)}</p>
+          </div>
+        )}
 
-      {/* Un BOUTON, pas un lien souligné : imprimer est la seule raison d'être
-          de cette page, et la page jumelle `/affiche` porte déjà le même geste
-          en bouton d'accent. La même action avait deux apparences.
-          `cible` et non `cible-min` : 56 px, la barre que ce produit s'est
-          donnée pour le comptoir, et non les 44 px d'Apple. Mesuré avant : 44.
-          Le nouvel onglet est ANNONCÉ, pas seulement suggéré par la flèche. */}
-      <p className="mt-6">
+        {/* Un BOUTON, pas un lien souligné : imprimer est la seule raison
+            d'être de cette page, et la page jumelle `/affiche` porte déjà le
+            même geste en bouton d'accent. La même action avait deux apparences.
+            `w-full` et non une largeur de texte : le bouton épouse le bord de
+            la carte, et c'est ce qui l'y ancre — c'est la seule action de
+            l'écran, elle n'a pas à se faire chercher.
+            `cible` et non `cible-min` : 56 px, la barre que ce produit s'est
+            donnée pour le comptoir, et non les 44 px d'Apple. Mesuré avant : 44.
+            Le nouvel onglet est ANNONCÉ, pas seulement suggéré par la flèche.
+            Il reste HORS de la carte : la carte est l'aperçu du papier, et le
+            papier ne porte pas de bouton. */}
         <a href="/affiche" target="_blank" rel="noopener"
-           className={`cible inline-flex items-center justify-center gap-2
+           className={`cible flex w-full items-center justify-center gap-2
                       rounded-[var(--rayon)] bg-accent px-6 font-bold text-sur-accent
                       shadow-1 hover:brightness-110 ${PRESSE} ${ANNEAU}`}>
           Ouvrir l'affiche à imprimer →
           <span className="sr-only">(nouvel onglet)</span>
         </a>
-      </p>
+      </div>
     </>
   );
 }
