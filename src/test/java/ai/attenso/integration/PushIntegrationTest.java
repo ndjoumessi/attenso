@@ -12,7 +12,7 @@ import ai.attenso.tenant.ServiceTenant;
 import ai.attenso.tenant.Tenant;
 import ai.attenso.ticket.ServiceCreationTicket;
 import ai.attenso.ticket.ServiceFile;
-import ai.attenso.ticket.TachePurge;
+import ai.attenso.ticket.ServicePurge;
 import ai.attenso.ticket.Ticket;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -64,7 +64,7 @@ class PushIntegrationTest extends SocleIntegration {
 	ServiceNotification notifications;
 
 	@Autowired
-	TachePurge purge;
+	ServicePurge purge;
 
 	@Autowired
 	PlatformTransactionManager transactions;
